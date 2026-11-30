@@ -18,8 +18,8 @@ export default function EkhayaHubPage() {
           ].map(([title, description]) => <article key={title} style={{ background: "#fff", border: "1px solid #E1E8EF", borderRadius: 8, padding: 22 }}><h2 style={{ fontSize: 16, margin: "0 0 9px" }}>{title}</h2><p style={{ color: "#65768A", fontSize: 13, lineHeight: 1.7, margin: 0 }}>{description}</p></article>)}
         </div>
         <div style={{ borderTop: "1px solid #E1E8EF", paddingTop: 28 }}>
-          <p style={{ color: "#65768A", fontSize: 13, lineHeight: 1.7 }}>Explore Ekhaya Hub plans and find the right starting point for your business.</p>
-          <Link href="/pricing/" style={{ display: "inline-flex", marginTop: 10, padding: "13px 20px", background: "#071B31", color: "#fff", textDecoration: "none", borderRadius: 5, fontSize: 12, fontWeight: 750 }}>View plans & pricing →</Link>
+          <p style={{ color: "#65768A", fontSize: 13, lineHeight: 1.7 }}>Ready to build your store? Create your Ekhaya Hub workspace and choose a plan inside the Hub platform.</p>
+          <Link href="https://hub.ekhayatech.co.za/signup" style={{ display: "inline-flex", marginTop: 10, padding: "13px 20px", background: "#071B31", color: "#fff", textDecoration: "none", borderRadius: 5, fontSize: 12, fontWeight: 750 }}>Get started with Ekhaya Hub →</Link>
           <p style={{ marginTop: 22, fontSize: 12 }}><Link href="/" style={{ color: "#087FAE", textDecoration: "none" }}>← Back to Ekhaya Technologies</Link></p>
         </div>
       </section>
