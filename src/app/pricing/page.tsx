@@ -4,8 +4,8 @@ import Link from "next/link";
 
 const checkerPlans = [
   {name:"Starter",price:"R49",searches:"15 product comparisons / month",description:"For sellers getting started with regular product research."},
-  {name:"Growth",price:"R149",searches:"100 product comparisons / month",description:"For active sellers comparing more products as their catalogue grows.",featured:true},
-  {name:"Pro",price:"R199",searches:"250 product comparisons / month",description:"For high-volume sellers who need a larger monthly comparison allowance."},
+  {name:"Growth",price:"R99",searches:"50 product comparisons / month",description:"For active sellers comparing products as their catalogue grows.",featured:true},
+  {name:"Pro",price:"R149",searches:"100 product comparisons / month",description:"For high-volume sellers who need a larger monthly comparison allowance."},
 ];
 
 const card = {background:"#fff",border:"1px solid #DCE8F1",borderRadius:16,padding:26};
@@ -22,7 +22,7 @@ export default function PricingPage() {
     <section id="price-checker-plans" style={{maxWidth:1120,margin:"54px auto 0",scrollMarginTop:24}}>
       <p style={{color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:2}}>EKHAYA PRICE CHECKER</p>
       <h2 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(30px,4vw,44px)",letterSpacing:"-.04em",margin:"10px 0"}}>Price Checker plans & pricing</h2>
-      <p style={{...muted,fontSize:15,maxWidth:800}}>Start with 15 product comparisons for R49 per month, then choose a larger allowance as your business grows. Each successful product search uses one search from your monthly allowance, including searches served from our shared cache. Searches with no product results do not use a search. Takealot is the first live marketplace; other marketplace connections will be enabled when ready.</p>
+      <p style={{...muted,fontSize:15,maxWidth:800}}>Choose the plan that matches your research needs: 15, 50 or 100 product comparisons per month. Each successful product search uses one search from your monthly allowance, including searches served from our shared cache. Searches with no product results do not use a search. Takealot is the first live marketplace; other marketplace connections will be enabled when ready.</p>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,230px),1fr))",gap:18,marginTop:28}}>
         {checkerPlans.map(plan=><article key={plan.name} style={{...card,border:plan.featured?"2px solid #079BD3":"1px solid #DCE8F1",position:"relative"}}>
           {plan.featured&&<span style={{display:"inline-block",fontSize:10,fontWeight:800,letterSpacing:1,color:"#079BD3",marginBottom:8}}>POPULAR PLAN</span>}
@@ -38,7 +38,7 @@ export default function PricingPage() {
           <a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker%20Custom%20Plan" style={{display:"inline-block",marginTop:12,color:"#fff",fontWeight:800,fontSize:12}}>REQUEST A CUSTOM PLAN →</a>
         </article>
       </div>
-      <p style={{...muted,fontSize:12,marginTop:14}}>New accounts receive 5 free welcome searches once per account. The Starter plan is R49 per month and includes 15 product comparisons. Monthly plan allowances reset each billing month. When your searches are used, you can upgrade to continue. Search allowances apply per seller account and are not shared between sellers.</p>
+      <p style={{...muted,fontSize:12,marginTop:14}}>New accounts receive 5 free welcome searches once per account. The Starter plan is R49 for 15 searches, Growth is R99 for 50 searches, and Pro is R149 for 100 searches per month. Monthly plan allowances reset each billing month. When your searches are used, you can upgrade to continue. Search allowances apply per seller account and are not shared between sellers.</p>
       <p role="note" style={{...muted,fontSize:13,marginTop:18,padding:16,background:"#FFF7E6",border:"1px solid #F2D9A6",borderRadius:10}}>
         Paid-plan online checkout is not enabled yet. Contact Ekhaya Technologies to request paid-plan activation. Do not send payment details by email or use unofficial payment links.
       </p>
