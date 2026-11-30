@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Ekhaya Price Checker | Ekhaya Technologies',
-  description: 'Compare marketplace prices and calculate your selling margins with Ekhaya Technologies.',
+  title: {
+    default: 'Ekhaya Technologies | Thoughtful Technology. Practical Solutions.',
+    template: '%s | Ekhaya Technologies',
+  },
+  description: 'Ekhaya Technologies creates digital products, business applications and practical technology solutions for growing businesses in South Africa.',
   icons: { icon: '/favicon.svg', shortcut: '/favicon.svg', apple: '/favicon.svg' },
-  applicationName: 'Ekhaya Price Checker',
+  applicationName: 'Ekhaya Technologies',
   themeColor: '#071B31',
 };
 
