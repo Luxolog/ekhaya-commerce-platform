@@ -60,7 +60,6 @@ export default function MarketplacesPage() {
         <p style={{ color: '#D4E2EC', fontSize: 13, lineHeight: 1.7, margin: '8px 0 0' }}>Keep using Ekhaya&apos;s manual calculator. You can return to marketplace connections later. We will provide guided setup and a secure connection flow before asking you to submit any credentials.</p>
       </section>
 
-      <footer style={{ maxWidth: 1000, margin: '42px auto 0', paddingTop: 18, borderTop: '1px solid var(--line)', color: 'var(--muted)', fontSize: 11 }}>Ekhaya Technologies · Marketplace connections are optional and not yet enabled in this test build.</footer>
       <SiteFooter />
     </main>
   );
