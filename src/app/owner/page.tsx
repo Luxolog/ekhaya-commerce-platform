@@ -34,6 +34,8 @@ export default function EkhayaOwnerDashboard() {
   const [inviteFeedback, setInviteFeedback] = useState("");
   const [inviteBusy, setInviteBusy] = useState(false);
   const [partnerInvitations, setPartnerInvitations] = useState<Array<{id:string;partner_id:string;invited_email:string;contact_name:string|null;status:string;invited_at:string;expires_at:string;accepted_at:string|null}>>([]);
+  const [partnerActionBusy, setPartnerActionBusy] = useState("");
+  const [partnerActionFeedback, setPartnerActionFeedback] = useState("");
   const manageInvitations = async (payload: Record<string,string>) => {
     const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
     if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
@@ -100,6 +102,28 @@ export default function EkhayaOwnerDashboard() {
     const nextUrl = window.location.pathname + window.location.search + (next === "overview" ? "" : "#" + next.replace(/\s+/g, "-"));
     window.history.pushState({ ownerDashboardTab: next }, "", nextUrl);
   };
+
+  const terminatePartner = async (partner: Partner) => {
+    if (!window.confirm("Terminate " + partner.partner_name + "? This will disable the partner programme, block the linked login and revoke partner portal data access.")) return;
+    setPartnerActionBusy(partner.id); setPartnerActionFeedback("");
+    try {
+      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
+      const response = await fetch(API, {
+        method: "POST",
+        headers: { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "owner_terminate_partner", partner_id: partner.id, reason: "Partnership terminated by Ekhaya Technologies following formal notice and mutual acknowledgement." }),
+        cache: "no-store"
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || body.ok !== true) throw new Error(body.error || "Partner termination could not be completed.");
+      setPartnerActionFeedback(partner.partner_name + " terminated. Linked account access has been revoked.");
+      await load();
+    } catch (e) {
+      setPartnerActionFeedback(e instanceof Error ? e.message : "Partner termination failed.");
+    } finally { setPartnerActionBusy(""); }
+  };
+
   const total = data?.totals;
 
   return <main style={shell}>
@@ -227,7 +251,8 @@ export default function EkhayaOwnerDashboard() {
           </section>
           <section style={{ ...panel, overflowX: "auto" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All partner accounts</h2><button onClick={()=>void loadPartnerInvitations()} style={{ border: "1px solid #DDE6EF", background: "#fff", borderRadius: 8, padding: "8px 12px", fontWeight: 700, cursor: "pointer" }}>Refresh invitations</button></div>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Partner","Referral code","Status","Linked owner user","Go-live date","Created"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.partners.map(p=><tr key={p.id}><td style={td}><b>{p.partner_name}</b><div style={small}>{p.partner_slug}</div></td><td style={td}>{p.referral_code}</td><td style={td}>{p.status}</td><td style={td}>{p.partner_user_id ?? "Not linked"}</td><td style={td}>{when(p.program_live_at)}</td><td style={td}>{when(p.created_at)}</td></tr>)}</tbody></table>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Partner","Referral code","Status","Linked owner user","Go-live date","Created","Action"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.partners.map(p=><tr key={p.id}><td style={td}><b>{p.partner_name}</b><div style={small}>{p.partner_slug}</div></td><td style={td}>{p.referral_code}</td><td style={td}><span style={{ color: p.status === "active" ? "#16835D" : p.status === "terminated" ? "#A12B2B" : "#64778A", fontWeight: 700 }}>{p.status === "terminated" ? "Terminated" : p.status}</span></td><td style={td}>{p.partner_user_id ?? "Not linked"}</td><td style={td}>{when(p.program_live_at)}</td><td style={td}>{when(p.created_at)}</td><td style={td}>{p.status === "terminated" ? <span style={{ color: "#A12B2B", fontWeight: 700 }}>Access revoked</span> : <button onClick={() => void terminatePartner(p)} disabled={partnerActionBusy === p.id} style={{ border: "1px solid #E2B7B7", background: "#FFF5F5", color: "#A12B2B", borderRadius: 8, padding: "8px 10px", fontWeight: 700, cursor: partnerActionBusy === p.id ? "wait" : "pointer" }}>{partnerActionBusy === p.id ? "Terminating…" : "Terminate partner"}</button>}</td></tr>)}</tbody></table>
+            {partnerActionFeedback && <p role="status" style={{ ...small, marginTop: 12, color: partnerActionFeedback.includes("terminated") ? "#16835D" : "#A12B2B" }}>{partnerActionFeedback}</p>}
             <h3 style={{ fontSize: 16, margin: "22px 0 10px" }}>Partner invitations</h3>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 620 }}><thead><tr>{["Partner","Contact","Email","Sent","Expires","Status"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{partnerInvitations.map(inv=><tr key={inv.id}><td style={td}>{data.partners.find(p=>p.id===inv.partner_id)?.partner_name || inv.partner_id}</td><td style={td}>{inv.contact_name || "—"}</td><td style={td}>{inv.invited_email}</td><td style={td}>{when(inv.invited_at)}</td><td style={td}>{when(inv.expires_at)}</td><td style={td}>{inv.status}</td></tr>)}</tbody></table>
             {!partnerInvitations.length && <p style={small}>No invitations loaded yet. Select “Refresh invitations” to check the invitation ledger.</p>}
