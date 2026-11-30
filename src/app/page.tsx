@@ -1,86 +1,36 @@
-import Image from "next/image";
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
-const products = [
-  {
-    title: "Ekhaya Hub",
-    description: "Create your online store, manage products and orders, and build your business online.",
-    href: "/ekhaya-hub/",
-    label: "Visit Ekhaya Hub",
-    mark: "01",
-  },
-  {
-    title: "Ekhaya Price Checker",
-    description: "Compare marketplace prices, estimate selling fees and make more informed sourcing decisions.",
-    href: "/price-checker/",
-    label: "Visit Price Checker",
-    mark: "02",
-  },
+const platforms = [
+  { number: "01", name: "Ekhaya Hub", tag: "Online stores", description: "Launch and manage your own online store, products and customer orders from one workspace.", href: "/ekhaya-hub/", action: "Explore Ekhaya Hub" },
+  { number: "02", name: "Ekhaya Price Checker", tag: "Marketplace intelligence", description: "Research marketplace prices, estimate selling costs and assess potential product profitability.", href: "/price-checker/", action: "Explore Price Checker" },
 ];
-
+const capabilities = [
+  ["Custom applications", "Web and mobile applications shaped around the way your organisation works."],
+  ["Business systems", "Connected workflows that organise information and reduce repetitive tasks."],
+  ["E-commerce solutions", "Online stores, marketplace tools and practical digital selling infrastructure."],
+];
 export default function HomePage() {
-  const assetPrefix = process.env.GITHUB_PAGES === "true" ? "/ekhaya-commerce-platform" : "";
-  return (
-    <main style={{ minHeight: "100vh", background: "#fff", color: "#10243A" }}>
-      <div style={{ width: "min(1120px, calc(100% - 48px))", margin: "0 auto" }}>
-        <header style={{ minHeight: 88, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24, borderBottom: "1px solid #E8EDF2" }}>
-          <Link href="/" aria-label="Ekhaya Technologies home">
-            <Image src={`${assetPrefix}/ekhaya-technologies-logo.svg`} alt="Ekhaya Technologies" width={230} height={190} priority style={{ width: 164, height: "auto" }} />
-          </Link>
-          <nav aria-label="Main navigation" style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
-            <Link href="#platforms" style={{ color: "#526477", fontSize: 13, fontWeight: 600 }}>Platforms</Link>
-            <Link href="/services/" style={{ color: "#526477", fontSize: 13, fontWeight: 600 }}>Services</Link>
-            <a href="mailto:support@ekhayatech.co.za" style={{ color: "#526477", fontSize: 13, fontWeight: 600 }}>Contact</a>
-            <Link href="/account/" style={{ background: "#10243A", color: "#fff", borderRadius: 5, padding: "12px 17px", fontSize: 12, fontWeight: 700 }}>My account</Link>
-          </nav>
-        </header>
-
-        <section style={{ padding: "clamp(76px, 11vw, 132px) 0 clamp(72px, 9vw, 104px)", maxWidth: 790 }}>
-          <p style={{ margin: "0 0 20px", color: "#078DBB", fontSize: 11, fontWeight: 800, letterSpacing: ".16em", textTransform: "uppercase" }}>EKHAYA TECHNOLOGIES · SOUTH AFRICA</p>
-          <h1 style={{ margin: 0, fontFamily: "Manrope, Arial, sans-serif", fontSize: "clamp(42px, 7vw, 76px)", lineHeight: 1.08, letterSpacing: "-.055em", fontWeight: 650 }}>
-            Simple technology.<br /><span style={{ color: "#078DBB" }}>Real business value.</span>
-          </h1>
-          <p style={{ maxWidth: 590, margin: "24px 0 0", color: "#637487", fontSize: "clamp(16px, 2vw, 18px)", lineHeight: 1.8 }}>
-            We build practical digital tools and services that help businesses work smarter, reach customers and grow.
-          </p>
-          <Link href="#platforms" style={{ display: "inline-flex", alignItems: "center", gap: 18, marginTop: 32, background: "#10243A", color: "#fff", borderRadius: 5, padding: "15px 20px", fontSize: 13, fontWeight: 700 }}>
-            Explore our platforms <span aria-hidden="true">↗</span>
-          </Link>
-        </section>
-
-        <section id="platforms" style={{ borderTop: "1px solid #E8EDF2", padding: "34px 0 88px", scrollMarginTop: 24 }}>
-          <p style={{ margin: "0 0 10px", color: "#078DBB", fontSize: 10, fontWeight: 800, letterSpacing: ".16em" }}>OUR PLATFORMS</p>
-          <h2 style={{ margin: "0 0 26px", fontFamily: "Manrope, Arial, sans-serif", fontSize: "clamp(27px, 4vw, 36px)", letterSpacing: "-.04em", fontWeight: 650 }}>What would you like to do?</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: 18 }}>
-            {products.map((product) => (
-              <article key={product.mark} style={{ border: "1px solid #E3EAF0", borderRadius: 8, padding: "clamp(24px, 3vw, 32px)", minHeight: 228, display: "flex", flexDirection: "column", background: "#FBFCFD" }}>
-                <span style={{ color: "#078DBB", fontSize: 11, fontWeight: 800, letterSpacing: ".12em" }}>{product.mark}</span>
-                <h3 style={{ margin: "22px 0 10px", fontFamily: "Manrope, Arial, sans-serif", fontSize: 24, letterSpacing: "-.03em", fontWeight: 700 }}>{product.title}</h3>
-                <p style={{ margin: 0, color: "#637487", fontSize: 14, lineHeight: 1.75 }}>{product.description}</p>
-                <Link href={product.href} style={{ marginTop: "auto", paddingTop: 26, color: "#087FAE", fontSize: 13, fontWeight: 800 }}>
-                  {product.label} <span aria-hidden="true">→</span>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section style={{ borderTop: "1px solid #E8EDF2", padding: "30px 0 48px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
-          <div>
-            <h2 style={{ margin: "0 0 7px", fontFamily: "Manrope, Arial, sans-serif", fontSize: 21, letterSpacing: "-.025em" }}>Need something built for your business?</h2>
-            <p style={{ margin: 0, color: "#637487", fontSize: 13, lineHeight: 1.7 }}>Talk to us about websites, applications and business systems.</p>
-          </div>
-          <Link href="/services/" style={{ color: "#087FAE", fontSize: 13, fontWeight: 800 }}>Explore our services →</Link>
-        </section>
-
-        <footer style={{ borderTop: "1px solid #E8EDF2", padding: "22px 0 28px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14, color: "#7A8999", fontSize: 11 }}>
-          <span>© {new Date().getFullYear()} Ekhaya Technologies · South Africa</span>
-          <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-            <Link href="/privacy/" style={{ color: "#60758A" }}>Privacy</Link>
-            <a href="mailto:support@ekhayatech.co.za" style={{ color: "#60758A" }}>support@ekhayatech.co.za</a>
-          </div>
-        </footer>
-      </div>
-    </main>
-  );
+  return <main className="site-page" style={{minHeight:"100vh",background:"#F4F8FC",color:"#071B31",padding:"0 clamp(20px,6vw,76px)"}}>
+    <SiteHeader active="home" />
+    <section style={{maxWidth:1240,margin:"0 auto",padding:"clamp(76px,10vw,128px) 0 94px"}}>
+      <p style={{margin:"0 0 20px",color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:".19em",textTransform:"uppercase"}}>Ekhaya Technologies · South Africa</p>
+      <h1 style={{maxWidth:1000,margin:0,fontFamily:"Manrope,sans-serif",fontSize:"clamp(44px,7.6vw,88px)",lineHeight:1.02,letterSpacing:"-.065em",fontWeight:800}}>Technology that moves <span style={{color:"#079BD3"}}>business forward.</span></h1>
+      <p style={{maxWidth:680,margin:"28px 0 0",color:"#60758A",fontSize:"clamp(17px,2vw,20px)",lineHeight:1.8}}>We build practical digital products, business applications and online tools that help organisations serve customers, work smarter and grow with confidence.</p>
+      <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:34}}><Link href="#platforms" style={{display:"inline-flex",padding:"15px 21px",background:"#071B31",color:"#fff",borderRadius:7,fontSize:13,fontWeight:800}}>Explore our platforms <span style={{marginLeft:14}}>↗</span></Link><Link href="/services/" style={{display:"inline-flex",alignItems:"center",padding:"14px 20px",border:"1px solid #C9D8E5",borderRadius:7,color:"#071B31",fontSize:13,fontWeight:800}}>What we do</Link></div>
+    </section>
+    <section id="platforms" style={{maxWidth:1240,margin:"0 auto",padding:"38px 0 92px",borderTop:"1px solid #DCE8F1",scrollMarginTop:25}}>
+      <p style={{margin:"0 0 10px",color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:".18em"}}>OUR DIGITAL PLATFORMS</p>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"end",gap:24,flexWrap:"wrap",marginBottom:28}}><h2 style={{maxWidth:600,margin:0,fontFamily:"Manrope,sans-serif",fontSize:"clamp(30px,4.4vw,48px)",lineHeight:1.12,letterSpacing:"-.045em"}}>Tools built to solve real business needs.</h2><p style={{maxWidth:390,margin:0,color:"#60758A",fontSize:14,lineHeight:1.7}}>Choose a platform to learn more, or speak to us about a solution for your organisation.</p></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,320px),1fr))",gap:18}}>{platforms.map(p=><article key={p.number} style={{minHeight:300,display:"flex",flexDirection:"column",padding:"clamp(25px,3.5vw,38px)",background:"#fff",border:"1px solid #DCE8F1",borderRadius:12,boxShadow:"0 14px 40px rgba(7,27,49,.035)"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{fontSize:11,fontWeight:800,letterSpacing:".16em",color:"#079BD3"}}>{p.number} / PLATFORM</span><span style={{fontSize:11,color:"#60758A"}}>{p.tag}</span></div><h3 style={{margin:"35px 0 12px",fontFamily:"Manrope,sans-serif",fontSize:"clamp(25px,3vw,32px)",letterSpacing:"-.04em"}}>{p.name}</h3><p style={{margin:0,color:"#60758A",fontSize:15,lineHeight:1.8}}>{p.description}</p><Link href={p.href} style={{marginTop:"auto",paddingTop:28,color:"#087FAE",fontSize:13,fontWeight:800}}>{p.action} →</Link></article>)}</div>
+    </section>
+    <section style={{maxWidth:1240,margin:"0 auto",padding:"38px 0 82px",borderTop:"1px solid #DCE8F1"}}>
+      <p style={{margin:"0 0 10px",color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:".18em"}}>WHAT WE DO</p><h2 style={{margin:"0 0 28px",fontFamily:"Manrope,sans-serif",fontSize:"clamp(30px,4vw,44px)",letterSpacing:"-.045em"}}>Technology services for growing businesses.</h2>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,250px),1fr))",gap:24}}>{capabilities.map(([title,description],i)=><article key={title} style={{paddingTop:18,borderTop:"2px solid #079BD3"}}><span style={{fontSize:11,color:"#079BD3",fontWeight:800}}>0{i+1}</span><h3 style={{margin:"13px 0 8px",fontFamily:"Manrope,sans-serif",fontSize:20}}>{title}</h3><p style={{margin:0,color:"#60758A",fontSize:14,lineHeight:1.8}}>{description}</p></article>)}</div>
+      <Link href="/services/" style={{display:"inline-flex",marginTop:32,color:"#087FAE",fontSize:13,fontWeight:800}}>View all services →</Link>
+    </section>
+    <section style={{maxWidth:1240,margin:"0 auto",padding:"clamp(28px,5vw,48px)",background:"#071B31",color:"#fff",borderRadius:14,display:"flex",justifyContent:"space-between",alignItems:"center",gap:24,flexWrap:"wrap"}}><div><p style={{margin:"0 0 9px",color:"#00A9E8",fontSize:11,fontWeight:800,letterSpacing:".16em"}}>LET&apos;S BUILD SOMETHING USEFUL</p><h2 style={{margin:0,fontFamily:"Manrope,sans-serif",fontSize:"clamp(25px,3.5vw,38px)",letterSpacing:"-.04em"}}>Have a business challenge to solve?</h2><p style={{margin:"10px 0 0",color:"#C5D7E5",fontSize:14,lineHeight:1.7}}>Tell us what you need. We&apos;ll help you explore a practical solution.</p></div><a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Technologies%20Enquiry" style={{padding:"14px 19px",background:"#079BD3",borderRadius:7,color:"#fff",fontSize:12,fontWeight:800}}>CONTACT OUR TEAM →</a></section>
+    <SiteFooter />
+  </main>;
 }
