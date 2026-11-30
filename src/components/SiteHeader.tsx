@@ -7,6 +7,7 @@ const links = [
   { href: "/pricing/", label: "Plans & pricing", key: "pricing" },
   { href: "/ekhaya-hub/", label: "Ekhaya Hub", key: "ekhaya-hub" },
   { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
+  { href: "/contact/", label: "Contact", key: "contact" },
 ];
 
 export default function SiteHeader({ active = "" }: { active?: string }) {
@@ -18,7 +19,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
       </Link>
       <nav className="site-nav" aria-label="Main navigation">
         {links.map((link) => <Link key={link.key} href={link.href} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>{link.label}</Link>)}
-        <a href="mailto:support@ekhayatech.co.za" className="site-nav-contact">Contact</a>
+
         <Link href="/account/" className="site-nav-account" aria-current={active === "account" ? "page" : undefined}>My account</Link>
       </nav>
     </header>
