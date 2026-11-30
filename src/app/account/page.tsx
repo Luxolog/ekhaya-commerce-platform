@@ -8,6 +8,7 @@ const supabaseUrl = "https://itxxnhcjjiynrmivexcb.supabase.co";
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 export default function AccountPage() {
+  const assetPrefix = process.env.GITHUB_PAGES === "true" ? "/ekhaya-commerce-platform" : "";
   const [mode,setMode] = useState<"signin"|"signup"|"reset"|"new-password"|"accept-partner">("signin");
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
@@ -144,7 +145,7 @@ export default function AccountPage() {
   function signOut(){localStorage.removeItem("ekhaya_session");setSignedIn(false);setAvailableRoles([]);setMessage("You have been signed out.");}
   return <main style={{minHeight:"100vh",background:"#F4F8FC",padding:"28px 5%",color:"#071B31",fontFamily:"Arial,sans-serif"}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",maxWidth:760,margin:"0 auto",borderBottom:"1px solid #DCE8F1",paddingBottom:18}}>
-      <Link href="/"><Image src="/ekhaya-technologies-logo.svg" alt="Ekhaya Technologies" width={170} height={100} style={{width:150,height:"auto"}}/></Link>
+      <Link href="/"><Image src={`${assetPrefix}/ekhaya-technologies-logo.svg`} alt="Ekhaya Technologies" width={170} height={100} style={{width:150,height:"auto"}}/></Link>
       <nav aria-label="Product accounts" style={{display:"flex",gap:16,alignItems:"center",fontSize:13,fontWeight:700}}><Link href="https://hub.ekhayatech.co.za/login" style={{color:"#079BD3"}}>Ekhaya Hub →</Link><Link href="/price-checker/" style={{color:"#079BD3"}}>Price Checker →</Link></nav>
     </header>
     <section style={{maxWidth:480,margin:"70px auto",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14,padding:28,boxShadow:"0 8px 30px #071b3108"}}>
