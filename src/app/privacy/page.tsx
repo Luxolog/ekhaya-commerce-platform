@@ -1,19 +1,24 @@
+import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 export default function PrivacyPage() {
   return (
     <main
       style={{
-        maxWidth: 820,
-        margin: "40px auto",
-        padding: "0 22px",
-        fontFamily: "Arial,sans-serif",
-        lineHeight: 1.7,
-        color: "#14283D",
+        minHeight: "100vh",
+        maxWidth: "none",
+        margin: 0,
+        padding: "24px clamp(20px,6vw,76px) 64px",
+        fontFamily: "'DM Sans',sans-serif",
+        lineHeight: 1.75,
+        color: "#071B31",
+        background: "#F4F8FC",
       }}
     >
-      <a href="/account/">← Seller account</a>
-      <h1>Ekhaya Technologies Privacy Notice</h1>
+      <SiteHeader />
+      <section style={{maxWidth:820,margin:"64px auto 0",padding:"clamp(24px,4vw,42px)",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14}}>
+      <a href="/account/" style={{color:"#087FAE",fontWeight:700}}>← Seller account</a>
+      <h1 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(32px,5vw,48px)",letterSpacing:"-.04em",lineHeight:1.1}}>Ekhaya Technologies Privacy Notice</h1>
       <p>Version 1.2 · 16 November 2026</p>
 
       <p>
@@ -184,6 +189,7 @@ export default function PrivacyPage() {
         Website: <a href="https://ekhayatech.co.za">ekhayatech.co.za</a>
       </p>
 
+      </section>
       <SiteFooter />
     </main>
   );
