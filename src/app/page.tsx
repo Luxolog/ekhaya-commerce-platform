@@ -19,12 +19,13 @@ const products = [
 ];
 
 export default function HomePage() {
+  const assetPrefix = process.env.GITHUB_PAGES === "true" ? "/ekhaya-commerce-platform" : "";
   return (
     <main style={{ minHeight: "100vh", background: "#fff", color: "#10243A" }}>
       <div style={{ width: "min(1120px, calc(100% - 48px))", margin: "0 auto" }}>
         <header style={{ minHeight: 88, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24, borderBottom: "1px solid #E8EDF2" }}>
           <Link href="/" aria-label="Ekhaya Technologies home">
-            <Image src="/ekhaya-technologies-logo.svg" alt="Ekhaya Technologies" width={230} height={190} priority style={{ width: 164, height: "auto" }} />
+            <Image src={`${assetPrefix}/ekhaya-technologies-logo.svg`} alt="Ekhaya Technologies" width={230} height={190} priority style={{ width: 164, height: "auto" }} />
           </Link>
           <nav aria-label="Main navigation" style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
             <Link href="#platforms" style={{ color: "#526477", fontSize: 13, fontWeight: 600 }}>Platforms</Link>
