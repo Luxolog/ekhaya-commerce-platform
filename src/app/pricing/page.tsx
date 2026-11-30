@@ -97,9 +97,9 @@ export default function PricingPage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20, flexWrap: "wrap", marginTop: 26, padding: "26px clamp(22px,4vw,36px)", background: "#071B31", color: "#FFFFFF", borderRadius: 12 }}>
           <div>
-            <p style={{ margin: "0 0 8px", color: "#00A9E8", fontSize: 10, fontWeight: 800, letterSpacing: ".16em" }}>LET'S TALK ABOUT YOUR PROJECT</p>
+            <p style={{ margin: "0 0 8px", color: "#00A9E8", fontSize: 10, fontWeight: 800, letterSpacing: ".16em" }}>LET&apos;S TALK ABOUT YOUR PROJECT</p>
             <h2 style={{ margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(21px,3vw,28px)" }}>Have a business challenge to solve?</h2>
-            <p style={{ margin: "8px 0 0", color: "#C5D7E5", fontSize: 13, lineHeight: 1.7 }}>Tell us what you need. We'll help you scope a practical solution.</p>
+            <p style={{ margin: "8px 0 0", color: "#C5D7E5", fontSize: 13, lineHeight: 1.7 }}>Tell us what you need. We&apos;ll help you scope a practical solution.</p>
           </div>
           <a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Technologies%20Enquiry" style={{ padding: "13px 18px", background: "#079BD3", borderRadius: 7, color: "#FFFFFF", fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>CONTACT OUR TEAM →</a>
         </div>
