@@ -5,7 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 export default function EkhayaHubPage() {
   return (
     <main style={{ minHeight: "100vh", padding: "24px clamp(20px,6vw,88px) 64px", color: "#071B31", background: "#F7F9FC" }}>
-      <SiteHeader />
+      <SiteHeader active="ekhaya-hub" />
       <section style={{ maxWidth: 980, margin: "86px auto 70px" }}>
         <p style={{ color: "#079BD3", fontSize: 11, letterSpacing: ".18em", fontWeight: 800 }}>EKHAYA TECHNOLOGIES · E-COMMERCE</p>
         <h1 style={{ fontFamily: "Manrope,Arial,sans-serif", fontSize: "clamp(42px,6vw,68px)", lineHeight: 1.08, letterSpacing: "-.05em", margin: "18px 0" }}>Your business deserves <span style={{ color: "#079BD3" }}>its own online store.</span></h1>
