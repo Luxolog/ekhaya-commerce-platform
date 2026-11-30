@@ -11,7 +11,7 @@ export const metadata = {
 export default function DownloadPage() {
   return (
     <main style={{ minHeight: "100vh", padding: "24px clamp(20px,6vw,88px) 64px", color: "#071B31", background: "#F4F8FC" }}>
-      <SiteHeader active="download" />
+      <SiteHeader active="price-checker" />
       <section style={{ maxWidth: 900, margin: "76px auto 0", textAlign: "center" }}>
         <p style={{ color: "#079BD3", fontSize: 12, letterSpacing: ".18em", fontWeight: 800 }}>
           EKHAYA PRICE CHECKER
