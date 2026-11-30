@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         background: "#F4F8FC",
       }}
     >
-      <SiteHeader />
+      <SiteHeader active="privacy" />
       <section style={{maxWidth:820,margin:"64px auto 0",padding:"clamp(24px,4vw,42px)",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14}}>
       <a href="/account/" style={{color:"#087FAE",fontWeight:700}}>← Seller account</a>
       <h1 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(32px,5vw,48px)",letterSpacing:"-.04em",lineHeight:1.1}}>Ekhaya Technologies Privacy Notice</h1>
