@@ -3,64 +3,109 @@ import SiteFooter from "@/components/SiteFooter";
 import Link from "next/link";
 
 const checkerPlans = [
-  {name:"Starter",price:"R49",searches:"15 product comparisons / month",description:"For sellers getting started with regular product research."},
-  {name:"Growth",price:"R99",searches:"50 product comparisons / month",description:"For active sellers comparing products as their catalogue grows.",featured:true},
-  {name:"Pro",price:"R149",searches:"100 product comparisons / month",description:"For high-volume sellers who need a larger monthly comparison allowance."},
+  { name: "Starter", price: "R49", searches: "15", description: "A simple starting point for product research." },
+  { name: "Growth", price: "R99", searches: "50", description: "For sellers who compare products regularly.", featured: true },
+  { name: "Pro", price: "R149", searches: "100", description: "More room for growing product research." },
 ];
 
-const card = {background:"#fff",border:"1px solid #DCE8F1",borderRadius:16,padding:26};
-const muted = {color:"#60758A",fontSize:14,lineHeight:1.75};
+const services = [
+  { title: "Online store", price: "R99", unit: "/ month", description: "Online store service. Hosting and domain are arranged and paid for separately." },
+  { title: "Web hosting + 2 business emails", price: "R99", unit: "/ month", description: "Website hosting with two business email accounts included." },
+  { title: "Custom business applications", price: "Custom quote", description: "Scoped around agreed features, integrations and delivery milestones." },
+  { title: "Business systems & integrations", price: "Custom quote", description: "Pricing based on the workflows, systems and support required." },
+  { title: "Business intelligence & analytics", price: "Custom quote", description: "Reporting, dashboards and data tools scoped to your organisation." },
+];
 
 export default function PricingPage() {
-  return <main style={{minHeight:"100vh",background:"#F4F8FC",color:"#071B31",padding:"28px clamp(20px,6vw,88px) 70px"}}>
-    <SiteHeader active="pricing" />
-    <section style={{maxWidth:1120,margin:"64px auto 0"}}>
-      <p style={{color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:2}}>CLEAR PRICING · NO HIDDEN ALLOWANCES</p>
-      <h1 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(38px,6vw,64px)",letterSpacing:"-.05em",lineHeight:1.08,margin:"14px 0"}}>Plans & pricing</h1>
-      <p style={{...muted,fontSize:17,maxWidth:780}}>Explore Ekhaya Technologies services and the separate subscription plans for Ekhaya Price Checker. Price Checker allowances are per seller account and reset monthly.</p>
-    </section>
-    <section id="price-checker-plans" style={{maxWidth:1120,margin:"54px auto 0",scrollMarginTop:24}}>
-      <p style={{color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:2}}>EKHAYA PRICE CHECKER</p>
-      <h2 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(30px,4vw,44px)",letterSpacing:"-.04em",margin:"10px 0"}}>Price Checker plans & pricing</h2>
-      <p style={{...muted,fontSize:15,maxWidth:800}}>Choose the plan that matches your research needs: 15, 50 or 100 product comparisons per month. Each successful product search uses one search from your monthly allowance, including searches served from our shared cache. Searches with no product results do not use a search. Takealot is the first live marketplace; other marketplace connections will be enabled when ready.</p>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,230px),1fr))",gap:18,marginTop:28}}>
-        {checkerPlans.map(plan=><article key={plan.name} style={{...card,border:plan.featured?"2px solid #079BD3":"1px solid #DCE8F1",position:"relative"}}>
-          {plan.featured&&<span style={{display:"inline-block",fontSize:10,fontWeight:800,letterSpacing:1,color:"#079BD3",marginBottom:8}}>POPULAR PLAN</span>}
-          <h3 style={{fontFamily:"Manrope,sans-serif",fontSize:23,margin:"0 0 8px"}}>{plan.name}</h3>
-          <p style={{margin:"0 0 4px"}}><strong style={{fontFamily:"Manrope,sans-serif",fontSize:36}}>{plan.price}</strong><span style={{color:"#60758A",fontSize:13}}>/ month</span></p>
-          <p style={{color:"#079BD3",fontSize:14,fontWeight:800,margin:"8px 0 12px"}}>{plan.searches}</p>
-          <p style={{...muted,margin:0}}>{plan.description}</p>
-        </article>)}
-        <article style={{...card,background:"#071B31",color:"#fff",borderColor:"#071B31"}}>
-          <h3 style={{fontFamily:"Manrope,sans-serif",fontSize:23,margin:"0 0 8px"}}>Custom</h3>
-          <p style={{fontFamily:"Manrope,sans-serif",fontSize:29,fontWeight:800,margin:"10px 0"}}>Let&apos;s talk</p>
-          <p style={{color:"#C5D7E5",fontSize:14,lineHeight:1.75}}>Need a tailored allowance or business arrangement? Contact Ekhaya Technologies to discuss a custom plan.</p>
-          <a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker%20Custom%20Plan" style={{display:"inline-block",marginTop:12,color:"#fff",fontWeight:800,fontSize:12}}>REQUEST A CUSTOM PLAN →</a>
-        </article>
-      </div>
-      <p style={{...muted,fontSize:12,marginTop:14}}>New accounts receive 5 free welcome searches once per account. The Starter plan is R49 for 15 searches, Growth is R99 for 50 searches, and Pro is R149 for 100 searches per month. Monthly plan allowances reset each billing month. When your searches are used, you can upgrade to continue. Search allowances apply per seller account and are not shared between sellers.</p>
-      <p role="note" style={{...muted,fontSize:13,marginTop:18,padding:16,background:"#FFF7E6",border:"1px solid #F2D9A6",borderRadius:10}}>
-        Paid-plan online checkout is not enabled yet. Contact Ekhaya Technologies to request paid-plan activation. Do not send payment details by email or use unofficial payment links.
-      </p>
-      <p style={{...muted,fontSize:12,marginTop:8}}>For plan enquiries, use Ekhaya Technologies&apos; official published contact details.</p>
-      <Link href="/account/" style={{display:"inline-block",marginTop:8,padding:"13px 19px",background:"#079BD3",color:"#fff",borderRadius:8,textDecoration:"none",fontWeight:800,fontSize:12}}>CREATE SELLER ACCOUNT →</Link>
-    </section>
-    <section style={{maxWidth:1120,margin:"68px auto 0"}}>
-      <p style={{color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:2}}>EKHAYA TECHNOLOGIES SERVICES</p>
-      <h2 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(30px,4vw,44px)",letterSpacing:"-.04em",margin:"10px 0"}}>Business solutions & pricing</h2>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,250px),1fr))",gap:18,marginTop:24}}>
-        <article style={card}><h3 style={{fontFamily:"Manrope,sans-serif",fontSize:21,margin:"0 0 8px"}}>Online store</h3><p style={{margin:"0 0 6px"}}><strong style={{fontSize:32}}>R99</strong><span style={{color:"#60758A",fontSize:13}}>/ month</span></p><p style={{...muted,margin:0}}>Online store service. Hosting and domain are excluded and must be arranged and paid for separately.</p></article>
-        <article style={card}><h3 style={{fontFamily:"Manrope,sans-serif",fontSize:21,margin:"0 0 8px"}}>Web hosting + 2 business emails</h3><p style={{margin:"0 0 6px"}}><strong style={{fontSize:32}}>R99</strong><span style={{color:"#60758A",fontSize:13}}>/ month</span></p><p style={{...muted,margin:0}}>Website hosting with two business email accounts included.</p></article>
-        <article style={card}><h3 style={{fontFamily:"Manrope,sans-serif",fontSize:21,margin:"0 0 8px"}}>Custom business applications</h3><p style={{...muted,margin:0}}>Quoted according to agreed features, integrations, scope and delivery milestones.</p></article>
-        <article style={card}><h3 style={{fontFamily:"Manrope,sans-serif",fontSize:21,margin:"0 0 8px"}}>Business systems & integrations</h3><p style={{...muted,margin:0}}>Pricing depends on the workflows, systems and support required.</p></article>
-        <article style={card}><h3 style={{fontFamily:"Manrope,sans-serif",fontSize:21,margin:"0 0 8px"}}>Business intelligence & analytics</h3><p style={{...muted,margin:0}}>Scoped quotations for reporting, dashboards and data tools.</p></article>
-      </div>
-      <div style={{marginTop:26,background:"#071B31",color:"#fff",padding:28,borderRadius:16}}>
-        <h2 style={{fontFamily:"Manrope,sans-serif",fontSize:26,margin:"0 0 8px"}}>Need a tailored solution?</h2>
-        <p style={{color:"#C5D7E5",fontSize:14,lineHeight:1.7}}>Tell us what your business needs. We will discuss the scope and provide a clear quotation before work begins.</p>
-        <a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Technologies%20Enquiry" style={{display:"inline-block",marginTop:8,padding:"13px 18px",borderRadius:8,background:"#079BD3",color:"#fff",fontSize:12,fontWeight:800,textDecoration:"none"}}>CONTACT EKHAYA →</a>
-      </div>
-    </section>
-    <SiteFooter />
-  </main>;
+  return (
+    <main style={{ minHeight: "100vh", background: "#F4F8FC", color: "#071B31", padding: "0 clamp(20px,6vw,76px) 64px" }}>
+      <SiteHeader active="pricing" />
+
+      <section style={{ maxWidth: 1120, margin: "0 auto", padding: "76px 0 54px" }}>
+        <p style={{ margin: "0 0 14px", color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".18em" }}>STRAIGHTFORWARD PRICING</p>
+        <h1 style={{ maxWidth: 760, margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(40px,6vw,66px)", lineHeight: 1.06, letterSpacing: "-.055em" }}>The right tools.<br /><span style={{ color: "#079BD3" }}>A clear monthly price.</span></h1>
+        <p style={{ maxWidth: 660, margin: "20px 0 0", color: "#60758A", fontSize: 16, lineHeight: 1.8 }}>Choose an Ekhaya Price Checker plan, or explore our technology services for your business.</p>
+      </section>
+
+      <section id="price-checker-plans" style={{ maxWidth: 1120, margin: "0 auto", padding: "34px 0 66px", borderTop: "1px solid #DCE8F1", scrollMarginTop: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 18, flexWrap: "wrap", marginBottom: 26 }}>
+          <div>
+            <p style={{ margin: "0 0 8px", color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".16em" }}>01 / EKHAYA PRICE CHECKER</p>
+            <h2 style={{ margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(29px,4vw,42px)", letterSpacing: "-.045em" }}>Choose your search plan</h2>
+          </div>
+          <p style={{ maxWidth: 390, margin: 0, color: "#60758A", fontSize: 13, lineHeight: 1.7 }}>Every plan is for one seller account. Your search allowance renews monthly.</p>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,250px),1fr))", gap: 16, alignItems: "stretch" }}>
+          {checkerPlans.map((plan) => (
+            <article key={plan.name} style={{ position: "relative", display: "flex", flexDirection: "column", minHeight: 310, padding: "28px 26px", background: plan.featured ? "#071B31" : "#FFFFFF", color: plan.featured ? "#FFFFFF" : "#071B31", border: plan.featured ? "1px solid #071B31" : "1px solid #DCE8F1", borderRadius: 12, boxShadow: plan.featured ? "0 18px 42px rgba(7,27,49,.12)" : "0 8px 26px rgba(7,27,49,.035)" }}>
+              {plan.featured && <span style={{ alignSelf: "flex-start", marginBottom: 16, padding: "6px 9px", borderRadius: 4, background: "#079BD3", color: "#FFFFFF", fontSize: 9, fontWeight: 800, letterSpacing: ".12em" }}>MOST POPULAR</span>}
+              {!plan.featured && <span style={{ marginBottom: 16, color: "#079BD3", fontSize: 10, fontWeight: 800, letterSpacing: ".14em" }}>PRICE CHECKER PLAN</span>}
+              <h3 style={{ margin: 0, fontFamily: "Manrope,sans-serif", fontSize: 22 }}>{plan.name}</h3>
+              <p style={{ display: "flex", alignItems: "baseline", gap: 5, margin: "18px 0 4px" }}><strong style={{ fontFamily: "Manrope,sans-serif", fontSize: 44, letterSpacing: "-.05em" }}>{plan.price}</strong><span style={{ color: plan.featured ? "#B9C9D7" : "#60758A", fontSize: 12 }}>/ month</span></p>
+              <p style={{ margin: "8px 0 0", color: "#079BD3", fontSize: 15, fontWeight: 800 }}>{plan.searches} product searches</p>
+              <p style={{ margin: "12px 0 0", color: plan.featured ? "#C5D7E5" : "#60758A", fontSize: 13, lineHeight: 1.7 }}>{plan.description}</p>
+              <div style={{ height: 1, margin: "22px 0 16px", background: plan.featured ? "rgba(255,255,255,.16)" : "#E6EDF3" }} />
+              <p style={{ margin: 0, color: plan.featured ? "#D7E4ED" : "#52677B", fontSize: 12, lineHeight: 1.7 }}>Monthly search allowance · One seller account</p>
+            </article>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18, flexWrap: "wrap", marginTop: 20, padding: "20px 22px", background: "#EAF3F9", border: "1px solid #DCE8F1", borderRadius: 10 }}>
+          <div>
+            <strong style={{ display: "block", fontSize: 14 }}>Need a different search allowance?</strong>
+            <span style={{ display: "block", marginTop: 4, color: "#60758A", fontSize: 12 }}>Talk to us about a custom arrangement.</span>
+          </div>
+          <a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker%20Custom%20Plan" style={{ color: "#087FAE", fontSize: 12, fontWeight: 800 }}>DISCUSS A CUSTOM PLAN →</a>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 14, marginTop: 18 }}>
+          <div style={{ padding: 18, background: "#FFFFFF", border: "1px solid #DCE8F1", borderRadius: 9 }}>
+            <strong style={{ fontSize: 13 }}>5 free welcome searches</strong>
+            <p style={{ margin: "6px 0 0", color: "#60758A", fontSize: 12, lineHeight: 1.7 }}>New accounts receive five free searches once per account.</p>
+          </div>
+          <div style={{ padding: 18, background: "#FFFFFF", border: "1px solid #DCE8F1", borderRadius: 9 }}>
+            <strong style={{ fontSize: 13 }}>How search allowances work</strong>
+            <p style={{ margin: "6px 0 0", color: "#60758A", fontSize: 12, lineHeight: 1.7 }}>Each successful product search uses one search. Searches with no product results do not use an allowance.</p>
+          </div>
+        </div>
+        <p role="note" style={{ margin: "16px 0 0", padding: "14px 16px", background: "#FFF7E6", border: "1px solid #F2D9A6", borderRadius: 8, color: "#76551A", fontSize: 12, lineHeight: 1.7 }}>Paid-plan online checkout is not enabled yet. Contact Ekhaya Technologies to request paid-plan activation. Do not send payment details by email or use unofficial payment links.</p>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 20 }}>
+          <Link href="/account/" style={{ display: "inline-flex", padding: "13px 19px", background: "#079BD3", color: "#FFFFFF", borderRadius: 7, fontSize: 12, fontWeight: 800 }}>CREATE SELLER ACCOUNT →</Link>
+          <Link href="/price-checker/" style={{ color: "#087FAE", fontSize: 12, fontWeight: 800 }}>EXPLORE PRICE CHECKER</Link>
+        </div>
+      </section>
+
+      <section id="business-services" style={{ maxWidth: 1120, margin: "0 auto", padding: "42px 0 0", borderTop: "1px solid #DCE8F1", scrollMarginTop: 24 }}>
+        <p style={{ margin: "0 0 8px", color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".16em" }}>02 / EKHAYA TECHNOLOGIES</p>
+        <h2 style={{ maxWidth: 720, margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(29px,4vw,42px)", letterSpacing: "-.045em" }}>Business services</h2>
+        <p style={{ maxWidth: 650, margin: "12px 0 26px", color: "#60758A", fontSize: 14, lineHeight: 1.8 }}>Practical digital services for businesses. Clear monthly pricing where available; tailored quotations for custom work.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 12 }}>
+          {services.map((service, index) => (
+            <article key={service.title} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, padding: "20px 21px", background: "#FFFFFF", border: "1px solid #DCE8F1", borderRadius: 9 }}>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ color: "#079BD3", fontSize: 10, fontWeight: 800, letterSpacing: ".12em" }}>0{index + 1}</span>
+                <h3 style={{ margin: "7px 0 6px", fontFamily: "Manrope,sans-serif", fontSize: 16 }}>{service.title}</h3>
+                <p style={{ margin: 0, color: "#60758A", fontSize: 12, lineHeight: 1.7 }}>{service.description}</p>
+              </div>
+              <div style={{ flex: "0 0 auto", textAlign: "right", paddingTop: 15 }}>
+                <strong style={{ display: "block", color: "#071B31", fontSize: service.price === "Custom quote" ? 12 : 23, whiteSpace: "nowrap" }}>{service.price}</strong>
+                {service.unit && <span style={{ color: "#60758A", fontSize: 10 }}>{service.unit}</span>}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 20, flexWrap: "wrap", marginTop: 26, padding: "26px clamp(22px,4vw,36px)", background: "#071B31", color: "#FFFFFF", borderRadius: 12 }}>
+          <div>
+            <p style={{ margin: "0 0 8px", color: "#00A9E8", fontSize: 10, fontWeight: 800, letterSpacing: ".16em" }}>LET'S TALK ABOUT YOUR PROJECT</p>
+            <h2 style={{ margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(21px,3vw,28px)" }}>Have a business challenge to solve?</h2>
+            <p style={{ margin: "8px 0 0", color: "#C5D7E5", fontSize: 13, lineHeight: 1.7 }}>Tell us what you need. We'll help you scope a practical solution.</p>
+          </div>
+          <a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Technologies%20Enquiry" style={{ padding: "13px 18px", background: "#079BD3", borderRadius: 7, color: "#FFFFFF", fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>CONTACT OUR TEAM →</a>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </main>
+  );
 }
