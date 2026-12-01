@@ -15,9 +15,9 @@ export default function HomePage() {
   return <main className="site-page" style={{minHeight:"100vh",background:"#F4F8FC",color:"#071B31",padding:"0 clamp(20px,6vw,76px)"}}>
     <SiteHeader active="home" />
     <section style={{maxWidth:1240,margin:"0 auto",padding:"clamp(76px,10vw,128px) 0 94px"}}>
-      <p style={{margin:"0 0 20px",color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:".19em",textTransform:"uppercase"}}>Ekhaya Technologies · South Africa</p>
-      <h1 style={{maxWidth:1000,margin:0,fontFamily:"Manrope,sans-serif",fontSize:"clamp(44px,7.6vw,88px)",lineHeight:1.02,letterSpacing:"-.065em",fontWeight:800}}>Technology that moves <span style={{color:"#079BD3"}}>business forward.</span></h1>
-      <p style={{maxWidth:680,margin:"28px 0 0",color:"#60758A",fontSize:"clamp(17px,2vw,20px)",lineHeight:1.8}}>We build practical digital products, business applications and online tools that help organisations serve customers, work smarter and grow with confidence.</p>
+      <p style={{margin:"0 0 20px",color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:".19em",textTransform:"uppercase"}}>DIGITAL SOLUTIONS. BUILT AROUND YOU. · SOUTH AFRICA</p>
+      <h1 style={{maxWidth:1000,margin:0,fontFamily:"Manrope,sans-serif",fontSize:"clamp(44px,7.6vw,88px)",lineHeight:1.02,letterSpacing:"-.065em",fontWeight:800}}>Digital solutions <span style={{color:"#079BD3"}}>built around you.</span></h1>
+      <p style={{maxWidth:680,margin:"28px 0 0",color:"#60758A",fontSize:"clamp(17px,2vw,20px)",lineHeight:1.8}}>Ekhaya Technologies brings together practical digital platforms and tailored business solutions — helping entrepreneurs and organisations build, manage and grow with technology that fits their needs.</p>
       <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:34}}><Link href="#platforms" style={{display:"inline-flex",padding:"15px 21px",background:"#071B31",color:"#fff",borderRadius:7,fontSize:13,fontWeight:800}}>Explore our platforms <span style={{marginLeft:14}}>↗</span></Link><Link href="/services/" style={{display:"inline-flex",alignItems:"center",padding:"14px 20px",border:"1px solid #C9D8E5",borderRadius:7,color:"#071B31",fontSize:13,fontWeight:800}}>What we do</Link></div>
     </section>
     <section id="platforms" style={{maxWidth:1240,margin:"0 auto",padding:"38px 0 92px",borderTop:"1px solid #DCE8F1",scrollMarginTop:25}}>
