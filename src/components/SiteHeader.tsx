@@ -13,7 +13,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
   return (
     <header className="site-header">
       <Link href="/" aria-label="Ekhaya Technologies home" className="site-brand">
-        <Image src="/ekhaya-technologies-logo.svg" alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={190} height={250} priority />
+        <Image src="/ekhaya-commerce-platform/ekhaya-technologies-logo.svg" alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={450} height={371} priority />
       </Link>
       <nav className="site-nav" aria-label="Main navigation">
         {primaryLinks.map((link) => (
