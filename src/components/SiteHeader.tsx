@@ -10,16 +10,15 @@ const primaryLinks = [
 ];
 
 export default function SiteHeader({ active = "" }: { active?: string }) {
-  const assetPrefix = process.env.GITHUB_PAGES === "true" ? "/ekhaya-commerce-platform" : "";
   return (
     <header className="site-header">
       <Link href="/" aria-label="Ekhaya Technologies home" className="site-brand">
-        <Image src={`${assetPrefix}/ekhaya-technologies-logo.svg`} alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={190} height={250} priority />
+        <Image src="/ekhaya-technologies-logo.svg" alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={190} height={250} priority />
       </Link>
       <nav className="site-nav" aria-label="Main navigation">
         {primaryLinks.map((link) => (
           <Link className={`site-nav-link ${link.key === "services" ? "site-services-link" : ""}`} key={link.key} href={link.href} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>
-            {link.label}{link.key === "services" && <span className="site-nav-subtitle">Tailored Business Solutions</span>}
+            {link.label}
           </Link>
         ))}
         <details className="site-nav-menu">
