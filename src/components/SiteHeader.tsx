@@ -37,7 +37,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
           <summary className="site-nav-cta site-account-cta"><span>My Account</span><span className="site-nav-chevron" aria-hidden="true">⌄</span></summary>
           <div className="site-mega-panel site-account-panel">
             <div className="site-mega-intro"><span className="site-mega-eyebrow">YOUR EKHAYA WORKSPACE</span><strong>Welcome back.</strong><p>Choose the sign-in area for your role.</p></div>
-            <Link className="site-account-option" href="/ekhaya-hub/#merchant-access"><span className="site-account-symbol">H</span><span><strong>Hub merchant</strong><small>Manage your online store</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="https://hub.ekhayatech.co.za/login"><span className="site-account-symbol">H</span><span><strong>Hub merchant</strong><small>Manage your online store</small></span><b>→</b></Link>
             <Link className="site-account-option" href="/account/?role=seller"><span className="site-account-symbol">S</span><span><strong>Seller</strong><small>Access Price Checker</small></span><b>→</b></Link>
             <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">P</span><span><strong>Partner</strong><small>Partner workspace</small></span><b>→</b></Link>
             <Link className="site-account-option" href="/account/?role=owner"><span className="site-account-symbol">O</span><span><strong>Owner</strong><small>Platform administration</small></span><b>→</b></Link>
