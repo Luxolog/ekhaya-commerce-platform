@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
-<title id="title">Ekhaya Technologies</title><desc id="desc">Digital solutions. Built around you.</desc>
-<g transform="translate(8 8)">
-<path d="M48 104 151 24a17 17 0 0 1 21 0l105 80v64l-115-88-114 88z" fill="#079BD3"/>
-<path d="M48 104 151 24a17 17 0 0 1 21 0l38 29-162 124z" fill="#071B31"/>
-<path d="M48 160 163 72l114 88v-48L172 24a17 17 0 0 0-21 0L48 104z" fill="#00A9E8"/>
-<path d="M48 160 163 72v43l-70 54h151v39H92a44 44 0 0 1-44-44z" fill="#071B31"/>
-<path d="M48 160 93 169v39a44 44 0 0 1-45-44z" fill="#079BD3"/>
-<rect x="139" y="84" width="14" height="14" rx="2" fill="#071B31"/><rect x="160" y="84" width="14" height="14" rx="2" fill="#071B31"/><rect x="139" y="105" width="14" height="14" rx="2" fill="#071B31"/><rect x="160" y="105" width="14" height="14" rx="2" fill="#071B31"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 900" role="img" aria-labelledby="title desc">
+<title id="title">Ekhaya Technologies</title>
+<desc id="desc">The Ekhaya house emblem above the Ekhaya Technologies wordmark and the tagline Digital Solutions. Built Around You.</desc>
+<defs>
+  <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#079BD3"/><stop offset="1" stop-color="#00B5E7"/></linearGradient>
+  <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071B31"/><stop offset="1" stop-color="#0A3454"/></linearGradient>
+</defs>
+<g transform="translate(100 34) scale(1.8)">
+  <path d="M48 104 151 24a17 17 0 0 1 21 0l105 80v64l-115-88-114 88z" fill="url(#roof)"/>
+  <path d="M48 104 151 24a17 17 0 0 1 21 0l38 29-162 124z" fill="url(#ribbon)"/>
+  <path d="M48 160 163 72l114 88v-48L172 24a17 17 0 0 0-21 0L48 104z" fill="#00A9E8"/>
+  <path d="M48 160 163 72v43l-70 54h151v39H92a44 44 0 0 1-44-44z" fill="#071B31"/>
+  <path d="M48 160 93 169v39a44 44 0 0 1-45-44z" fill="#079BD3"/>
+  <rect x="139" y="84" width="14" height="14" rx="2" fill="#071B31"/><rect x="160" y="84" width="14" height="14" rx="2" fill="#071B31"/><rect x="139" y="105" width="14" height="14" rx="2" fill="#071B31"/><rect x="160" y="105" width="14" height="14" rx="2" fill="#071B31"/>
 </g>
-<text x="320" y="145" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="800" letter-spacing="-5" fill="#071B31">EKHAYA</text>
-<text x="324" y="210" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="700" letter-spacing="13" fill="#079BD3">TECHNOLOGIES</text>
-<text x="324" y="253" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="600" letter-spacing="8" fill="#071B31">DIGITAL SOLUTIONS. BUILT AROUND YOU.</text>
+<text x="350" y="560" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="108" font-weight="900" letter-spacing="-3" fill="#071B31">EKHAYA</text>
+<text x="350" y="635" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="47" font-weight="700" letter-spacing="10" fill="#079BD3">TECHNOLOGIES</text>
+<text x="350" y="690" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" letter-spacing="4.2" fill="#071B31">DIGITAL SOLUTIONS. BUILT AROUND YOU.</text>
 </svg>
