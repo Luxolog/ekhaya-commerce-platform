@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const links = [
+const primaryLinks = [
   { href: "/", label: "Home", key: "home" },
   { href: "/ekhaya-hub/", label: "Ekhaya Hub", key: "ekhaya-hub" },
   { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
@@ -17,23 +17,28 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
         <Image src={`${assetPrefix}/ekhaya-technologies-logo.svg`} alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={190} height={250} priority />
       </Link>
       <nav className="site-nav" aria-label="Main navigation">
-        {links.slice(0,4).map((link) => <Link key={link.key} href={link.href} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>{link.label}{link.key === "services" ? " (Tailored Business Solutions)" : ""}</Link>)}
+        {primaryLinks.map((link) => (
+          <Link className={`site-nav-link ${link.key === "services" ? "site-services-link" : ""}`} key={link.key} href={link.href} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>
+            {link.label}{link.key === "services" && <span className="site-nav-subtitle">Tailored Business Solutions</span>}
+          </Link>
+        ))}
         <details className="site-nav-menu">
-          <summary aria-label="Price and Plans">Price and Plans <span aria-hidden="true">⌄</span></summary>
-          <div className="site-nav-dropdown">
-            <Link href="/ekhaya-hub/#plans">Ekhaya Hub plans</Link>
-            <Link href="/price-checker/#plans">Price Checker plans</Link>
-            <Link href="/services/#tailored-solutions">Tailored solutions · Request a quote</Link>
+          <summary className="site-nav-cta"><span>Price &amp; Plans</span><span className="site-nav-chevron" aria-hidden="true">⌄</span></summary>
+          <div className="site-mega-panel site-plans-panel">
+            <div className="site-mega-intro"><span className="site-mega-eyebrow">SIMPLE, TRANSPARENT OPTIONS</span><strong>Choose what you need.</strong><p>Each platform has its own plans, built around the way you work.</p></div>
+            <Link className="site-mega-card" href="/ekhaya-hub/#plans"><span className="site-mega-icon">01</span><span><strong>Ekhaya Hub</strong><small>Plans for owning and running your online store</small></span><b aria-hidden="true">↗</b></Link>
+            <Link className="site-mega-card" href="/price-checker/#plans"><span className="site-mega-icon">02</span><span><strong>Price Checker</strong><small>Plans for smarter marketplace research</small></span><b aria-hidden="true">↗</b></Link>
+            <Link className="site-mega-footer" href="/services/#tailored-solutions">Need something different? Explore tailored solutions <span>→</span></Link>
           </div>
         </details>
-        <Link href="/contact/" aria-current={active === "contact" ? "page" : undefined}>Contact Us</Link>
-        <details className="site-nav-menu site-nav-account-menu">
-          <summary>My Account <span aria-hidden="true">⌄</span></summary>
-          <div className="site-nav-dropdown site-account-dropdown">
-            <Link href="/ekhaya-hub/#merchant-access">Hub merchant login</Link>
-            <Link href="/account/?role=seller">Seller login · Price Checker</Link>
-            <Link href="/account/?role=partner">Partner login</Link>
-            <Link href="/account/?role=owner">Owner login</Link>
+        <details className="site-nav-menu">
+          <summary className="site-nav-cta site-account-cta"><span>My Account</span><span className="site-nav-chevron" aria-hidden="true">⌄</span></summary>
+          <div className="site-mega-panel site-account-panel">
+            <div className="site-mega-intro"><span className="site-mega-eyebrow">YOUR EKHAYA WORKSPACE</span><strong>Welcome back.</strong><p>Choose the sign-in area for your role.</p></div>
+            <Link className="site-account-option" href="/ekhaya-hub/#merchant-access"><span className="site-account-symbol">H</span><span><strong>Hub merchant</strong><small>Manage your online store</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="/account/?role=seller"><span className="site-account-symbol">S</span><span><strong>Seller</strong><small>Access Price Checker</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">P</span><span><strong>Partner</strong><small>Partner workspace</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="/account/?role=owner"><span className="site-account-symbol">O</span><span><strong>Owner</strong><small>Platform administration</small></span><b>→</b></Link>
           </div>
         </details>
       </nav>
