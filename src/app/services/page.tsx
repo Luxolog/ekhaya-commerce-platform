@@ -1,30 +1,37 @@
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 const services = [
-  ["💻", "Custom Business Applications", "Purpose-built web and mobile applications designed around the way your business works."],
-  ["📊", "Business Intelligence & Analytics", "Useful reporting, data visibility and insights to support better business decisions."],
-  ["🛒", "E-commerce & Marketplaces", "Online stores, marketplace platforms and product sourcing tools."],
-  ["🧩", "Business Systems & Integrations", "Connected tools and workflows that reduce repetitive work and keep information organised."],
-  ["🛠️", "Ongoing Support & Maintenance", "Practical technical support, improvements and maintenance as your business grows."],
+  ["01","Custom web and mobile applications","Purpose-built digital products designed around your organisation’s workflows, users and goals."],
+  ["02","E-commerce websites and online stores","Customer-ready online shopping experiences, product catalogues and connected selling tools."],
+  ["03","Business management systems","Practical systems for managing information, operations, customers and everyday business processes."],
+  ["04","Business process automation","Connected workflows that reduce repetitive administration and help teams work more efficiently."],
+  ["05","Systems integration and API development","Bring existing platforms and services together so information can move reliably between them."],
+  ["06","Business intelligence and dashboards","Clear reporting and operational visibility to support informed business decisions."],
+  ["07","Hosting, maintenance and technical support","Ongoing technical care, updates and support for the digital services your business relies on."],
+  ["08","Tailored digital transformation","A considered approach to improving the way your organisation uses technology."],
 ];
 
 export default function ServicesPage() {
-  return <main style={{ minHeight:"100vh", padding:"24px clamp(20px,6vw,88px) 64px", color:"#071B31", background:"#F4F8FC" }}>
-    <SiteHeader active="services" />
-    <section style={{ maxWidth:1050, margin:"68px auto 42px" }}>
-      <p style={{ color:"#079BD3", fontSize:12, letterSpacing:".18em", fontWeight:800 }}>EKHAYA TECHNOLOGIES · DIGITAL SOLUTIONS. BUILT AROUND YOU.</p>
-      <h1 style={{ fontFamily:"Manrope,sans-serif", fontSize:"clamp(42px,6.5vw,76px)", lineHeight:1.06, letterSpacing:"-.055em", margin:"18px 0" }}>Technology built around <span style={{color:"#079BD3"}}>your business.</span></h1>
-      <p style={{ color:"#60758A", fontSize:"clamp(16px,2vw,19px)", lineHeight:1.8, maxWidth:780 }}>We develop custom applications, business systems and digital tools that help businesses work smarter, serve customers and create new opportunities.</p>
+  return <main style={{minHeight:"100vh",padding:"0 clamp(20px,6vw,76px) 64px",color:"#071B31",background:"#F4F8FC"}}>
+    <SiteHeader active="services"/>
+    <section style={{maxWidth:1120,margin:"0 auto",padding:"76px 0 52px"}}>
+      <p style={{color:"#079BD3",fontSize:11,letterSpacing:".18em",fontWeight:800}}>OUR SERVICES · TAILORED BUSINESS SOLUTIONS</p>
+      <h1 style={{maxWidth:920,fontFamily:"Manrope,sans-serif",fontSize:"clamp(42px,6.5vw,76px)",lineHeight:1.05,letterSpacing:"-.055em",margin:"18px 0"}}>Digital solutions <span style={{color:"#079BD3"}}>built around your business.</span></h1>
+      <p style={{color:"#60758A",fontSize:17,lineHeight:1.85,maxWidth:780}}>Every business has different challenges. We work with you to understand what you need and deliver practical technology that helps your organisation operate effectively, serve customers and grow.</p>
     </section>
-    <section style={{ maxWidth:1200, margin:"0 auto", display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,250px),1fr))", gap:18 }}>
-      {services.map(([icon,title,description])=><article key={title} style={{background:"#fff",border:"1px solid #DCE8F1",borderRadius:16,padding:26,boxShadow:"0 10px 30px rgba(7,27,49,.04)"}}>
-        <div style={{fontSize:32}}>{icon}</div><h2 style={{fontFamily:"Manrope,sans-serif",fontSize:21,margin:"16px 0 8px"}}>{title}</h2><p style={{color:"#60758A",fontSize:14,lineHeight:1.75,margin:0}}>{description}</p>
+    <section style={{maxWidth:1120,margin:"0 auto",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,260px),1fr))",gap:14}}>
+      {services.map(([number,title,description])=><article key={number} style={{padding:24,background:"#fff",border:"1px solid #DCE8F1",borderRadius:11}}>
+        <span style={{color:"#079BD3",fontSize:11,fontWeight:800,letterSpacing:".14em"}}>{number} / SERVICE</span><h2 style={{fontFamily:"Manrope,sans-serif",fontSize:19,margin:"13px 0 8px"}}>{title}</h2><p style={{color:"#60758A",fontSize:13,lineHeight:1.75,margin:0}}>{description}</p>
       </article>)}
     </section>
-    <section style={{maxWidth:1200,margin:"56px auto 0",background:"#071B31",color:"#fff",borderRadius:18,padding:"clamp(26px,5vw,48px)"}}>
-      <p style={{color:"#00A9E8",fontSize:11,letterSpacing:".16em",fontWeight:800}}>LET&apos;S BUILD SOMETHING USEFUL</p><h2 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(28px,4vw,42px)",margin:"10px 0"}}>Tell us what your business needs.</h2><p style={{color:"#C5D7E5",fontSize:15,lineHeight:1.75,maxWidth:720}}>Share the challenge you want to solve and we can discuss a practical solution and scope.</p><a href="mailto:support@ekhayatech.co.za?subject=Ekhaya%20Technologies%20Enquiry" style={{display:"inline-block",marginTop:10,padding:"13px 19px",background:"#079BD3",color:"#fff",borderRadius:8,fontWeight:800,fontSize:12}}>MAKE AN ENQUIRY →</a>
+    <section id="tailored-solutions" style={{maxWidth:1120,margin:"54px auto 0",padding:"clamp(26px,5vw,46px)",background:"#071B31",color:"#fff",borderRadius:13,scrollMarginTop:24}}>
+      <p style={{color:"#00A9E8",fontSize:10,letterSpacing:".16em",fontWeight:800}}>A SOLUTION THAT FITS</p>
+      <h2 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(27px,4vw,40px)",margin:"10px 0"}}>Let’s shape the right solution for your business.</h2>
+      <p style={{color:"#C5D7E5",fontSize:14,lineHeight:1.8,maxWidth:720}}>Tell us about your goals, current systems and the challenge you want to solve. We’ll discuss the scope, practical options, delivery stages and an appropriate quotation before work begins.</p>
+      <Link href="/contact/?service=tailored" style={{display:"inline-block",marginTop:10,padding:"13px 19px",background:"#079BD3",color:"#fff",borderRadius:7,fontWeight:800,fontSize:11}}>REQUEST A TAILORED SOLUTION →</Link>
     </section>
-    <SiteFooter />
+    <SiteFooter/>
   </main>;
 }
