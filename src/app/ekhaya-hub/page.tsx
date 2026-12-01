@@ -36,8 +36,8 @@ export default function EkhayaHubPage() {
       <h1 style={{maxWidth:950,fontFamily:"Manrope,sans-serif",fontSize:"clamp(42px,6.5vw,76px)",lineHeight:1.05,letterSpacing:"-.055em",margin:"18px 0"}}>Own your own online store in <span style={{color:"#079BD3"}}>a few simple steps.</span></h1>
       <p style={{color:"#60758A",fontSize:17,lineHeight:1.85,maxWidth:760}}>Turn your business idea into an online store. Create your account, set up your storefront, add your products and get ready to welcome customers — all through one connected platform.</p>
       <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:28}}>
-        <Link href="/account/?role=merchant" style={{padding:"14px 20px",background:"#071B31",color:"#fff",borderRadius:7,fontSize:12,fontWeight:800}}>START MY ONLINE STORE →</Link>
-        <Link href="#merchant-access" style={{padding:"13px 19px",border:"1px solid #C9D8E5",color:"#071B31",borderRadius:7,fontSize:12,fontWeight:800}}>ALREADY HAVE A STORE? SIGN IN</Link>
+        <Link href="https://hub.ekhayatech.co.za/signup" style={{padding:"14px 20px",background:"#071B31",color:"#fff",borderRadius:7,fontSize:12,fontWeight:800}}>START MY ONLINE STORE →</Link>
+        <Link href="https://hub.ekhayatech.co.za/login" style={{padding:"13px 19px",border:"1px solid #C9D8E5",color:"#071B31",borderRadius:7,fontSize:12,fontWeight:800}}>ALREADY HAVE A STORE? SIGN IN</Link>
       </div>
     </section>
     <section style={{maxWidth:1120,margin:"0 auto",padding:"36px 0 66px",borderTop:"1px solid #DCE8F1"}}>
@@ -66,7 +66,7 @@ export default function EkhayaHubPage() {
           <h3 style={{margin:0,fontFamily:"Manrope,sans-serif",fontSize:20}}>{plan.name}</h3><p style={{margin:"5px 0 0",color:plan.featured?"#C5D7E5":"#60758A",fontSize:12}}>{plan.detail}</p>
           <p style={{margin:"19px 0",fontSize:38,fontWeight:800,letterSpacing:"-.05em"}}>{plan.price}<span style={{fontSize:11,fontWeight:500,letterSpacing:0,color:plan.featured?"#C5D7E5":"#60758A"}}>/ month</span></p>
           <ul style={{listStyle:"none",padding:0,margin:"0 0 22px",display:"grid",gap:10}}>{plan.features.map(f=><li key={f} style={{display:"flex",gap:8,fontSize:12,lineHeight:1.5,color:plan.featured?"#E1EAF1":"#52677B"}}><span style={{color:"#079BD3"}}>✓</span>{f}</li>)}</ul>
-          <Link href="/account/?role=merchant" style={{marginTop:"auto",display:"block",textAlign:"center",padding:"12px 14px",background:plan.featured?"#079BD3":"#071B31",color:"#fff",borderRadius:6,fontSize:11,fontWeight:800}}>GET STARTED →</Link>
+          <Link href="https://hub.ekhayatech.co.za/signup" style={{marginTop:"auto",display:"block",textAlign:"center",padding:"12px 14px",background:plan.featured?"#079BD3":"#071B31",color:"#fff",borderRadius:6,fontSize:11,fontWeight:800}}>GET STARTED →</Link>
         </article>)}
       </div>
       <p style={{marginTop:18,color:"#60758A",fontSize:11,lineHeight:1.7}}>Some advanced capabilities, payment processing, domain registration and external email services may require separate configuration or charges. Confirm current feature availability before purchasing.</p>
@@ -74,8 +74,8 @@ export default function EkhayaHubPage() {
     <section id="merchant-access" style={{maxWidth:1120,margin:"0 auto",padding:"30px clamp(22px,4vw,36px)",background:"#071B31",color:"#fff",borderRadius:12,scrollMarginTop:24}}>
       <p style={{margin:"0 0 8px",color:"#00A9E8",fontSize:10,fontWeight:800,letterSpacing:".16em"}}>EXISTING MERCHANTS</p>
       <h2 style={{margin:0,fontFamily:"Manrope,sans-serif",fontSize:25}}>Your store, all in one place.</h2>
-      <p style={{margin:"8px 0 16px",color:"#C5D7E5",fontSize:13,lineHeight:1.7}}>Merchant sign-in is being consolidated into this unified platform. The previous standalone Hub sign-in is intentionally not linked from this new site.</p>
-      <Link href="/account/?role=merchant" style={{display:"inline-flex",padding:"12px 17px",background:"#079BD3",color:"#fff",borderRadius:7,fontSize:11,fontWeight:800}}>MERCHANT ACCOUNT ACCESS →</Link>
+      <p style={{margin:"8px 0 16px",color:"#C5D7E5",fontSize:13,lineHeight:1.7}}>Sign in to your Ekhaya Hub workspace to manage your store, products and orders.</p>
+      <Link href="https://hub.ekhayatech.co.za/signup" style={{display:"inline-flex",padding:"12px 17px",background:"#079BD3",color:"#fff",borderRadius:7,fontSize:11,fontWeight:800}}>MERCHANT ACCOUNT ACCESS →</Link>
     </section>
     <SiteFooter/>
   </main>;
