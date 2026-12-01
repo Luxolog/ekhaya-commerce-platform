@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { BrowserMultiFormatReader } from "@zxing/browser";
@@ -184,7 +185,7 @@ export default function PriceCheckerPage() {
       <p className="eyebrow">EKHAYA PRICE CHECKER · FOR SOUTH AFRICAN MARKETPLACE SELLERS</p>
       <h1>Know your costs. <em>Compare your options. Sell smarter.</em></h1>
       <p>Research products before you buy stock or create a listing. Compare marketplace prices, estimate selling and fulfilment fees, and assess potential profit using your buying cost.</p>
-      <div className="intro-actions"><a href="/account/?role=seller">CREATE SELLER ACCOUNT →</a><a className="secondary-link" href="#plans">VIEW SELLER PLANS</a><a className="secondary-link" href="#research-tool">HOW IT WORKS</a></div>
+      <div className="intro-actions"><Link href="/account/?role=seller">CREATE SELLER ACCOUNT →</Link><a className="secondary-link" href="#plans">VIEW SELLER PLANS</a><a className="secondary-link" href="#research-tool">HOW IT WORKS</a></div>
       <div className="intro-grid">
         <article><b>01 · Find products</b><span>Search by product name, barcode or photo.</span></article>
         <article><b>02 · Compare listings</b><span>Review available marketplace prices and product details.</span></article>
