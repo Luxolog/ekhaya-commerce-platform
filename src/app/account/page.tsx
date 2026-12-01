@@ -22,6 +22,7 @@ export default function AccountPage() {
   const [partnerInvitationId,setPartnerInvitationId] = useState("");
   const [partnerLinkCode,setPartnerLinkCode] = useState("SAECHAMBER");
   const [accountType,setAccountType] = useState<"merchant"|"seller"|"partner"|"owner">("seller");
+  const [roleChosen,setRoleChosen] = useState(false);
   const [signedIn,setSignedIn] = useState(false);
   const [availableRoles,setAvailableRoles] = useState<string[]>([]);
   const [checkingAccess,setCheckingAccess] = useState(false);
@@ -42,7 +43,7 @@ export default function AccountPage() {
   }
   useEffect(()=>{
     const requestedRole = new URLSearchParams(window.location.search).get("role");
-    if (requestedRole === "merchant" || requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner") setAccountType(requestedRole);
+    if (requestedRole === "merchant" || requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner") { setAccountType(requestedRole); setRoleChosen(true); }
     const referral = new URLSearchParams(window.location.search).get("ref");
     if(referral) setReferralCode(referral.toUpperCase().replace(/[^A-Z0-9_-]/g,""));
     const params = new URLSearchParams(window.location.hash.replace(/^#/,""));
@@ -150,13 +151,14 @@ export default function AccountPage() {
     <SiteHeader active="account" />
     <section style={{maxWidth:480,margin:"70px auto",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14,padding:28,boxShadow:"0 8px 30px #071b3108"}}>
       <p style={{color:"#079BD3",fontSize:10,fontWeight:800,letterSpacing:2}}>EKHAYA ACCOUNT ACCESS</p>
-      <h1 style={{fontSize:30,fontWeight:700,margin:"8px 0 10px"}}>{signedIn?"Your Ekhaya accounts":mode==="signup"?"Create your seller account":mode==="reset"?"Reset your password":mode==="new-password"?"Choose a new password":mode==="accept-partner"?"Accept partner invitation":"Sign in to your account"}</h1>
-      <p style={{color:"#60758A",fontSize:13,lineHeight:1.6}}>Sign in to continue to your Ekhaya workspace. New to Ekhaya? You can create a seller account below.</p>
-      {!signedIn&&mode!=="accept-partner"&&mode!=="reset"&&mode!=="new-password"&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(115px,1fr))",gap:9,margin:"18px 0"}}>
-        {([{id:"merchant",title:"Hub merchant",desc:"Online store workspace",icon:"🏪"},{id:"seller",title:"Seller",desc:"Marketplace searches",icon:"🛍️"},{id:"partner",title:"Partner",desc:"Referrals & commissions",icon:"🤝"},{id:"owner",title:"Owner",desc:"Platform administration",icon:"🔐"}] as const).map(item=><button key={item.id} type="button" disabled={item.id==="merchant"} onClick={()=>{setAccountType(item.id);setMessage("");if(item.id!=="seller"&&mode==="signup")setMode("signin");}} style={{textAlign:"left",padding:12,borderRadius:10,border:accountType===item.id?"2px solid #079BD3":"1px solid #DCE8F1",background:accountType===item.id?"#EFF9FE":"#fff",color:"#071B31",cursor:"pointer"}}>
+      <h1 style={{fontSize:30,fontWeight:700,margin:"8px 0 10px"}}>{signedIn?"Your Ekhaya accounts":mode==="signup"?"Create your seller account":mode==="reset"?"Reset your password":mode==="new-password"?"Choose a new password":mode==="accept-partner"?"Accept partner invitation":roleChosen?`Sign in to your ${accountType==="merchant"?"Hub merchant":accountType} account`:"Choose your account"}</h1>
+      <p style={{color:"#60758A",fontSize:13,lineHeight:1.6}}>{signedIn?"Select an authorised workspace to continue.":roleChosen?(accountType==="merchant"?"Hub merchant access is not yet connected to this account page.":accountType==="seller"?"Access your Price Checker seller workspace.":accountType==="partner"?"Access your Ekhaya partner workspace.":"Restricted Ekhaya platform owner access."):"Select the account type you want to access."}</p>
+      {!signedIn&&!roleChosen&&mode!=="accept-partner"&&mode!=="reset"&&mode!=="new-password"&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(115px,1fr))",gap:9,margin:"18px 0"}}>
+        {([{id:"merchant",title:"Hub merchant",desc:"Online store workspace",icon:"🏪"},{id:"seller",title:"Seller",desc:"Marketplace searches",icon:"🛍️"},{id:"partner",title:"Partner",desc:"Referrals & commissions",icon:"🤝"},{id:"owner",title:"Owner",desc:"Platform administration",icon:"🔐"}] as const).map(item=><button key={item.id} type="button" onClick={()=>{setAccountType(item.id);setRoleChosen(true);setMessage("");if(item.id!=="seller"&&mode==="signup")setMode("signin");}} style={{textAlign:"left",padding:12,borderRadius:10,border:accountType===item.id?"2px solid #079BD3":"1px solid #DCE8F1",background:accountType===item.id?"#EFF9FE":"#fff",color:"#071B31",cursor:"pointer"}}>
           <span style={{fontSize:21}}>{item.icon}</span><strong style={{display:"block",fontSize:13,marginTop:6}}>{item.title}</strong><span style={{display:"block",fontSize:10,color:"#60758A",lineHeight:1.4,marginTop:4}}>{item.desc}</span>
         </button>)}
       </div>}
+      {!signedIn&&roleChosen&&mode==="signin"&&<button type="button" onClick={()=>{setRoleChosen(false);setMessage("");setMode("signin");}} style={{padding:"7px 0",margin:"0 0 8px",background:"transparent",border:0,color:"#079BD3",fontSize:12,fontWeight:700,cursor:"pointer"}}>← Back to account selection</button>}
       {signedIn&&<div style={{background:"#F4F8FC",border:"1px solid #DCE8F1",borderRadius:10,padding:14,marginBottom:14}}>
         <strong style={{fontSize:13}}>Your available accounts</strong>
         {checkingAccess?<p style={{fontSize:12,color:"#60758A",marginBottom:0}}>Checking your account permissions…</p>:<div style={{display:"grid",gap:8,marginTop:10}}>
@@ -169,7 +171,7 @@ export default function AccountPage() {
       {mode==="accept-partner"&&<><p style={{fontSize:13,color:"#40566B",lineHeight:1.6}}>Create your own secure password and choose a unique referral code. Your link will be yours to share with prospective sellers.</p><input value={partnerLinkCode} onChange={e=>setPartnerLinkCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,20))} placeholder="Your unique link code (5–20 letters/numbers)" style={field}/></>}
       {!signedIn&&accountType!=="merchant"&&mode!=="new-password"&&mode!=="accept-partner"&&<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" style={field}/>}
       {accountType!=="merchant"&&(!signedIn||mode==="new-password"||mode==="accept-partner")&&mode!=="reset"&&<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==="new-password"?"New password (at least 8 characters)":"Password (at least 8 characters)"} style={field}/>}
-      {!signedIn&&accountType==="merchant"&&<p role="status" style={{fontSize:12,lineHeight:1.7,color:"#76551A",background:"#FFF7E6",border:"1px solid #F2D9A6",padding:12,borderRadius:8}}>Hub merchant access is being consolidated into this unified platform and is not connected yet. Please do not enter merchant credentials here. Existing seller, partner and owner access remains separate.</p>}
+      {!signedIn&&accountType==="merchant"&&<p role="status" style={{fontSize:12,lineHeight:1.7,color:"#76551A",background:"#FFF7E6",border:"1px solid #F2D9A6",padding:12,borderRadius:8}}>Hub merchant sign-in is not connected on this page yet. No merchant credentials should be entered here. Please return to the Ekhaya Hub page for current access information.</p> }
       {!signedIn&&accountType!=="merchant"&&<button onClick={submit} disabled={busy||(mode!=="new-password"&&mode!=="accept-partner"&&!email)||(mode!=="reset"&&password.length<8)||(mode==="accept-partner"&&partnerLinkCode.length<5)||(mode==="signup"&&accountType!=="seller")} style={{width:"100%",padding:14,background:"#079BD3",border:0,borderRadius:8,color:"#fff",fontWeight:700,marginTop:12,cursor:"pointer"}}>{busy?"Please wait…":mode==="signup"?"Create seller account":mode==="reset"?"Send reset link":mode==="new-password"?"Update password":mode==="accept-partner"?"Accept invitation & create account":"Sign in"}</button>}
       {!signedIn&&accountType!=="merchant"&&mode==="signin"&&<button onClick={()=>{setMode("reset");setMessage("");}} style={{width:"100%",padding:10,background:"transparent",border:0,color:"#079BD3",fontWeight:700,cursor:"pointer"}}>Forgot password?</button>}
       {!signedIn&&accountType!=="merchant"&&mode!=="accept-partner"&&<button onClick={()=>{setMode(mode==="signup"?"signin":mode==="signin"?"signup":"signin");setMessage("");}} style={{width:"100%",padding:12,background:"transparent",border:0,color:"#079BD3",fontWeight:700,cursor:"pointer"}}>{mode==="signup"?"Already registered? Sign in":mode==="reset"||mode==="new-password"?"Back to sign in":accountType==="seller"?"New to Ekhaya? Create a seller account":"Partner and Owner access are invitation-only"}</button>}
