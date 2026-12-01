@@ -6,7 +6,7 @@ export default function SiteFooter() {
       <div><strong>Ekhaya Technologies</strong><span>Practical digital tools for growing businesses.</span></div>
       <nav aria-label="Footer navigation">
         <Link href="/privacy/">Privacy</Link>
-        <a href="mailto:support@ekhayatech.co.za">Support</a>
+        <Link href="/contact/">Support</Link>
       </nav>
       <small>© {new Date().getFullYear()} Ekhaya Technologies · South Africa</small>
     </footer>
