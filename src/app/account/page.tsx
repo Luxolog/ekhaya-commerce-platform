@@ -85,6 +85,7 @@ export default function AccountPage() {
   async function submit() {
     setBusy(true); setMessage("");
     try {
+      if(accountType==="merchant") throw new Error("Hub merchant sign-in is not connected to the unified account system yet. Do not enter merchant credentials here. Seller, partner and owner access remain separate.");
       if(!anonKey) throw new Error("Account services are not configured. Please contact Ekhaya support.");
       if(mode==="signup" && !privacyAccepted) throw new Error("Please read and acknowledge the Privacy Notice before creating an account.");
       if(mode==="reset"){
