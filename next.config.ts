@@ -4,9 +4,8 @@ const isGitHubPages = process.env.GITHUB_PAGES === 'true';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  output: 'export',
+  ...(isGitHubPages ? { output: 'export', basePath: '/ekhaya-commerce-platform' } : {}),
   trailingSlash: true,
-  ...(isGitHubPages ? { basePath: '/ekhaya-commerce-platform' } : {}),
   images: { unoptimized: true },
 };
 
