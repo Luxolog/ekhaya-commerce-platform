@@ -6,7 +6,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://itxxnhcjji
 const SERVICE_KEY = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 const IK_BASE = "https://api.ikhokha.com/public-api/v1/api";
 function sign(path: string, body: string, secret: string) {
-  const escaped = (path + body).replace(/[\\\"']/g, "\\\\$&").replace(/\u0000/g, "\\0");
+  const escaped = (path + body).replace(/[\\\"']/g, "\\const escaped = (path + body).replace(/[\\\"']/g, "\\\\$&").replace(/\u0000/g, "\\0");").replace(/\u0000/g, "\\0");
   return createHmac("sha256", secret.trim()).update(escaped, "utf8").digest("hex");
 }
 function equal(a:string,b:string) {
@@ -23,7 +23,9 @@ export async function POST(request:NextRequest) {
   try{body=JSON.parse(raw);}catch{return NextResponse.json({error:"Invalid payload"},{status:400});}
   const appId=request.headers.get("ik-appid")??"";
   const supplied=request.headers.get("ik-sign")??"";
-  const expected=sign(request.nextUrl.pathname,JSON.stringify(body),process.env.IKHOKHA_APP_SECRET);
+  const signedBody = { ...body } as Record<string, unknown>;
+  delete signedBody.text;
+  const expected=sign(request.nextUrl.pathname,JSON.stringify(signedBody),process.env.IKHOKHA_APP_SECRET);
   if(appId!==process.env.IKHOKHA_APP_ID||!supplied||!equal(supplied,expected)) return NextResponse.json({error:"Invalid signature"},{status:403});
   if(!body.paylinkID||!body.externalTransactionID||!["SUCCESS","FAILURE"].includes(body.status??"")) return NextResponse.json({error:"Missing callback fields"},{status:400});
 
