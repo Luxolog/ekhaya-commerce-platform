@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://itxxnhcjjiynrmivexcb.supabase.co";
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const SERVICE_KEY = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 const IK_BASE = "https://api.ikhokha.com/public-api/v1/api";
 function sign(path: string, body: string, secret: string) {
   const escaped = (path + body).replace(/[\\\"']/g, "\\\\$&").replace(/\u0000/g, "\\0");
