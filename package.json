@@ -30,6 +30,7 @@
   },
   "overrides": {
     "postcss": "^8.5.23",
-    "csstype": "3.2.3"
+    "csstype": "3.2.3",
+    "tar": "8.0.4"
   }
 }
