@@ -10,11 +10,11 @@ OTP is delivered to both approved inboxes:
 - `gozongo@live.com`
 - `luxolog@ekhayatech.co.za`
 
-The central approval record is bound to this exact project, environment and commit SHA. It expires after 10 minutes, permits no more than five verification attempts, and is consumed once by the release workflow.
+The central approval record is bound to this exact project, immutable Vercel project ID, environment and commit SHA. It expires after 10 minutes, permits no more than five verification attempts, and is consumed once by the release workflow.
 
 ## Required GitHub Environment configuration
 
-Create a `production` environment in this repository with required owner/authorised reviewer approval.
+Create a `production` environment in this repository with required owner/authorised reviewer approval. Ensure the configured reviewer arrangement permits the repository owner to approve their own manually initiated release if the owner is the sole authorised operator.
 
 Add environment secrets:
 - `VERCEL_TOKEN`: dedicated Vercel token with access to the Price Checker project/team.
@@ -26,9 +26,9 @@ Add environment variables:
 
 ## Release
 
-Start **Approved Price Checker production release** from `main`, provide exact `APPROVE`, approval request ID, and the same full commit SHA. The workflow checks main ancestry, atomically consumes the approval, then deploys the exact checked-out SHA to Vercel project `ekhaya-commerce-platform`.
+Start **Approved Price Checker production release** from `main`, provide exact `APPROVE`, approval request ID, and the same full commit SHA. The workflow checks main ancestry, verifies the fixed Vercel project identity, and builds the exact approved source without deploying. It then atomically consumes the approval and deploys the already-built output to Vercel project `ekhaya-commerce-platform`.
 
-A failed build consumes the approval; request a new OTP for every retry.
+A failed build happens before the approval is consumed. A deployment failure after successful approval consumption requires a fresh OTP approval for a retry.
 
 ## Activation blockers
 
