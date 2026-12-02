@@ -1,8 +1,7 @@
 name: Deploy Ekhaya Technologies site to GitHub Pages
 
 on:
-  push:
-    branches: [main]
+  # Production publishing is manual only; a push or merge must never publish live.
   workflow_dispatch:
 
 permissions:
