@@ -24,6 +24,10 @@ async function db(path: string, init: RequestInit = {}) {
 export async function POST(request: NextRequest) {
   if (!SERVICE_KEY || !ANON_KEY || !process.env.IKHOKHA_APP_ID || !process.env.IKHOKHA_APP_SECRET)
     return NextResponse.json({ error: "Billing is not configured yet." }, { status: 503 });
+  // Fail closed: this integration currently has no confirmed sandbox endpoint.
+  // Live payment creation requires an explicit server-side enablement switch.
+  if (process.env.IKHOKHA_ENVIRONMENT !== "live" || process.env.IKHOKHA_ALLOW_LIVE_PAYMENTS !== "true")
+    return NextResponse.json({ error: "iKhokha checkout is disabled until an approved test mode or authorised live-payment window is configured." }, { status: 503 });
   const auth = request.headers.get("authorization") ?? "";
   if (!auth.startsWith("Bearer ")) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
   const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: ANON_KEY, Authorization: auth }, cache: "no-store" });
