@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       approval_request_id:
-        description: "OTP approval request ID created in Ekhaya Hub"
+        description: "OTP approval request ID"
         required: true
         type: string
       commit_sha:
@@ -52,8 +52,11 @@ jobs:
           COMMIT_SHA: ${{ inputs.commit_sha }}
         shell: bash
         run: |
-          git fetch origin main --no-tags
-          git merge-base --is-ancestor "$COMMIT_SHA" origin/main || {
+          git show-ref --verify --quiet refs/remotes/origin/main || {
+            echo "The main branch reference is unavailable; refusing release."
+            exit 1
+          }
+          git merge-base --is-ancestor "$COMMIT_SHA" refs/remotes/origin/main || {
             echo "Refusing to deploy a commit that is not reachable from main."
             exit 1
           }
@@ -96,8 +99,8 @@ jobs:
             -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Content-Type: application/json" \
-            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" --arg project_id "prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j" '{p_request_id:$id, p_project_slug:"ekhaya-commerce-platform", p_vercel_project_id:$project_id, p_commit_sha:$commit}')")
-          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.[0].result == "claimed" and .[0].commit_sha == $sha and .[0].vercel_project_id == "prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j" and .[0].target_environment == "production"'
+            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" --arg project_id "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" '{p_request_id:$id, p_project_slug:"ekhaya-hub", p_vercel_project_id:$project_id, p_commit_sha:$commit}')")
+          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.[0].result == "claimed" and .[0].commit_sha == $sha and .[0].vercel_project_id == "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" and .[0].target_environment == "production"'
 
       - name: Deploy only after approval is atomically consumed
         env:
