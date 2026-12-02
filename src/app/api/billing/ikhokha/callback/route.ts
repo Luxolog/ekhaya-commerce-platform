@@ -34,8 +34,6 @@ export async function POST(request:NextRequest) {
   const rows=await txRes.json() as Array<{id:string;user_id:string;subscription_id:string;amount:number;currency:string;status:string;provider_payment_id:string|null}>;
   const tx=rows[0];
   if(!tx||tx.provider_payment_id!==body.paylinkID)return NextResponse.json({error:"Unknown payment reference"},{status:404});
-  if(tx.status==="paid")return NextResponse.json({received:true});
-
   const statusUrl=new URL(`${IK_BASE}/getStatus/external`);
   statusUrl.searchParams.set("externalReference", body.externalTransactionID);
   const statusPath=statusUrl.pathname+statusUrl.search;
@@ -44,13 +42,13 @@ export async function POST(request:NextRequest) {
   if(!statusResponse.ok||verified.paylinkID!==body.paylinkID||verified.status!=="PAID"||Number(verified.amount)!==Number(tx.amount)*100)
     return NextResponse.json({error:"Payment could not be independently verified"},{status:409});
 
-  const paid=await db(`payment_transactions?id=eq.${tx.id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"paid",paid_at:new Date().toISOString(),provider_response:{paylinkID:body.paylinkID,status:verified.status,amount:verified.amount}})});
-  if(!paid.ok)return NextResponse.json({error:"Could not record payment"},{status:500});
-  const now=new Date(), end=new Date(now.getTime()+30*86400000);
-  const sub=await db(`subscriptions?id=eq.${tx.subscription_id}`,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"active",current_period_start:now.toISOString(),current_period_end:end.toISOString(),intro_payment_completed_at:now.toISOString()})});
-  if(!sub.ok)return NextResponse.json({error:"Payment recorded; subscription activation needs retry"},{status:500});
-  const credits=tx.amount===49?15:tx.amount===99?50:100;
-  const grant=await db("rpc/grant_paid_search_credits",{method:"POST",body:JSON.stringify({p_user_id:tx.user_id,p_plan_code:tx.amount===49?"starter":tx.amount===99?"growth":"pro",p_credits:credits,p_source_reference:body.externalTransactionID,p_payment_transaction_id:tx.id})});
-  if(!grant.ok)return NextResponse.json({error:"Payment recorded; search credits need retry"},{status:500});
+  const confirmed=await db("rpc/confirm_ikhokha_price_checker_payment",{method:"POST",body:JSON.stringify({
+    p_payment_transaction_id:tx.id,
+    p_paylink_id:body.paylinkID,
+    p_verified_amount_cents:Number(verified.amount)
+  })});
+  if(!confirmed.ok) return NextResponse.json({error:"Verified payment could not be activated; callback can safely retry"},{status:500});
+  const result=await confirmed.json().catch(()=>false);
+  if(result!==true) return NextResponse.json({error:"Payment confirmation did not match the transaction"},{status:409});
   return NextResponse.json({received:true});
 }
