@@ -36,8 +36,9 @@ export async function POST(request:NextRequest) {
   if(!tx||tx.provider_payment_id!==body.paylinkID)return NextResponse.json({error:"Unknown payment reference"},{status:404});
   if(tx.status==="paid")return NextResponse.json({received:true});
 
-  const statusPath=`/public-api/v1/api/getStatus/external?externalReference=${encodeURIComponent(body.externalTransactionID)}`;
-  const statusUrl=IK_BASE+`/getStatus/external?externalReference=${encodeURIComponent(body.externalTransactionID)}`;
+  const statusUrl=new URL(`${IK_BASE}/getStatus/external`);
+  statusUrl.searchParams.set("externalReference", body.externalTransactionID);
+  const statusPath=statusUrl.pathname+statusUrl.search;
   const statusResponse=await fetch(statusUrl,{headers:{"Accept":"application/json","IK-APPID":process.env.IKHOKHA_APP_ID,"IK-SIGN":sign(statusPath,"",process.env.IKHOKHA_APP_SECRET)},cache:"no-store"});
   const verified=await statusResponse.json().catch(()=>({})) as {paylinkID?:string;status?:string;amount?:number};
   if(!statusResponse.ok||verified.paylinkID!==body.paylinkID||verified.status!=="PAID"||Number(verified.amount)!==Number(tx.amount)*100)
