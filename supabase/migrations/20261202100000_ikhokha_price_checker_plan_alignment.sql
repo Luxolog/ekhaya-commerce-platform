@@ -26,14 +26,9 @@ set name = 'Pro', intro_price = 0, monthly_price = 149, currency = 'ZAR',
     is_active = true, display_order = 3, updated_at = now()
 where code = 'pro';
 
-update public.plan_search_allowances
-set monthly_search_credits = case plan_code
-  when 'starter' then 15
-  when 'growth' then 50
-  when 'pro' then 100
-  else monthly_search_credits
-end,
-updated_at = now()
-where plan_code in ('starter','growth','pro');
+insert into public.plan_search_allowances(plan_code, monthly_search_credits)
+values ('starter',15), ('growth',50), ('pro',100)
+on conflict (plan_code) do update
+set monthly_search_credits = excluded.monthly_search_credits, updated_at = now();
 
 commit;
