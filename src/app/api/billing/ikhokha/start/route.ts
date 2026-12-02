@@ -12,7 +12,7 @@ const PLANS: Record<string, { amount: number; credits: number; name: string }> =
   pro: { amount: 149, credits: 100, name: "Pro" },
 };
 function sign(path: string, body: string, secret: string) {
-  const escaped = (path + body).replace(/[\\\"']/g, "\\const escaped = (path + body).replace(/[\\\"']/g, "\\\\$&").replace(/\u0000/g, "\\0");").replace(/\u0000/g, "\\0");
+  const escaped = (path + body).replace(/[\\\"']/g, "\\$&").replace(/\u0000/g, "\\0");
   return createHmac("sha256", secret.trim()).update(escaped, "utf8").digest("hex");
 }
 async function db(path: string, init: RequestInit = {}) {
