@@ -4,6 +4,7 @@ import Link from "next/link";
 const primaryLinks = [
   { href: "/", label: "Home", key: "home" },
   { href: "/ekhaya-hub/", label: "Ekhaya Hub", key: "ekhaya-hub" },
+  { href: "https://pos.ekhayatech.co.za", label: "Ekhaya POS", key: "ekhaya-pos" },
   { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
   { href: "/services/", label: "Our Services", key: "services" },
   { href: "/contact/", label: "Contact Us", key: "contact" },
