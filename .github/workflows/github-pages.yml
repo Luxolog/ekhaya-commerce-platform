@@ -2,7 +2,7 @@ name: Deploy Ekhaya Technologies site to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/add-ekhaya-pos-platform-link]
   workflow_dispatch:
 
 permissions:
