@@ -6,22 +6,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   ...(isGitHubPages ? { output: 'export', basePath: '/ekhaya-commerce-platform' } : {}),
   trailingSlash: true,
+  // Let the proxy preserve upstream canonical URLs for /hub and /pos.
+  skipTrailingSlashRedirect: true,
   images: { unoptimized: true },
   async rewrites() {
     if (isGitHubPages) return [];
     return [
-      {
-        source: '/pos',
-        destination: 'https://ekhaya-pos.vercel.app/pos',
-      },
-      {
-        source: '/pos/',
-        destination: 'https://ekhaya-pos.vercel.app/pos',
-      },
-      {
-        source: '/pos/:path*',
-        destination: 'https://ekhaya-pos.vercel.app/pos/:path*',
-      },
+      { source: '/solutions', destination: '/services/' },
+      { source: '/solutions/:path*', destination: '/services/:path*' },
     ];
   },
 };
