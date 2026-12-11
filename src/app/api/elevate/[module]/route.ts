@@ -219,6 +219,8 @@ export async function PATCH(request: NextRequest, context: Context) {
           channel = CASE WHEN ${"channel" in body} THEN ${text(body.channel, 40)} ELSE channel END,
           status = CASE WHEN ${"status" in body} AND ${["draft","planned","active","paused","completed"].includes(text(body.status))} THEN ${text(body.status)} ELSE status END,
           budget_zar = CASE WHEN ${"budget_zar" in body} THEN ${numberValue(body.budget_zar)} ELSE budget_zar END,
+          starts_at = CASE WHEN ${"starts_at" in body} THEN ${text(body.starts_at, 60) || null}::timestamptz ELSE starts_at END,
+          ends_at = CASE WHEN ${"ends_at" in body} THEN ${text(body.ends_at, 60) || null}::timestamptz ELSE ends_at END,
           updated_at = now()
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
       `;
@@ -264,6 +266,17 @@ export async function PATCH(request: NextRequest, context: Context) {
           action_config = CASE WHEN ${"action_config" in body} THEN ${JSON.stringify(jsonValue(body.action_config, {}))}::jsonb ELSE action_config END,
           status = CASE WHEN ${"status" in body} THEN ${status} ELSE status END,
           updated_at = now()
+        WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
+      `;
+    } else if (module === "intelligence") {
+      const query = text(body.query, 2000);
+      if ("query" in body && !query) return NextResponse.json({ error: "Research question cannot be empty." }, { status: 400 });
+      rows = await sql`
+        UPDATE elevate_marketing_research_reports SET
+          query = CASE WHEN ${"query" in body} THEN ${query} ELSE query END,
+          report_type = CASE WHEN ${"report_type" in body} THEN ${text(body.report_type, 60)} ELSE report_type END,
+          findings = CASE WHEN ${"findings" in body} THEN ${JSON.stringify(jsonValue(body.findings, {}))}::jsonb ELSE findings END,
+          sources = CASE WHEN ${"sources" in body} THEN ${JSON.stringify(Array.isArray(body.sources) ? body.sources : [])}::jsonb ELSE sources END
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
       `;
     } else {
