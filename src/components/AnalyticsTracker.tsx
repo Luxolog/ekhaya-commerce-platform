@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type EventInput = { event_type: "page_view" | "service_click"; service_key?: string };
 const CONSENT_KEY = "ekhaya_analytics_consent";
@@ -19,6 +20,7 @@ function serviceFromLink(anchor: HTMLAnchorElement): string {
 }
 
 export default function AnalyticsTracker() {
+  const pathname = usePathname();
   const [consent, setConsent] = useState<"pending" | "accepted" | "rejected">("pending");
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function AnalyticsTracker() {
     };
     document.addEventListener("click", click, true);
     return () => { document.removeEventListener("click", click, true); };
-  }, [consent]);
+  }, [consent, pathname]);
 
   if (consent !== "pending") return <button onClick={() => setConsent("pending")} aria-label="Manage analytics preferences" style={{ position: "fixed", zIndex: 9999, right: 14, bottom: 14, border: "1px solid #8AA1B5", background: "#071B31", color: "#fff", borderRadius: 20, padding: "8px 12px", fontSize: 11, cursor: "pointer" }}>Privacy settings</button>;
   return <aside role="dialog" aria-label="Analytics preferences" style={{ position: "fixed", zIndex: 10000, left: 16, right: 16, bottom: 16, maxWidth: 760, margin: "0 auto", padding: 18, borderRadius: 12, background: "#071B31", color: "#fff", boxShadow: "0 12px 40px rgba(0,0,0,.24)", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
