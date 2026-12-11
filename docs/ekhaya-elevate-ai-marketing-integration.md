@@ -47,6 +47,14 @@ The original Supabase UI and Edge Functions are not copied into the Elevate runt
 
 `drizzle/0002_elevate_ai_marketing.sql` defines the initial tenant-owned schema. Apply it only to the dedicated Neon test branch first. Production Neon main remains untouched until the migration and app flows are validated and separately approved.
 
+## AI generation foundation
+
+- The first content-generation endpoint uses the OpenAI Responses API from a server-side route only.
+- Generation is hard-disabled by default with `ELEVATE_AI_GENERATION_ENABLED=false`; `OPENAI_API_KEY` is server-only.
+- Each request requires an authenticated seller and a saved business profile. The model receives approved profile context and the campaign brief, and the result is saved as a draft in Neon.
+- Provider token usage is recorded in `elevate_ai_usage_events`. This is an audit ledger, not a completed quota/billing system.
+- No generation is available until the environment flag and provider key are deliberately configured in a non-production test environment.
+
 ## Next implementation milestones
 
 1. Complete database migration on the isolated test branch and verify the resulting tables.
