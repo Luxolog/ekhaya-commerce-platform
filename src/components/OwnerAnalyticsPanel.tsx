@@ -43,7 +43,7 @@ export default function OwnerAnalyticsPanel() {
   return <section style={{ background: "#fff", border: "1px solid #DDE6EF", borderRadius: 14, padding: 20, display: "grid", gap: 16 }}>
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
       <div><div style={{ color: "#078FC4", fontSize: 10, fontWeight: 800, letterSpacing: 1.5 }}>MARKETING INTELLIGENCE</div><h3 style={{ margin: "5px 0 0", fontSize: 19 }}>Website visitors & service interest</h3><p style={{ ...muted, margin: "5px 0 0" }}>Consent-based first-party analytics for ekhayatech.co.za.</p></div>
-      <span style={{ borderRadius: 20, background: report ? "#E7F7EF" : "#FFF4E5", color: report ? "#16835D" : "#9A5B08", padding: "7px 11px", fontSize: 11, fontWeight: 800 }}>{report ? "TRACKING CONNECTED" : "AWAITING DATA"}</span>
+      <span style={{ borderRadius: 20, background: report ? "#E7F7EF" : "#FFF4E5", color: report ? "#16835D" : "#9A5B08", padding: "7px 11px", fontSize: 11, fontWeight: 800 }}>{report ? "TRACKING CONNECTED" : error.toLowerCase().includes("configured") ? "CONFIGURATION REQUIRED" : "AWAITING DATA"}</span>
     </div>
     <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
       {ranges.map(item => <button key={item.key} onClick={() => setRange(item.key)} aria-pressed={range === item.key} style={{ border: range === item.key ? "1px solid #078FC4" : "1px solid #DDE6EF", background: range === item.key ? "#EAF7FC" : "#fff", color: "#10243A", borderRadius: 7, padding: "8px 12px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>{item.label}</button>)}
@@ -56,13 +56,6 @@ export default function OwnerAnalyticsPanel() {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 12 }}>
       <div style={{ border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}><h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Service interest</h4>{Object.entries(serviceLabels).map(([key,label]) => <div key={key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderTop: "1px solid #EDF1F5", fontSize: 13 }}><span>{label}</span><b>{loading ? "…" : number(report?.services?.[key]) + " clicks"}</b></div>)}</div>
       <div style={{ border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}><h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Where visitors come from</h4>{Object.entries(report?.sources ?? {}).sort((a,b)=>b[1]-a[1]).map(([key,value]) => <div key={key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderTop: "1px solid #EDF1F5", fontSize: 13 }}><span>{sourceLabel(key)}</span><b>{number(value)} visitors</b></div>)}{!loading && !Object.keys(report?.sources ?? {}).length && <p style={muted}>No attributed traffic yet.</p>}</div>
-    </div>
-    <div style={{ background: "#F7FAFC", border: "1px solid #DDE6EF", borderRadius: 10, padding: 14 }}>
-      <h4 style={{ margin: "0 0 8px", fontSize: 14 }}>Tracking settings</h4>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
-        {["Anonymous visitor and session IDs","Page views and service-link clicks","UTM source, medium and campaign attribution","Conversion event types for registration and purchase","Date filters: today, 7 days, 30 days and month-to-date","Analytics only after visitor consent; no names, emails or IP addresses"].map(item => <div key={item} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12 }}><span style={{ color: "#16835D", fontWeight: 900 }}>✓</span><span>{item}</span></div>)}
-      </div>
-      <p style={{ ...muted, margin: "12px 0 0" }}>{report ? `Report generated ${new Date(report.generated_at).toLocaleString("en-ZA")} · ${number(report.sampled_events)} events processed${report.capped ? " · Event limit reached; totals may be incomplete" : ""}.` : "Counts remain blank until analytics storage is configured and visitors opt in."} Conversion metrics remain unavailable until trusted server-side signup, merchant-activation and payment hooks are connected; public browser events cannot increase those totals.</p>
     </div>
   </section>;
 }
