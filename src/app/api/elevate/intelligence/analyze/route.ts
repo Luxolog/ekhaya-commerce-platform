@@ -4,6 +4,22 @@ import { requireElevateUser } from "@/lib/elevate/auth";
 import { elevateDb } from "@/lib/elevate/db";
 import { completeElevateAiUsage, releaseElevateAiUsage, reserveElevateAiUsage } from "@/lib/elevate/usage";
 
+type ProviderResult = {
+  output_text?: unknown;
+  output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
+  usage?: { input_tokens?: unknown; output_tokens?: unknown };
+};
+
+function readProviderText(result: ProviderResult): string {
+  if (typeof result.output_text === "string") return result.output_text.trim();
+  if (!Array.isArray(result.output)) return "";
+  return result.output.flatMap(item =>
+    item.type === "message" && Array.isArray(item.content)
+      ? item.content.filter(part => part.type === "output_text" && typeof part.text === "string").map(part => part.text as string)
+      : []
+  ).join("\n").trim();
+}
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -65,7 +81,7 @@ export async function POST(request: NextRequest) {
         await releaseElevateAiUsage(reservation, model, `provider_http_${response.status}`, "market_intelligence");
         return NextResponse.json({ error: "The AI provider could not complete the market analysis." }, { status: 502 });
       }
-      analysis = typeof result.output_text === "string" ? result.output_text.trim() : "";
+      analysis = readProviderText(result as ProviderResult);
       inputTokens = typeof result.usage?.input_tokens === "number" ? result.usage.input_tokens : null;
       outputTokens = typeof result.usage?.output_tokens === "number" ? result.usage.output_tokens : null;
       if (!analysis) {
