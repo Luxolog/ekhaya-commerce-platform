@@ -37,16 +37,13 @@ export async function GET(request: NextRequest) {
     else if (range === "mtd") { const [year, month] = localDate.split("-"); start.setTime(new Date(year + "-" + month + "-01T00:00:00+02:00").getTime()); }
     else if (range !== "today") return error("Unsupported date range.", 400);
 
-    const response = await fetch(new URL("/rest/v1/rpc/get_website_analytics_report", hubUrl), {
-      method: "POST",
+    const response = await fetch(new URL("/functions/v1/owner-website-analytics?range=" + encodeURIComponent(range), hubUrl), {
       headers: {
         apikey: hubKey,
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
       },
-      body: JSON.stringify({ p_since: start.toISOString() }),
       cache: "no-store",
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
       const detail = await response.text();
