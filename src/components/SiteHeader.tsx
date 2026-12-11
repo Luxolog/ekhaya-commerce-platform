@@ -17,7 +17,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
     : "/ekhaya-technologies-logo.webp";
   return (
     <header className="site-header">
-      <Link href="/" aria-label="Ekhaya Technologies home" className="site-brand">
+      <Link href="https://ekhayatech.co.za/" aria-label="Ekhaya Technologies home" className="site-brand">
         <Image src={logoSrc} alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={450} height={371} priority />
       </Link>
       <nav className="site-nav" aria-label="Main navigation">
