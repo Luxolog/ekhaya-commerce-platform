@@ -150,6 +150,9 @@ export default function AccountPage() {
         window.location.href=destinations.seller;
         return;
       } else {
+        if (mode === "signup") {
+          window.dispatchEvent(new CustomEvent("ekhaya-analytics", { detail: { event_type: "registration" } }));
+        }
         setMessage("Account created. Check your email to confirm your address, then sign in.");
         setMode("signin");
       }
