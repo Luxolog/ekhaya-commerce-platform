@@ -9,7 +9,7 @@ const config: Record<string, {title:string; fields:string[]; readOnly?:boolean; 
  contacts:{title:"Contacts",description:"Manage contacts and consent. Unknown consent is never permission to market.",fields:["full_name","email","phone","consent_status","consent_basis","tags","contact_source","notes"]},
  calendar:{title:"Content Calendar",description:"Plan and approve content internally. Nothing is published automatically.",fields:["title","platform","scheduled_for","status","notes","content_draft_id","campaign_id","product_id"]},
  automations:{title:"Automations",description:"New rules start paused. You can enable or pause a rule for draft-only internal workflows; no messages are sent and no content is published.",fields:["rule_name","trigger_config","action_config","status"]},
- intelligence:{title:"Market Intelligence",description:"Save research notes. User-supplied findings are labelled and not presented as verified external research.",fields:["query","report_type","findings","sources"]},
+ intelligence:{title:"Market Intelligence",description:"Analyse a question using your business profile and any research notes you supply. AI findings are labelled and are not presented as verified external research.",fields:["query","report_type","source_notes","findings","sources"]},
  analytics:{title:"Analytics",description:"Ekhaya first-party recorded activity only; not external platform reach or engagement.",fields:[],readOnly:true},
  usage:{title:"AI Usage",description:"Monthly AI request allowance and token accounting.",fields:[],readOnly:true}
 };
@@ -50,7 +50,7 @@ export default function ElevateModulePage(){
  }
  async function analyzeMarket(){
   setSaving(true);setError("");setNotice("");
-  try{const res=await fetch("/api/elevate/intelligence/analyze",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({query:form.query||"",source_notes:form.findings||""})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to analyse this market topic.");await load(token);setNotice("AI analysis saved. It is a strategic analysis based on supplied information, not independently verified market data.");}
+  try{const res=await fetch("/api/elevate/intelligence/analyze",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({query:form.query||"",source_notes:form.source_notes||form.findings||""})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to analyse this market topic.");await load(token);setNotice("AI analysis saved. It is a strategic analysis based on supplied information, not independently verified market data.");}
   catch(e){setError(e instanceof Error?e.message:"Unable to analyse market topic.");}finally{setSaving(false);}
  }
  async function weeklyPlan(){
