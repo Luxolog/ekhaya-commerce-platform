@@ -50,3 +50,42 @@ export async function POST(request: NextRequest) {
     return failure(error);
   }
 }
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const user = await requireElevateUser(request);
+    let body: Record<string, unknown>;
+    try { body = await request.json(); }
+    catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
+    const id = typeof body.id === "string" ? body.id : "";
+    if (!id) return NextResponse.json({ error: "Draft ID is required." }, { status: 400 });
+    const status = typeof body.status === "string" ? body.status : null;
+    if (status && !["draft", "approved", "archived"].includes(status)) {
+      return NextResponse.json({ error: "Invalid draft status." }, { status: 400 });
+    }
+    const title = typeof body.title === "string" ? body.title.trim().slice(0, 240) : null;
+    const content = typeof body.body === "string" ? body.body.trim().slice(0, 12000) : null;
+    if (content !== null && !content) return NextResponse.json({ error: "Draft content cannot be empty." }, { status: 400 });
+    const sql = elevateDb();
+    const rows = await sql`
+      UPDATE elevate_content_drafts SET
+        title = CASE WHEN ${title !== null} THEN ${title ?? ""} ELSE title END,
+        body = CASE WHEN ${content !== null} THEN ${content ?? ""} ELSE body END,
+        status = CASE WHEN ${status !== null} THEN ${status ?? "draft"} ELSE status END,
+        approved_at = CASE WHEN ${status === "approved"} THEN now() WHEN ${status === "draft"} THEN NULL ELSE approved_at END,
+        updated_at = now()
+      WHERE id = ${id}::uuid AND owner_user_id = ${user.id}
+      RETURNING id, channel, content_type, title, body, status, scheduled_at, approved_at, created_at, updated_at
+    `;
+    if (!rows.length) return NextResponse.json({ error: "Draft not found in your account." }, { status: 404 });
+    if (status === "approved") {
+      await sql`
+        INSERT INTO elevate_analytics_events (owner_user_id, event_type, source, metadata)
+        VALUES (${user.id}, 'content_approved', 'elevate_workspace', ${JSON.stringify({ draft_id: id })}::jsonb)
+      `;
+    }
+    return NextResponse.json({ draft: rows[0] });
+  } catch (error) {
+    return failure(error);
+  }
+}
