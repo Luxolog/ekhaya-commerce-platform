@@ -72,7 +72,6 @@ export async function GET(request: NextRequest) {
       const key = String(first?.source || (first?.referrer_host ? "referral" : "direct"));
       sources[key] = (sources[key] ?? 0) + 1;
     }
-    const count = (type: string) => events.filter(e => e.event_type === type).length;
     return NextResponse.json({
       range,
       generated_at: now.toISOString(),
@@ -81,9 +80,9 @@ export async function GET(request: NextRequest) {
       returning_visitors: returning.size,
       sessions: sessions.size,
       service_clicks: serviceClicks.length,
-      registrations: count("registration"),
-      merchant_activations: count("merchant_activation"),
-      paying_customers: count("purchase"),
+      registrations: null,
+      merchant_activations: null,
+      paying_customers: null,
       services,
       sources,
       tracking_status: "active",
