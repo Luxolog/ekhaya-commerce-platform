@@ -17,6 +17,7 @@ type HubOverview = {
   merchantTotal: number;
   merchantCounts: Record<string, number>;
   subscriptionPayments: Record<string, number>;
+  merchants: Array<{ id: string; registeredAt: string }>;
   stores: Array<{ id: string; status: string; createdAt: string; productCount: number }>;
   orders: { total: number; paid: number; pending: number; failed: number; confirmedRevenueZar: number };
   products: { total: number; storesWithProducts: number };
@@ -194,7 +195,7 @@ export default function EkhayaOwnerDashboard() {
                 { label: "Hub merchants", value: String(hubOverview?.merchantTotal ?? "—"), detail: (hubOverview?.merchantCounts?.verified ?? 0) + " verified" },
                 { label: "Price Checker sellers", value: String(total.sellers), detail: total.paying_sellers + " paying sellers" },
                 { label: "New sellers this month", value: String(data.sellers.filter(s => s.role !== "owner" && s.created_at && new Date(s.created_at).getMonth() === new Date().getMonth() && new Date(s.created_at).getFullYear() === new Date().getFullYear()).length), detail: "Registered in the current month" },
-                { label: "New Hub merchants this month", value: hubOverview ? String((hubOverview.merchantCounts?.newThisMonth ?? hubOverview.merchantCounts?.new_this_month ?? 0)) : "—", detail: "New merchant registrations" },
+                { label: "New Hub merchants this month", value: hubOverview ? String(hubOverview.merchants.filter(merchant => { const date = new Date(merchant.registeredAt); const now = new Date(); return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear(); }).length) : "—", detail: "New merchant registrations" },
               ].map(item => <article key={item.label} style={{ background: "#F5F8FB", border: "1px solid #E6EDF3", borderRadius: 11, padding: 15 }}>
                 <div style={small}>{item.label}</div><div style={{ fontSize: 28, fontWeight: 800, margin: "8px 0 4px" }}>{item.value}</div><div style={small}>{item.detail}</div>
               </article>)}
