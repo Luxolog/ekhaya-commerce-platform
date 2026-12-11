@@ -141,6 +141,8 @@ export async function POST(request: NextRequest, context: Context) {
           ${text(body.notes, 2000)}, ${text(body.contact_source, 100)})
         RETURNING *
       `;
+      await sql`INSERT INTO elevate_audit_log (owner_user_id, actor_user_id, action, resource, resource_id)
+        VALUES (${user.id}, ${user.id}, 'contact_created', 'contact', ${rows[0].id}::uuid)`;
       return NextResponse.json({ item: rows[0] }, { status: 201 });
     }
     if (module === "calendar") {
@@ -287,6 +289,11 @@ export async function PATCH(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "This module does not support editing." }, { status: 405 });
     }
     if (!rows.length) return NextResponse.json({ error: "Record not found in your account." }, { status: 404 });
+    if (module === "contacts") {
+      const action = "consent_status" in body ? "contact_consent_updated" : "contact_updated";
+      await sql`INSERT INTO elevate_audit_log (owner_user_id, actor_user_id, action, resource, resource_id)
+        VALUES (${user.id}, ${user.id}, ${action}, 'contact', ${id}::uuid)`;
+    }
     return NextResponse.json({ item: rows[0] });
   } catch (error) {
     if (error instanceof Error && error.message === "INVALID_JSON") return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
@@ -310,6 +317,10 @@ export async function DELETE(request: NextRequest, context: Context) {
     else if (module === "intelligence") rows = await sql`DELETE FROM elevate_marketing_research_reports WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING id`;
     else return NextResponse.json({ error: "This module does not support deletion." }, { status: 405 });
     if (!rows.length) return NextResponse.json({ error: "Record not found in your account." }, { status: 404 });
+    if (module === "contacts") {
+      await sql`INSERT INTO elevate_audit_log (owner_user_id, actor_user_id, action, resource, resource_id)
+        VALUES (${user.id}, ${user.id}, 'contact_deleted', 'contact', ${id}::uuid)`;
+    }
     return NextResponse.json({ deleted: true });
   } catch (error) { return fail(error); }
 }
