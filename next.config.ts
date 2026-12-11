@@ -10,18 +10,14 @@ const nextConfig: NextConfig = {
   async rewrites() {
     if (isGitHubPages) return [];
     return [
-      {
-        source: '/pos',
-        destination: 'https://ekhaya-pos.vercel.app/pos',
-      },
-      {
-        source: '/pos/',
-        destination: 'https://ekhaya-pos.vercel.app/pos',
-      },
-      {
-        source: '/pos/:path*',
-        destination: 'https://ekhaya-pos.vercel.app/pos/:path*',
-      },
+      { source: "/hub", destination: "https://ekhaya-ecommerce.vercel.app/hub" },
+      { source: "/hub/", destination: "https://ekhaya-ecommerce.vercel.app/hub/" },
+      { source: "/hub/:path*", destination: "https://ekhaya-ecommerce.vercel.app/hub/:path*" },
+      { source: "/pos", destination: "https://ekhaya-pos.vercel.app/pos" },
+      { source: "/pos/", destination: "https://ekhaya-pos.vercel.app/pos/" },
+      { source: "/pos/:path*", destination: "https://ekhaya-pos.vercel.app/pos/:path*" },
+      { source: "/solutions", destination: "/services/" },
+      { source: "/solutions/:path*", destination: "/services/:path*" },
     ];
   },
 };
