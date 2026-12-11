@@ -31,6 +31,9 @@ export async function POST(request: NextRequest) {
     const brief = typeof body.brief === "string" ? body.brief.trim().slice(0, 1800) : "";
     const channel = typeof body.channel === "string" ? body.channel.trim().slice(0, 40) : "";
     const language = typeof body.language === "string" ? body.language.trim().slice(0, 40) : "English";
+    const contentType = typeof body.content_type === "string" ? body.content_type.trim().slice(0, 40) : "social_post";
+    const allowedContentTypes = ["social_post", "whatsapp_message", "promotion", "product_description", "ad_copy", "seo_metadata", "email_campaign"];
+    if (!allowedContentTypes.includes(contentType)) return NextResponse.json({ error: "Choose a supported content format." }, { status: 400 });
     if (brief.length < 10) return NextResponse.json({ error: "Give the AI a little more detail about what you want to promote." }, { status: 400 });
     const allowed = ["facebook", "instagram", "linkedin", "tiktok", "whatsapp", "website"];
     if (!allowed.includes(channel)) return NextResponse.json({ error: "Choose a supported content channel." }, { status: 400 });
@@ -74,7 +77,8 @@ export async function POST(request: NextRequest) {
 
     const instructions = [
       "You are Ekhaya Elevate, a careful marketing copy assistant for South African small businesses.",
-      "Write useful, natural marketing copy in the requested language and channel format.",
+      "Write useful, natural marketing copy in the requested language, channel and content format.",
+      "Supported formats include social posts, WhatsApp messages, promotions, product descriptions, advertising copy, SEO metadata and email campaign drafts.",
       "Use only facts in the supplied business profile, saved product records and user brief.",
       "Never invent prices, discounts, product specifications, certifications, testimonials, guarantees, stock, locations or customer results.",
       "If a necessary fact is missing, omit it or insert a short [confirm detail] placeholder.",
@@ -90,6 +94,7 @@ export async function POST(request: NextRequest) {
       "",
       `CHANNEL: ${channel}`,
       `LANGUAGE: ${language}`,
+      `CONTENT FORMAT: ${contentType}`,
       `CAMPAIGN BRIEF: ${brief}`
     ].join("\n");
 
@@ -136,9 +141,9 @@ export async function POST(request: NextRequest) {
     const rows = await sql`
       INSERT INTO elevate_content_drafts (owner_user_id, channel, content_type, title, body, metadata)
       VALUES (
-        ${user.id}, ${channel}, 'social_post', ${brief.slice(0, 120)},
+        ${user.id}, ${channel}, ${contentType}, ${brief.slice(0, 120)},
         ${generated},
-        ${JSON.stringify({ model, language, source: "elevate_ai_generation", input_tokens: inputTokens, output_tokens: outputTokens })}::jsonb
+        ${JSON.stringify({ model, language, content_type: contentType, source: "elevate_ai_generation", input_tokens: inputTokens, output_tokens: outputTokens })}::jsonb
       )
       RETURNING id, channel, content_type, title, body, status, created_at, updated_at
     `;
