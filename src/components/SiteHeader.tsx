@@ -4,6 +4,7 @@ import Link from "next/link";
 const primaryLinks = [
   { href: "/", label: "Home", key: "home" },
   { href: "/ekhaya-hub/", label: "Ekhaya Hub", key: "ekhaya-hub" },
+  { href: "/pos/", label: "Ekhaya POS", key: "pos" },
   { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
   { href: "/services/", label: "Our Services", key: "services" },
   { href: "/contact/", label: "Contact Us", key: "contact" },
@@ -29,7 +30,8 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
           <div className="site-mega-panel site-plans-panel">
             <div className="site-mega-intro"><span className="site-mega-eyebrow">SIMPLE, TRANSPARENT OPTIONS</span><strong>Choose what you need.</strong><p>Each platform has its own plans, built around the way you work.</p></div>
             <Link className="site-mega-card" href="/ekhaya-hub/#plans"><span className="site-mega-icon">01</span><span><strong>Ekhaya Hub</strong><small>Plans for owning and running your online store</small></span><b aria-hidden="true">↗</b></Link>
-            <Link className="site-mega-card" href="/price-checker/#plans"><span className="site-mega-icon">02</span><span><strong>Price Checker</strong><small>Plans for smarter marketplace research</small></span><b aria-hidden="true">↗</b></Link>
+            <Link className="site-mega-card" href="/pos/#plans"><span className="site-mega-icon">02</span><span><strong>Ekhaya POS</strong><small>Plans for sales and stock management</small></span><b aria-hidden="true">↗</b></Link>
+            <Link className="site-mega-card" href="/price-checker/#plans"><span className="site-mega-icon">03</span><span><strong>Price Checker</strong><small>Plans for smarter marketplace research</small></span><b aria-hidden="true">↗</b></Link>
             <Link className="site-mega-footer" href="/services/#tailored-solutions">Need something different? Explore tailored solutions <span>→</span></Link>
           </div>
         </details>
@@ -38,8 +40,9 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
           <div className="site-mega-panel site-account-panel">
             <div className="site-mega-intro"><span className="site-mega-eyebrow">YOUR EKHAYA WORKSPACE</span><strong>Welcome back.</strong><p>Choose the sign-in area for your role.</p></div>
             <Link className="site-account-option" href="https://hub.ekhayatech.co.za/login"><span className="site-account-symbol">H</span><span><strong>Hub merchant</strong><small>Manage your online store</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="/pos/"><span className="site-account-symbol">P</span><span><strong>POS merchant</strong><small>Manage sales, products and stock</small></span><b>→</b></Link>
             <Link className="site-account-option" href="/account/?role=seller"><span className="site-account-symbol">S</span><span><strong>Seller</strong><small>Access Price Checker</small></span><b>→</b></Link>
-            <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">P</span><span><strong>Partner</strong><small>Partner workspace</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">A</span><span><strong>Partner</strong><small>Partner workspace</small></span><b>→</b></Link>
             <Link className="site-account-option" href="/account/?role=owner"><span className="site-account-symbol">O</span><span><strong>Owner</strong><small>Platform administration</small></span><b>→</b></Link>
           </div>
         </details>
