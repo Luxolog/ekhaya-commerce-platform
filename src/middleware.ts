@@ -26,7 +26,15 @@ export function middleware(request: NextRequest) {
   ];
 
   const target = targets.find((item) => matchesPrefix(pathname, item.prefix));
-  if (!target) return NextResponse.next();
+  if (!target) {
+    // Preserve Commerce's trailing-slash URLs without interfering with API routes.
+    if (pathname !== "/" && !pathname.startsWith("/api/") && !pathname.endsWith("/")) {
+      const canonical = request.nextUrl.clone();
+      canonical.pathname = pathname + "/";
+      return NextResponse.redirect(canonical, 308);
+    }
+    return NextResponse.next();
+  }
 
   if (!target.origin) {
     return new NextResponse("Platform service is not configured.", { status: 503 });
