@@ -128,6 +128,7 @@ export async function POST(request: NextRequest, context: Context) {
     }
     if (module === "contacts") {
       const consent = ["unknown", "consented", "withdrawn"].includes(text(body.consent_status)) ? text(body.consent_status) : "unknown";
+      if (consent === "consented" && !text(body.consent_basis, 500)) return NextResponse.json({ error: "Record the consent basis before marking this contact as consented." }, { status: 400 });
       const rows = await sql`
         INSERT INTO elevate_contacts (owner_user_id, full_name, email, phone, consent_status, consent_basis, consent_recorded_at, opted_out_at, tags, notes, contact_source)
         VALUES (${user.id}, ${text(body.full_name, 180)}, ${text(body.email, 320) || null}, ${text(body.phone, 40) || null},
@@ -224,6 +225,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     } else if (module === "contacts") {
       const consent = text(body.consent_status);
       if (consent && !["unknown","consented","withdrawn"].includes(consent)) return NextResponse.json({ error: "Invalid consent status." }, { status: 400 });
+      if (consent === "consented" && !text(body.consent_basis, 500)) return NextResponse.json({ error: "Record the consent basis before marking this contact as consented." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_contacts SET
           full_name = CASE WHEN ${"full_name" in body} THEN ${text(body.full_name, 180)} ELSE full_name END,
@@ -232,7 +234,9 @@ export async function PATCH(request: NextRequest, context: Context) {
           consent_status = CASE WHEN ${"consent_status" in body} THEN ${consent} ELSE consent_status END,
           consent_basis = CASE WHEN ${"consent_basis" in body} THEN ${text(body.consent_basis, 500)} ELSE consent_basis END,
           consent_recorded_at = CASE WHEN ${consent === "consented"} THEN now() ELSE consent_recorded_at END,
-          opted_out_at = CASE WHEN ${consent === "withdrawn"} THEN now() ELSE opted_out_at END,
+          opted_out_at = CASE WHEN ${consent === "consented"} THEN NULL WHEN ${consent === "withdrawn"} THEN now() ELSE opted_out_at END,
+          tags = CASE WHEN ${"tags" in body} THEN ${Array.isArray(body.tags) ? body.tags.filter((v): v is string => typeof v === "string").slice(0, 30) : []} ELSE tags END,
+          contact_source = CASE WHEN ${"contact_source" in body} THEN ${text(body.contact_source, 100)} ELSE contact_source END,
           notes = CASE WHEN ${"notes" in body} THEN ${text(body.notes, 2000)} ELSE notes END,
           updated_at = now()
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
