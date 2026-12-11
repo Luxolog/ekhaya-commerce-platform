@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import NavMenuBehavior from "@/components/NavMenuBehavior";
 
 const primaryLinks = [
   { href: "/", label: "Home", key: "home" },
@@ -47,6 +48,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
           </div>
         </details>
       </nav>
+      <NavMenuBehavior />
     </header>
   );
 }
