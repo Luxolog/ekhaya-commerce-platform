@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 
 type Report = {
   visitors: number; page_views: number; returning_visitors: number; sessions: number;
-  service_clicks: number; registrations: number; merchant_activations: number; paying_customers: number;
+  service_clicks: number; registrations: number | null; merchant_activations: number | null; paying_customers: number | null;
   services: Record<string, number>; sources: Record<string, number>; tracking_status: string;
   sampled_events: number; capped: boolean; generated_at: string;
 };
 const ranges = [{ key: "today", label: "Today" }, { key: "7d", label: "7 days" }, { key: "30d", label: "30 days" }, { key: "mtd", label: "Month to date" }] as const;
 const serviceLabels: Record<string,string> = { ekhaya_hub: "Ekhaya Hub", ekhaya_pos: "Ekhaya POS", price_checker: "Price Checker", digital_solutions: "Digital Solutions", other: "Other services" };
 const sourceLabel = (key: string) => ({ direct: "Direct visits", referral: "Other referrals", google: "Google / search", facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp" } as Record<string,string>)[key.toLowerCase()] || key;
-const number = (value?: number) => new Intl.NumberFormat("en-ZA").format(value ?? 0);
+const number = (value?: number | null) => value == null ? "—" : new Intl.NumberFormat("en-ZA").format(value);
 const card: React.CSSProperties = { background: "#F5F8FB", border: "1px solid #E6EDF3", borderRadius: 10, padding: 14 };
 const muted: React.CSSProperties = { color: "#64778A", fontSize: 12 };
 export default function OwnerAnalyticsPanel() {
@@ -37,8 +37,8 @@ export default function OwnerAnalyticsPanel() {
     ["Page views", report?.page_views, "Recorded page visits"],
     ["Returning visitors", report?.returning_visitors, "More than one page view"],
     ["Service clicks", report?.service_clicks, "Clicks on tracked links"],
-    ["Registrations", report?.registrations, "Registration events received"],
-    ["Paying customers", report?.paying_customers, "Verified purchase events"],
+    ["Registrations", report?.registrations, "Awaiting verified signup integration"],
+    ["Paying customers", report?.paying_customers, "Awaiting verified payment integration"],
   ] as const;
   return <section style={{ background: "#fff", border: "1px solid #DDE6EF", borderRadius: 14, padding: 20, display: "grid", gap: 16 }}>
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
@@ -62,7 +62,7 @@ export default function OwnerAnalyticsPanel() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
         {["Anonymous visitor and session IDs","Page views and service-link clicks","UTM source, medium and campaign attribution","Conversion event types for registration and purchase","Date filters: today, 7 days, 30 days and month-to-date","Analytics only after visitor consent; no names, emails or IP addresses"].map(item => <div key={item} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 12 }}><span style={{ color: "#16835D", fontWeight: 900 }}>✓</span><span>{item}</span></div>)}
       </div>
-      <p style={{ ...muted, margin: "12px 0 0" }}>{report ? `Report generated ${new Date(report.generated_at).toLocaleString("en-ZA")} · ${number(report.sampled_events)} events processed${report.capped ? " · Event limit reached; totals may be incomplete" : ""}.` : "Counts remain blank until analytics storage is configured and visitors opt in."} Registration, merchant activation and purchase totals depend on trusted conversion events being emitted by the corresponding account/payment workflows.</p>
+      <p style={{ ...muted, margin: "12px 0 0" }}>{report ? `Report generated ${new Date(report.generated_at).toLocaleString("en-ZA")} · ${number(report.sampled_events)} events processed${report.capped ? " · Event limit reached; totals may be incomplete" : ""}.` : "Counts remain blank until analytics storage is configured and visitors opt in."} Conversion metrics remain unavailable until trusted server-side signup, merchant-activation and payment hooks are connected; public browser events cannot increase those totals.</p>
     </div>
   </section>;
 }
