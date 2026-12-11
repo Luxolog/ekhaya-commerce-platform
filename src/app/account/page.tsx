@@ -43,7 +43,7 @@ export default function AccountPage() {
   }
   useEffect(()=>{
     const requestedRole = new URLSearchParams(window.location.search).get("role");
-    if (requestedRole === "merchant" || requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner") { setAccountType(requestedRole); setRoleChosen(true); }
+    if (requestedRole === "merchant" || requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner") { setAccountType(requestedRole); setRoleChosen(true); if (requestedRole === "owner") setEmail("luxolog@ekhayatech.co.za"); }
     const referral = new URLSearchParams(window.location.search).get("ref");
     if(referral) setReferralCode(referral.toUpperCase().replace(/[^A-Z0-9_-]/g,""));
     const params = new URLSearchParams(window.location.hash.replace(/^#/,""));
@@ -70,7 +70,7 @@ export default function AccountPage() {
   useEffect(()=>{
     let active=true;
     try {
-      const raw=localStorage.getItem("ekhaya_session");
+      const raw=sessionStorage.getItem("ekhaya_owner_session") || localStorage.getItem("ekhaya_session");
       if(raw){
         const session=JSON.parse(raw);
         if(session?.access_token){
@@ -80,7 +80,7 @@ export default function AccountPage() {
             .finally(()=>{if(active)setCheckingAccess(false);});
         }
       }
-    } catch { localStorage.removeItem("ekhaya_session"); }
+    } catch { sessionStorage.removeItem("ekhaya_owner_session"); localStorage.removeItem("ekhaya_session"); }
     return ()=>{active=false;};
   },[]);
   async function submit() {
@@ -128,13 +128,18 @@ export default function AccountPage() {
       if(!response.ok) throw new Error(data.msg??data.message??data.error_description??"Unable to process your account request.");
       if(data.access_token) {
         const session={...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in??3600)};
-        localStorage.setItem("ekhaya_session",JSON.stringify(session));
+        if (accountType === "owner") {
+          sessionStorage.setItem("ekhaya_owner_session", JSON.stringify(session));
+          localStorage.removeItem("ekhaya_session");
+        } else {
+          localStorage.setItem("ekhaya_session", JSON.stringify(session));
+        }
         setSignedIn(true);
         if(mode==="signin"){
           const roles=await loadAccountRoles(session.access_token);
           setAvailableRoles(roles);
           if(!roles.includes(accountType)) throw new Error("This login is not authorised for the selected "+(accountType==="owner"?"Admin/Owner":accountType)+" account. Contact Ekhaya support if you believe this is incorrect.");
-          window.location.href=destinations[accountType];
+          window.location.href=accountType === "owner" ? "/owner/#overview" : destinations[accountType];
           return;
         }
         window.location.href=destinations.seller;
@@ -146,7 +151,7 @@ export default function AccountPage() {
     } catch(e) { setMessage(e instanceof Error?e.message:"Account request failed."); }
     finally { setBusy(false); }
   }
-  function signOut(){localStorage.removeItem("ekhaya_session");setSignedIn(false);setAvailableRoles([]);setMessage("You have been signed out.");}
+  function signOut(){sessionStorage.removeItem("ekhaya_owner_session");localStorage.removeItem("ekhaya_session");setSignedIn(false);setAvailableRoles([]);setMessage("You have been signed out.");}
   return <main style={{minHeight:"100vh",background:"#F4F8FC",padding:"28px 5%",color:"#071B31",fontFamily:"Arial,sans-serif"}}>
     <SiteHeader active="account" />
     <section style={{maxWidth:480,margin:"70px auto",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14,padding:28,boxShadow:"0 8px 30px #071b3108"}}>
