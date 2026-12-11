@@ -30,25 +30,31 @@ export async function GET(request: NextRequest) {
 
     const range = request.nextUrl.searchParams.get("range") ?? "7d";
     const now = new Date();
-    const start = new Date(now);
-    if (range === "today") start.setHours(0, 0, 0, 0);
-    else if (range === "30d") start.setDate(start.getDate() - 30);
-    else if (range === "mtd") start.setDate(1), start.setHours(0, 0, 0, 0);
-    else start.setDate(start.getDate() - 7);
+    const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+    const start = new Date(localDate + "T00:00:00+02:00");
+    if (range === "7d") start.setTime(start.getTime() - 7 * 24 * 60 * 60 * 1000);
+    else if (range === "30d") start.setTime(start.getTime() - 30 * 24 * 60 * 60 * 1000);
+    else if (range === "mtd") { /* Start of the current South African calendar month. */ }
+    else if (range !== "today") return error("Unsupported date range.", 400);
 
     const url = new URL("/rest/v1/website_analytics_events", hubUrl);
     url.searchParams.set("select", "event_id,visitor_id,session_id,event_type,page_path,service_key,source,medium,campaign,referrer_host,created_at");
-    url.searchParams.set("created_at", `gte.${start.toISOString()}`);
+    url.searchParams.set("created_at", "gte." + start.toISOString());
     url.searchParams.set("order", "created_at.desc");
-    url.searchParams.set("limit", "10000");
-    const response = await fetch(url, {
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-      cache: "no-store",
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) throw new Error(`Analytics query returned HTTP ${response.status}`);
-    const events = await response.json() as Array<Record<string, unknown>>;
-
+    url.searchParams.set("limit", "1000");
+    const events: Array<Record<string, unknown>> = [];
+    const pageSize = 1000;
+    for (let offset = 0; offset < 10000; offset += pageSize) {
+      const page = await fetch(url, {
+        headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, Range: offset + "-" + (offset + pageSize - 1) },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!page.ok) throw new Error("Analytics query returned HTTP " + page.status);
+      const batch = await page.json() as Array<Record<string, unknown>>;
+      events.push(...batch);
+      if (batch.length < pageSize) break;
+    }
     const visitors = new Set<string>();
     const sessions = new Set<string>();
     const pageViews = events.filter(e => e.event_type === "page_view");
