@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store, max-age=0" };
-const allowedEvents = new Set(["page_view", "service_click", "registration", "merchant_activation", "purchase"]);
+const allowedEvents = new Set(["page_view", "service_click"]);
 const allowedServices = new Set(["ekhaya_hub", "ekhaya_pos", "price_checker", "digital_solutions", "other"]);
 
 function fail(message: string, status: number) {
