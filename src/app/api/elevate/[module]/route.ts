@@ -48,8 +48,11 @@ export async function GET(request: NextRequest, context: Context) {
       return NextResponse.json({ items });
     }
     if (module === "automations") {
-      const items = await sql`SELECT * FROM elevate_automation_rules WHERE owner_user_id = ${user.id} ORDER BY updated_at DESC LIMIT 100`;
-      return NextResponse.json({ items });
+      const [items, runs] = await Promise.all([
+        sql`SELECT * FROM elevate_automation_rules WHERE owner_user_id = ${user.id} ORDER BY updated_at DESC LIMIT 100`,
+        sql`SELECT * FROM elevate_automation_runs WHERE owner_user_id = ${user.id} ORDER BY created_at DESC LIMIT 100`
+      ]);
+      return NextResponse.json({ items, runs });
     }
     if (module === "intelligence") {
       const items = await sql`SELECT * FROM elevate_marketing_research_reports WHERE owner_user_id = ${user.id} ORDER BY created_at DESC LIMIT 100`;
