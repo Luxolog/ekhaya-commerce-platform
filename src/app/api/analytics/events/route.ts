@@ -12,7 +12,7 @@ function fail(message: string, status: number) {
 }
 function clean(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
-  const result = value.trim().replace(/[<>\u0000-\u001F]/g, "").slice(0, max);
+  const result = value.trim().replace(/[<>\\u0000-\\u001F]/g, "").slice(0, max);
   return result || null;
 }
 function validUuid(value: unknown): value is string {
@@ -29,9 +29,9 @@ export async function POST(request: NextRequest) {
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 4096) return fail("Event payload is too large.", 413);
 
-  const baseUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
-  const serviceKey = process.env.HUB_SUPABASE_SERVICE_ROLE_KEY;
-  if (!baseUrl || !serviceKey) return fail("Analytics storage is not configured.", 503);
+  const baseUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const anonKey = process.env.HUB_SUPABASE_ANON_KEY;
+  if (!baseUrl || !anonKey) return fail("Analytics storage is not configured.", 503);
 
   try {
     const body = await request.json() as Record<string, unknown>;
@@ -42,59 +42,40 @@ export async function POST(request: NextRequest) {
     if (!eventType || !allowedEvents.has(eventType) || !validUuid(visitorId) || !validUuid(sessionId) || !validUuid(eventId)) {
       return fail("Invalid analytics event.", 400);
     }
-    const serviceKeyValue = clean(body.service_key, 32);
-    const service = serviceKeyValue && allowedServices.has(serviceKeyValue) ? serviceKeyValue : null;
+    const serviceValue = clean(body.service_key, 32);
+    const service = serviceValue && allowedServices.has(serviceValue) ? serviceValue : null;
     const pagePath = clean(body.page_path, 240);
     if (!pagePath || !pagePath.startsWith("/") || pagePath.startsWith("//")) return fail("Invalid page path.", 400);
 
-    const referrer = clean(body.referrer_host, 160);
-    const source = clean(body.source, 100);
-    const medium = clean(body.medium, 100);
-    const campaign = clean(body.campaign, 120);
-    const rateUrl = new URL("/rest/v1/website_analytics_events", baseUrl);
-    rateUrl.searchParams.set("select", "id");
-    rateUrl.searchParams.set("visitor_id", "eq." + visitorId);
-    rateUrl.searchParams.set("created_at", "gte." + new Date(Date.now() - 60 * 60 * 1000).toISOString());
-    const rateCheck = await fetch(rateUrl, {
-      method: "HEAD",
-      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, Prefer: "count=exact", Range: "0-0" },
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!rateCheck.ok) return fail("Analytics rate check is temporarily unavailable.", 503);
-    const countHeader = rateCheck.headers.get("content-range") ?? "";
-    const recentCount = Number(countHeader.split("/").pop() ?? 0);
-    if (Number.isFinite(recentCount) && recentCount >= 200) return fail("Analytics event limit reached.", 429);
-
-    const record = {
-      event_id: eventId,
-      visitor_id: visitorId,
-      session_id: sessionId,
-      event_type: eventType,
-      page_path: pagePath,
-      service_key: eventType === "service_click" ? service : null,
-      source,
-      medium,
-      campaign,
-      referrer_host: referrer,
-    };
-    const response = await fetch(new URL("/rest/v1/website_analytics_events", baseUrl), {
+    const response = await fetch(new URL("/rest/v1/rpc/record_website_analytics_event", baseUrl), {
       method: "POST",
       headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
         "Content-Type": "application/json",
-        Prefer: "return=minimal",
       },
-      body: JSON.stringify(record),
+      body: JSON.stringify({
+        p_event: {
+          event_id: eventId,
+          visitor_id: visitorId,
+          session_id: sessionId,
+          event_type: eventType,
+          page_path: pagePath,
+          service_key: eventType === "service_click" ? service : null,
+          source: clean(body.source, 100),
+          medium: clean(body.medium, 100),
+          campaign: clean(body.campaign, 120),
+          referrer_host: clean(body.referrer_host, 160),
+        },
+      }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
-    if (response.status === 409) return NextResponse.json({ ok: true, duplicate: true }, { headers: noStore });
     if (!response.ok) {
       const detail = await response.text();
-      console.error("Analytics event insert failed:", response.status, detail.slice(0, 300));
-      return fail("Analytics event could not be saved.", 502);
+      console.error("Analytics event RPC failed:", response.status, detail.slice(0, 300));
+      const limited = response.status === 400 && detail.includes("event limit");
+      return fail(limited ? "Analytics event limit reached." : "Analytics event could not be saved.", limited ? 429 : 502);
     }
     return NextResponse.json({ ok: true }, { headers: noStore });
   } catch (error) {
