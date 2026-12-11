@@ -10,7 +10,7 @@ function matchesPrefix(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(prefix + "/");
 }
 
-function middleware(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const targets: ProxyTarget[] = [
     {
@@ -48,8 +48,6 @@ function middleware(request: NextRequest) {
 
   return NextResponse.rewrite(destination, { request: { headers } });
 }
-
-export default middleware;
 
 export const config = {
   // Keep matching broad and route selection inside middleware. This avoids
