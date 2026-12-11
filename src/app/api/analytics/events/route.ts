@@ -51,6 +51,21 @@ export async function POST(request: NextRequest) {
     const source = clean(body.source, 100);
     const medium = clean(body.medium, 100);
     const campaign = clean(body.campaign, 120);
+    const rateUrl = new URL("/rest/v1/website_analytics_events", baseUrl);
+    rateUrl.searchParams.set("select", "id");
+    rateUrl.searchParams.set("visitor_id", "eq." + visitorId);
+    rateUrl.searchParams.set("created_at", "gte." + new Date(Date.now() - 60 * 60 * 1000).toISOString());
+    const rateCheck = await fetch(rateUrl, {
+      method: "HEAD",
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, Prefer: "count=exact", Range: "0-0" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!rateCheck.ok) return fail("Analytics rate check is temporarily unavailable.", 503);
+    const countHeader = rateCheck.headers.get("content-range") ?? "";
+    const recentCount = Number(countHeader.split("/").pop() ?? 0);
+    if (Number.isFinite(recentCount) && recentCount >= 200) return fail("Analytics event limit reached.", 429);
+
     const record = {
       event_id: eventId,
       visitor_id: visitorId,
