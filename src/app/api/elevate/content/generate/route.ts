@@ -42,7 +42,8 @@ export async function POST(request: NextRequest) {
     const profiles = await sql`
       SELECT business_name, business_description, industry, target_customers,
              brand_voice, preferred_languages, business_objectives,
-             approved_product_facts, prohibited_claims
+             approved_product_facts, prohibited_claims, brand_positioning,
+             brand_guidelines, marketing_preferences
       FROM elevate_business_profiles
       WHERE owner_user_id = ${user.id}
       LIMIT 1
