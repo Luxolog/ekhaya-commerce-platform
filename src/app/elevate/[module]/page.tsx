@@ -8,7 +8,7 @@ const config: Record<string, {title:string; fields:string[]; readOnly?:boolean; 
  campaigns:{title:"Campaigns",description:"Plan campaigns without triggering spend or external messages.",fields:["campaign_name","objective","target_audience","channel","budget_zar","starts_at","ends_at","status","product_id","performance_metrics"]},
  contacts:{title:"Contacts",description:"Manage contacts and consent. Unknown consent is never permission to market.",fields:["full_name","email","phone","consent_status","consent_basis","tags","contact_source","notes"]},
  calendar:{title:"Content Calendar",description:"Plan and approve content internally. Nothing is published automatically.",fields:["title","platform","scheduled_for","status","notes","content_draft_id","campaign_id","product_id"]},
- automations:{title:"Automations",description:"All automations are paused. External actions remain disabled.",fields:["rule_name","trigger_config","action_config"]},
+ automations:{title:"Automations",description:"New rules start paused. You can enable or pause a rule for draft-only internal workflows; no messages are sent and no content is published.",fields:["rule_name","trigger_config","action_config","status"]},
  intelligence:{title:"Market Intelligence",description:"Save research notes. User-supplied findings are labelled and not presented as verified external research.",fields:["query","report_type","findings","sources"]},
  analytics:{title:"Analytics",description:"Ekhaya first-party recorded activity only; not external platform reach or engagement.",fields:[],readOnly:true},
  usage:{title:"AI Usage",description:"Monthly AI request allowance and token accounting.",fields:[],readOnly:true}
