@@ -216,6 +216,8 @@ export async function PATCH(request: NextRequest, context: Context) {
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
       `;
     } else if (module === "campaigns") {
+      const productId = "product_id" in body ? (text(body.product_id, 80) || null) : undefined;
+      if (productId && !(await sql`SELECT id FROM elevate_products WHERE id = ${productId}::uuid AND owner_user_id = ${user.id}`).length) return NextResponse.json({ error: "Selected product was not found in your account." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_campaigns SET
           campaign_name = CASE WHEN ${"campaign_name" in body} THEN ${text(body.campaign_name, 180)} ELSE campaign_name END,
@@ -226,6 +228,7 @@ export async function PATCH(request: NextRequest, context: Context) {
           budget_zar = CASE WHEN ${"budget_zar" in body} THEN ${numberValue(body.budget_zar)} ELSE budget_zar END,
           starts_at = CASE WHEN ${"starts_at" in body} THEN ${text(body.starts_at, 60) || null}::timestamptz ELSE starts_at END,
           ends_at = CASE WHEN ${"ends_at" in body} THEN ${text(body.ends_at, 60) || null}::timestamptz ELSE ends_at END,
+          product_id = CASE WHEN ${productId !== undefined} THEN ${productId}::uuid ELSE product_id END,
           performance_metrics = CASE WHEN ${"performance_metrics" in body} THEN ${JSON.stringify(jsonValue(body.performance_metrics, {}))}::jsonb ELSE performance_metrics END,
           updated_at = now()
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
@@ -252,11 +255,20 @@ export async function PATCH(request: NextRequest, context: Context) {
     } else if (module === "calendar") {
       const status = text(body.status);
       if (status && !["draft","pending_approval","approved","cancelled"].includes(status)) return NextResponse.json({ error: "Invalid calendar status." }, { status: 400 });
+      const draftId = "content_draft_id" in body ? (text(body.content_draft_id, 80) || null) : undefined;
+      const campaignId = "campaign_id" in body ? (text(body.campaign_id, 80) || null) : undefined;
+      const productId = "product_id" in body ? (text(body.product_id, 80) || null) : undefined;
+      if (draftId && !(await sql`SELECT id FROM elevate_content_drafts WHERE id = ${draftId}::uuid AND owner_user_id = ${user.id}`).length) return NextResponse.json({ error: "Selected draft was not found in your account." }, { status: 400 });
+      if (campaignId && !(await sql`SELECT id FROM elevate_campaigns WHERE id = ${campaignId}::uuid AND owner_user_id = ${user.id}`).length) return NextResponse.json({ error: "Selected campaign was not found in your account." }, { status: 400 });
+      if (productId && !(await sql`SELECT id FROM elevate_products WHERE id = ${productId}::uuid AND owner_user_id = ${user.id}`).length) return NextResponse.json({ error: "Selected product was not found in your account." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_content_calendar_entries SET
           title = CASE WHEN ${"title" in body} THEN ${text(body.title, 240)} ELSE title END,
           platform = CASE WHEN ${"platform" in body} THEN ${text(body.platform, 40)} ELSE platform END,
           scheduled_for = CASE WHEN ${"scheduled_for" in body} THEN ${text(body.scheduled_for, 60)}::timestamptz ELSE scheduled_for END,
+          content_draft_id = CASE WHEN ${draftId !== undefined} THEN ${draftId}::uuid ELSE content_draft_id END,
+          campaign_id = CASE WHEN ${campaignId !== undefined} THEN ${campaignId}::uuid ELSE campaign_id END,
+          product_id = CASE WHEN ${productId !== undefined} THEN ${productId}::uuid ELSE product_id END,
           status = CASE WHEN ${"status" in body} THEN ${status} ELSE status END,
           notes = CASE WHEN ${"notes" in body} THEN ${text(body.notes, 2000)} ELSE notes END,
           updated_at = now()
