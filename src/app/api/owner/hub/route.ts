@@ -39,6 +39,9 @@ type HubSubscription = {
   created_at: string;
 };
 
+type HubPlan = { code: string; name: string; monthly_price_zar: number };
+type HubAdminAction = { id: string; actor_user_id: string; target_id: string; reason: string; previous_state: Record<string, unknown>; new_state: Record<string, unknown>; outcome: string; created_at: string; completed_at: string | null };
+
 type HubActivity = {
   id: string;
   event_type: string;
@@ -130,7 +133,7 @@ export async function GET(request: NextRequest) {
       return jsonError("The secure Ekhaya Hub data connection has not been configured yet.", 503);
     }
 
-    const [operationalSummary, merchantPage, stores, productCounts, subscriptions, orders, enquiries, activity, domains] = await Promise.all([
+    const [operationalSummary, merchantPage, stores, productCounts, subscriptions, orders, enquiries, activity, domains, plans, subscriptionActions] = await Promise.all([
       hubRpc<Record<string, unknown>>(hubUrl, hubServiceKey, "owner_portal_operational_summary", {}),
       hubRpc<MerchantPage>(hubUrl, hubServiceKey, "owner_portal_merchant_page", {
         p_page: 1,
@@ -255,5 +258,75 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Ekhaya Hub owner dashboard read failed:", error instanceof Error ? error.message : "Unknown error");
     return jsonError("Ekhaya Hub data could not be loaded. Existing Price Checker owner data is unaffected.", 502);
+  }
+}
+
+
+export async function POST(request: NextRequest) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1];
+  if (!accessToken) return jsonError("Owner sign-in is required.", 401);
+
+  const priceCheckerUrl = process.env.SUPABASE_URL?.replace(/\\/+$/, "");
+  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const hubServiceKey = process.env.HUB_SUPABASE_SERVICE_ROLE_KEY;
+  if (!priceCheckerUrl || !publicKey) return jsonError("Price Checker owner authentication is not configured.", 503);
+  if (!hubUrl || !hubServiceKey) return jsonError("The secure Ekhaya Hub data connection has not been configured yet.", 503);
+
+  try {
+    const authResponse = await fetch(new URL("/auth/v1/user", priceCheckerUrl), {
+      headers: { apikey: publicKey, Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!authResponse.ok) return jsonError("Your owner session is invalid or has expired. Please sign in again.", 401);
+    const user = await authResponse.json() as { id?: string; app_metadata?: Record<string, unknown> };
+    const appMetadata = user.app_metadata ?? {};
+    if (!(appMetadata.role === "owner" || appMetadata.is_owner === true)) {
+      return jsonError("Owner permission is required to change subscriptions.", 403);
+    }
+    if (!user.id) return jsonError("The signed-in owner identity could not be verified.", 401);
+
+    const body = await request.json() as Record<string, unknown>;
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    const subscriptionId = typeof body.subscriptionId === "string" ? body.subscriptionId : "";
+    const requestId = typeof body.requestId === "string" ? body.requestId : "";
+    const nonce = typeof body.nonce === "string" ? body.nonce : "";
+    const planCode = typeof body.planCode === "string" ? body.planCode.trim().toLowerCase() : "";
+    const status = typeof body.status === "string" ? body.status : "";
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    const cancelAtPeriodEnd = body.cancelAtPeriodEnd === true;
+    if (!uuidPattern.test(subscriptionId) || !uuidPattern.test(requestId) || !/^[a-f0-9-]{32,128}$/i.test(nonce)) {
+      return jsonError("A valid subscription and one-time request identifier are required.", 400);
+    }
+    if (!/^[a-z0-9_-]{2,40}$/.test(planCode)) return jsonError("Select a valid subscription plan.", 400);
+    if (!["pending", "trialing", "active", "past_due", "cancelled", "expired"].includes(status)) {
+      return jsonError("Select a valid subscription status.", 400);
+    }
+    if (reason.length < 10 || reason.length > 1000) return jsonError("Enter a reason of at least 10 characters (maximum 1,000).", 400);
+
+    const result = await hubRpc<Record<string, unknown>>(hubUrl, hubServiceKey, "owner_portal_change_subscription", {
+      p_actor_user_id: user.id,
+      p_request_id: requestId,
+      p_nonce: nonce,
+      p_subscription_id: subscriptionId,
+      p_plan_code: planCode,
+      p_status: status,
+      p_cancel_at_period_end: cancelAtPeriodEnd,
+      p_reason: reason,
+    });
+    return NextResponse.json({ success: true, result }, { headers: responseHeaders });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Subscription change failed.";
+    console.error("Ekhaya Hub owner subscription change failed:", message);
+    const safeMessage = message.includes("already has another active paid subscription")
+      ? "This merchant already has another active paid subscription. Resolve the other subscription before changing this one."
+      : message.includes("Selected subscription plan is unavailable")
+        ? "The selected plan is not active or is unavailable."
+        : message.includes("reason of at least 10 characters")
+          ? "Enter a reason of at least 10 characters."
+          : "The subscription could not be changed. No subscription change was applied.";
+    return jsonError(safeMessage, 400);
   }
 }
