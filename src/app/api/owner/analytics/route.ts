@@ -59,14 +59,18 @@ export async function GET(request: NextRequest) {
     const sessions = new Set<string>();
     const pageViews = events.filter(e => e.event_type === "page_view");
     const serviceClicks = events.filter(e => e.event_type === "service_click");
-    const returning = new Set<string>();
-    const visitorCounts = new Map<string, number>();
+    const visitorSessions = new Map<string, Set<string>>();
     for (const event of pageViews) {
       const visitor = String(event.visitor_id ?? "");
-      if (visitor) { visitors.add(visitor); visitorCounts.set(visitor, (visitorCounts.get(visitor) ?? 0) + 1); }
-      if (event.session_id) sessions.add(String(event.session_id));
+      const session = String(event.session_id ?? "");
+      if (visitor && session) {
+        visitors.add(visitor);
+        sessions.add(session);
+        if (!visitorSessions.has(visitor)) visitorSessions.set(visitor, new Set<string>());
+        visitorSessions.get(visitor)?.add(session);
+      }
     }
-    for (const [id, count] of visitorCounts) if (count > 1) returning.add(id);
+    const returning = [...visitorSessions.entries()].filter(([, ids]) => ids.size > 1).length;
     const services: Record<string, number> = { ekhaya_hub: 0, ekhaya_pos: 0, price_checker: 0, digital_solutions: 0, other: 0 };
     for (const event of serviceClicks) {
       const key = String(event.service_key ?? "other");
@@ -83,7 +87,7 @@ export async function GET(request: NextRequest) {
       generated_at: now.toISOString(),
       visitors: visitors.size,
       page_views: pageViews.length,
-      returning_visitors: returning.size,
+      returning_visitors: returning,
       sessions: sessions.size,
       service_clicks: serviceClicks.length,
       registrations: null,
