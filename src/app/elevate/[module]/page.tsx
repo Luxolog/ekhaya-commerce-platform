@@ -1,0 +1,57 @@
+"use client";
+import Link from "next/link";
+import { FormEvent, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+
+const config: Record<string, {title:string; fields:string[]; readOnly?:boolean; description:string}> = {
+ products:{title:"Products",description:"Maintain verified product facts for accurate marketing content.",fields:["product_name","product_description","category","selling_price","verified_specifications","approved_benefits"]},
+ campaigns:{title:"Campaigns",description:"Plan campaigns without triggering spend or external messages.",fields:["campaign_name","objective","target_audience","channel","budget_zar","starts_at","ends_at","status","product_id"]},
+ contacts:{title:"Contacts",description:"Manage contacts and consent. Unknown consent is never permission to market.",fields:["full_name","email","phone","consent_status","consent_basis","tags","contact_source","notes"]},
+ calendar:{title:"Content Calendar",description:"Plan and approve content internally. Nothing is published automatically.",fields:["title","platform","scheduled_for","status","notes","content_draft_id","campaign_id","product_id"]},
+ automations:{title:"Automations",description:"All automations are paused. External actions remain disabled.",fields:["rule_name","trigger_config","action_config"]},
+ intelligence:{title:"Market Intelligence",description:"Save research notes. User-supplied findings are labelled and not presented as verified external research.",fields:["query","report_type","findings","sources"]},
+ analytics:{title:"Analytics",description:"Ekhaya first-party recorded activity only; not external platform reach or engagement.",fields:[],readOnly:true},
+ usage:{title:"AI Usage",description:"Monthly AI request allowance and token accounting.",fields:[],readOnly:true}
+};
+const label=(key:string)=>key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+export default function ElevateModulePage(){
+ const {module}=useParams<{module:string}>();
+ const meta=config[module];
+ const [token,setToken]=useState("");
+ const [items,setItems]=useState<Record<string,unknown>[]>([]);
+ const [summary,setSummary]=useState<Record<string,unknown>|null>(null);
+ const [form,setForm]=useState<Record<string,string>>({});
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
+ const [error,setError]=useState(""),[notice,setNotice]=useState("");
+ async function load(t:string){
+  const res=await fetch("/api/elevate/"+module,{headers:{Authorization:"Bearer "+t},cache:"no-store"});
+  const data=await res.json(); if(!res.ok) throw new Error(data.error||"Unable to load module.");
+  if(meta?.readOnly) setSummary(data[meta.title==="Analytics"?"analytics":"usage"]||{});
+  else setItems(Array.isArray(data.items)?data.items:[]);
+ }
+ useEffect(()=>{if(!meta){setLoading(false);return;}try{const s=JSON.parse(localStorage.getItem("ekhaya_session")||"null");if(!s?.access_token){setError("Sign in with your Ekhaya seller account.");setLoading(false);return;}setToken(s.access_token);void load(s.access_token).catch(e=>setError(e.message||"Unable to load module.")).finally(()=>setLoading(false));}catch{setError("Please sign in again.");setLoading(false);}},[module]);
+ async function save(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{
+  const payload:Record<string,unknown>={...form};
+  for(const k of ["verified_specifications","trigger_config","action_config","findings","sources"]){if(form[k]){try{payload[k]=JSON.parse(form[k]);}catch{throw new Error("Invalid JSON in "+label(k));}}}
+  for(const k of ["approved_benefits","tags"]){if(form[k])payload[k]=form[k].split(",").map(v=>v.trim()).filter(Boolean);}
+  for(const k of ["selling_price","budget_zar"]){if(form[k])payload[k]=Number(form[k]);}
+  const res=await fetch("/api/elevate/"+module,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to save record.");
+  setForm({});await load(token);setNotice("Record saved.");
+ }catch(e){setError(e instanceof Error?e.message:"Unable to save record.");}finally{setSaving(false);}}
+ async function remove(id:string){if(!window.confirm("Delete this record?"))return;try{const res=await fetch("/api/elevate/"+module+"?id="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const d=await res.json();if(!res.ok)throw new Error(d.error||"Delete failed.");await load(token);setNotice("Record deleted.");}catch(e){setError(e instanceof Error?e.message:"Delete failed.");}}
+ if(!meta)return <main style={{padding:30}}>Module not found. <Link href="/elevate/">Return to Elevate</Link></main>;
+ const field=(key:string)=>{const type=key.includes("description")||["objective","target_audience","notes","consent_basis","query"].includes(key)||key.endsWith("_config")||["findings","sources","verified_specifications"].includes(key)?"textarea":key.includes("price")||key.includes("budget")?"number":key.endsWith("_at")?"datetime-local":key==="email"?"email":"text";return <label key={key} style={{display:"grid",gap:6,fontSize:12,fontWeight:700}}>{label(key)}{["consent_status","status"].includes(key)?<select value={form[key]|| (key==="consent_status"?"unknown":key==="status"&&module==="automations"?"paused":"draft")} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} style={inputStyle}><option value="unknown">unknown</option><option value="consented">consented</option><option value="withdrawn">withdrawn</option><option value="draft">draft</option><option value="planned">planned</option><option value="active">active</option><option value="paused">paused</option><option value="completed">completed</option><option value="pending_approval">pending approval</option><option value="approved">approved</option><option value="cancelled">cancelled</option></select>:<input type={type==="textarea"?"text":type} value={form[key]||""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} style={inputStyle} placeholder={type==="textarea"?"Enter text or JSON":""}/>}</label>};
+ return <main style={{minHeight:"100vh",background:"#F3F7FB",color:"#071B31",padding:"28px 18px 70px"}}><div style={{maxWidth:1050,margin:"0 auto"}}>
+ <Link href="/elevate/" style={{color:"#087FAE",fontWeight:800,textDecoration:"none"}}>← Ekhaya Elevate</Link>
+ <h1 style={{fontSize:38,margin:"24px 0 8px"}}>{meta.title}</h1><p style={{color:"#60758A",lineHeight:1.7}}>{meta.description}</p>
+ <nav style={{display:"flex",flexWrap:"wrap",gap:8,margin:"20px 0"}}>{Object.entries(config).map(([k,v])=><Link key={k} href={"/elevate/"+k+"/"} style={{background:k===module?"#071B31":"#fff",color:k===module?"#fff":"#087FAE",padding:"7px 10px",borderRadius:20,textDecoration:"none",fontSize:12}}>{v.title}</Link>)}</nav>
+ {error&&<p role="alert" style={{background:"#FFF1F0",padding:12,color:"#9B2822"}}>{error}</p>}{notice&&<p role="status" style={{background:"#EAF7F0",padding:12,color:"#17643C"}}>{notice}</p>}
+ {loading?<p>Loading…</p>:!token?<Link href="/account/">Sign in</Link>:meta.readOnly?<section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>{Object.entries(summary||{}).map(([k,v])=><article key={k} style={cardStyle}><small>{label(k)}</small><h2>{typeof v==="object"?JSON.stringify(v):String(v??"—")}</h2></article>)}</section>:<>
+ <form onSubmit={save} style={{...cardStyle,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>{meta.fields.map(field)}<button disabled={saving} style={{background:"#071B31",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>{saving?"Saving…":"Save "+meta.title.slice(0,-1)}</button></form>
+ <h2 style={{marginTop:28}}>Saved {meta.title}</h2>{items.length===0?<p style={{color:"#60758A"}}>No records yet.</p>:items.map(item=><article key={String(item.id)} style={{...cardStyle,marginTop:10,display:"flex",justifyContent:"space-between",gap:12}}><div><strong>{String(item.product_name||item.campaign_name||item.full_name||item.rule_name||item.title||item.query||item.id)}</strong><p style={{color:"#60758A",fontSize:12}}>{String(item.status||item.consent_status||item.evidence_type||item.category||"")}</p></div><button onClick={()=>void remove(String(item.id))} style={{border:"1px solid #E8C8C5",background:"#fff",color:"#9B2822",padding:"8px 12px",borderRadius:6}}>Delete</button></article>)}
+ </>}
+ </div></main>;
+}
+const inputStyle:React.CSSProperties={width:"100%",padding:11,border:"1px solid #C9D7E3",borderRadius:7,background:"#fff",color:"#071B31",boxSizing:"border-box"};
+const cardStyle:React.CSSProperties={background:"#fff",border:"1px solid #DCE6EF",borderRadius:10,padding:18};
