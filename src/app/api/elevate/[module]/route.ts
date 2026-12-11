@@ -182,7 +182,7 @@ export async function POST(request: NextRequest, context: Context) {
     }
     const query = text(body.query, 2000);
     if (!query) return NextResponse.json({ error: "Enter a research question or market topic." }, { status: 400 });
-    const suppliedFindings = jsonValue(body.findings, {});
+    const suppliedFindings = jsonValue(body.findings, {}) as Record<string, unknown>;
     const findings = Object.keys(suppliedFindings).length === 0 && text(body.source_notes, 4000)
       ? { notes: text(body.source_notes, 4000) } : suppliedFindings;
     const rows = await sql`
