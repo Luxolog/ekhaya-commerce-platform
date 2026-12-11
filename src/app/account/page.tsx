@@ -70,7 +70,10 @@ export default function AccountPage() {
   useEffect(()=>{
     let active=true;
     try {
-      const raw=sessionStorage.getItem("ekhaya_owner_session") || localStorage.getItem("ekhaya_session");
+      const requestedRole = new URLSearchParams(window.location.search).get("role");
+      const raw = requestedRole === "owner"
+        ? sessionStorage.getItem("ekhaya_owner_session")
+        : localStorage.getItem("ekhaya_session");
       if(raw){
         const session=JSON.parse(raw);
         if(session?.access_token){
