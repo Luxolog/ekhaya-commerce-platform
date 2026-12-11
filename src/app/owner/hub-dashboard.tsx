@@ -102,7 +102,7 @@ export default function HubOwnerDashboard() {
     setRefreshing(true);
     setError("");
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
       if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
       const response = await fetch("/api/owner/hub", {
         headers: { Authorization: "Bearer " + session.access_token },
@@ -242,7 +242,7 @@ export default function HubOwnerDashboard() {
               <button type="button" disabled={savingSubscription || editReason.trim().length < 10} onClick={async () => {
                 setSavingSubscription(true); setSubscriptionMessage("");
                 try {
-                  const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+                  const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
                   if (!session?.access_token) throw new Error("Your owner session has expired. Sign in again.");
                   const response = await fetch("/api/owner/hub", {
                     method: "POST",
