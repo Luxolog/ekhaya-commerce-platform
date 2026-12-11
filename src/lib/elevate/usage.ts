@@ -57,6 +57,7 @@ export async function completeElevateAiUsage(
   model: string,
   inputTokens: number | null,
   outputTokens: number | null,
+  featureCode = "content_generation",
 ) {
   const sql = elevateDb();
   await sql`
@@ -72,7 +73,7 @@ export async function completeElevateAiUsage(
   await sql`
     INSERT INTO elevate_ai_usage_events
       (owner_user_id, feature_code, model, input_tokens, output_tokens, status, request_id)
-    VALUES (${reservation.ownerUserId}, 'content_generation', ${model},
+    VALUES (${reservation.ownerUserId}, ${featureCode}, ${model},
       ${inputTokens}, ${outputTokens}, 'completed', ${reservation.requestId}::uuid)
   `;
 }
@@ -81,6 +82,7 @@ export async function releaseElevateAiUsage(
   reservation: ElevateUsageReservation,
   model: string,
   errorCode: string,
+  featureCode = "content_generation",
 ) {
   const sql = elevateDb();
   await sql`
@@ -92,7 +94,7 @@ export async function releaseElevateAiUsage(
   await sql`
     INSERT INTO elevate_ai_usage_events
       (owner_user_id, feature_code, model, status, request_id, error_code)
-    VALUES (${reservation.ownerUserId}, 'content_generation', ${model},
+    VALUES (${reservation.ownerUserId}, ${featureCode}, ${model},
       'failed', ${reservation.requestId}::uuid, ${errorCode.slice(0, 80)})
     ON CONFLICT (request_id) WHERE request_id IS NOT NULL DO NOTHING
   `;
