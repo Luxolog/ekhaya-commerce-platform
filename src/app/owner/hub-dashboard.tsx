@@ -68,6 +68,8 @@ type HubData = {
   subscriptionPayments: Record<string, number>;
   stores: Store[];
   subscriptions: Subscription[];
+  plans: Plan[];
+  subscriptionActions: SubscriptionAction[];
   products: { total: number; storesWithProducts: number };
   orders: { total: number; paid: number; pending: number; failed: number; confirmedRevenueZar: number };
   enquiries: { total: number; byStatus: Record<string, number> };
