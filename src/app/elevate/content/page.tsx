@@ -9,6 +9,7 @@ export default function ElevateContentPage() {
   const [token, setToken] = useState("");
   const [channel, setChannel] = useState("facebook");
   const [language, setLanguage] = useState("English");
+  const [contentType, setContentType] = useState("social_post");
   const [brief, setBrief] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +42,7 @@ export default function ElevateContentPage() {
       const response = await fetch("/api/elevate/content/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ channel, language, brief }),
+        body: JSON.stringify({ channel, language, content_type: contentType, brief }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to generate your draft.");
@@ -67,6 +68,7 @@ export default function ElevateContentPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14 }}>
             <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 800 }}>Platform<select value={channel} onChange={e => setChannel(e.target.value)} style={field}><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="website">Website</option></select></label>
             <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 800 }}>Language<select value={language} onChange={e => setLanguage(e.target.value)} style={field}><option>English</option><option>isiXhosa</option><option>isiZulu</option><option>Sesotho</option><option>Setswana</option><option>Afrikaans</option></select></label>
+            <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 800 }}>Content format<select value={contentType} onChange={e => setContentType(e.target.value)} style={field}><option value="social_post">Social media post</option><option value="whatsapp_message">WhatsApp message</option><option value="promotion">Promotion</option><option value="product_description">Product description</option><option value="ad_copy">Advertising copy</option><option value="seo_metadata">SEO title and description</option><option value="email_campaign">Email campaign draft</option></select></label>
           </div>
           <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 800 }}>What do you want to promote?<textarea required minLength={10} maxLength={1800} rows={5} value={brief} onChange={e => setBrief(e.target.value)} style={field} placeholder="Describe the product, service, offer or message. Include only details you can verify." /></label>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}><Link href="/elevate/profile/" style={{ color: "#087FAE", fontSize: 12, fontWeight: 800 }}>Edit business profile →</Link><button disabled={working} type="submit" style={{ border: 0, borderRadius: 7, padding: "13px 20px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{working ? "Creating draft…" : "Generate marketing draft"}</button></div>
