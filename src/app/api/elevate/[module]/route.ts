@@ -276,7 +276,7 @@ export async function PATCH(request: NextRequest, context: Context) {
       `;
     } else if (module === "automations") {
       const status = text(body.status);
-      if (status && !["paused","cancelled"].includes(status)) return NextResponse.json({ error: "Automations cannot be activated until an approved execution workflow exists." }, { status: 400 });
+      if (status && !["paused","active","cancelled"].includes(status)) return NextResponse.json({ error: "Invalid automation status." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_automation_rules SET
           rule_name = CASE WHEN ${"rule_name" in body} THEN ${text(body.rule_name, 180)} ELSE rule_name END,
