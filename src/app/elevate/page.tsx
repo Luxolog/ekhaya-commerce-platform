@@ -1,15 +1,16 @@
 import Link from "next/link";
 
 const modules = [
-  { number: "01", name: "Business Profile", detail: "Your brand, business details, products, positioning and approved facts.", status: "Foundation" },
-  { number: "02", name: "AI Marketing Studio", detail: "Create on-brand social posts, captions, campaign ideas and promotions.", status: "Integrating AI Marketing" },
-  { number: "03", name: "Content Calendar", detail: "Plan a week of content, manage drafts and approve what is ready.", status: "Integrating AI Marketing" },
-  { number: "04", name: "Marketing Intelligence", detail: "Research your market, understand competitors and identify opportunities.", status: "In integration" },
-  { number: "05", name: "Google Visibility Manager", detail: "Improve an eligible Google Business Profile, or get guided setup support.", status: "Planned" },
-  { number: "06", name: "SEO & Discoverability", detail: "Improve keywords, business descriptions, website metadata and search presence.", status: "Planned" },
-  { number: "07", name: "Contacts & Campaigns", detail: "Keep customer contacts organised and build consent-aware campaign drafts.", status: "Integrating AI Marketing" },
-  { number: "08", name: "Automations", detail: "Build useful marketing workflows, reminders and scheduled draft creation.", status: "Integrating AI Marketing" },
-  { number: "09", name: "Analytics", detail: "Understand recorded activity and campaign results without invented metrics.", status: "Integrating AI Marketing" },
+  { number: "01", name: "Business Profile", detail: "Your brand, business details, positioning and approved facts.", href: "/elevate/profile/", status: "Profile setup" },
+  { number: "02", name: "AI Marketing Studio", detail: "Create on-brand social posts, captions and promotional drafts.", href: "/elevate/content/", status: "AI drafts" },
+  { number: "03", name: "Products", detail: "Maintain verified product descriptions, prices and specifications.", href: "/elevate/products/", status: "Product records" },
+  { number: "04", name: "Content Calendar", detail: "Plan dates, platforms and approval status for marketing drafts.", href: "/elevate/calendar/", status: "Planning workspace" },
+  { number: "05", name: "Campaigns", detail: "Organise campaign objectives, audiences, budgets and timelines.", href: "/elevate/campaigns/", status: "Campaign records" },
+  { number: "06", name: "Market Intelligence", detail: "Save research questions, findings and source notes.", href: "/elevate/intelligence/", status: "Research workspace" },
+  { number: "07", name: "Contacts", detail: "Manage customer records with consent and opt-out safeguards.", href: "/elevate/contacts/", status: "Contact records" },
+  { number: "08", name: "Automations", detail: "Configure proposed workflows. New automations remain paused.", href: "/elevate/automations/", status: "Paused by default" },
+  { number: "09", name: "Analytics", detail: "Review first-party activity recorded by Ekhaya Elevate.", href: "/elevate/analytics/", status: "Activity overview" },
+  { number: "10", name: "AI Usage", detail: "View monthly request allowance and token accounting.", href: "/elevate/usage/", status: "Usage controls" },
 ];
 
 export default function ElevatePage() {
@@ -22,7 +23,7 @@ export default function ElevatePage() {
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(54px, 9vw, 104px) 0 64px" }}>
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".2em", margin: "0 0 18px" }}>EKHAYA ELEVATE</p>
         <h1 style={{ maxWidth: 850, fontSize: "clamp(42px, 7vw, 76px)", lineHeight: 1.02, letterSpacing: "-.06em", margin: 0 }}>Make Your Brand <span style={{ color: "#079BD3" }}>Impossible to Ignore.</span></h1>
-        <p style={{ maxWidth: 700, color: "#60758A", fontSize: 18, lineHeight: 1.8, margin: "24px 0 0" }}>One practical AI-powered marketing and discoverability workspace for South African businesses — whether you already have a website and Google Business Profile or are starting from zero.</p>
+        <p style={{ maxWidth: 700, color: "#60758A", fontSize: 18, lineHeight: 1.8, margin: "24px 0 0" }}>One connected marketing workspace for South African businesses — from brand foundations and product facts to content planning, campaigns and measurable activity.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 30 }}>
           <Link href="/account/" style={{ background: "#071B31", color: "#fff", padding: "14px 20px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Sign in to your Ekhaya account</Link>
           <Link href="/elevate/profile/" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Set up business profile</Link>
@@ -32,15 +33,15 @@ export default function ElevatePage() {
       </section>
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "34px 0 80px", borderTop: "1px solid #D9E4ED" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 24, flexWrap: "wrap", alignItems: "end", marginBottom: 26 }}>
-          <div><p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>ONE CONNECTED WORKSPACE</p><h2 style={{ fontSize: "clamp(30px, 4vw, 44px)", letterSpacing: "-.045em", margin: "8px 0 0" }}>Everything working together.</h2></div>
-          <p style={{ color: "#60758A", maxWidth: 390, lineHeight: 1.7, fontSize: 14 }}>AI Marketing is being absorbed into Elevate as a core capability — not sold as a separate add-on.</p>
+          <div><p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>ONE CONNECTED WORKSPACE</p><h2 style={{ fontSize: "clamp(30px, 4vw, 44px)", letterSpacing: "-.045em", margin: "8px 0 0" }}>Your marketing tools.</h2></div>
+          <p style={{ color: "#60758A", maxWidth: 390, lineHeight: 1.7, fontSize: 14 }}>AI Marketing is a core Elevate capability — not a separate add-on. Select a workspace below to continue.</p>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 290px), 1fr))", gap: 14 }}>
-          {modules.map(module => <article key={module.number} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 11, padding: 22, minHeight: 190 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 14 }}>
+          {modules.map(module => <Link key={module.number} href={module.href} style={{ display: "block", background: "#fff", border: "1px solid #DCE6EF", borderRadius: 11, padding: 22, minHeight: 170, textDecoration: "none", color: "#071B31" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}><span style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".12em" }}>{module.number} / MODULE</span><span style={{ color: "#60758A", fontSize: 10, fontWeight: 800, textAlign: "right" }}>{module.status}</span></div>
-            <h3 style={{ margin: "25px 0 8px", fontSize: 21, letterSpacing: "-.03em" }}>{module.name}</h3>
+            <h3 style={{ margin: "25px 0 8px", fontSize: 21, letterSpacing: "-.03em" }}>{module.name} ↗</h3>
             <p style={{ color: "#60758A", fontSize: 13, lineHeight: 1.7, margin: 0 }}>{module.detail}</p>
-          </article>)}
+          </Link>)}
         </div>
       </section>
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "34px 0 72px", borderTop: "1px solid #D9E4ED", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 24 }}>
