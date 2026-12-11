@@ -1,0 +1,13 @@
+name = "ekhaya-pos-same-domain-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-12-11"
+workers_dev = false
+
+[vars]
+POS_ORIGIN = "https://ekhaya-pos.vercel.app"
+
+# Attach this Worker to the public POS path only.
+# This config does not deploy the Worker or change DNS by itself.
+routes = [
+  { pattern = "ekhayatech.co.za/pos*", zone_name = "ekhayatech.co.za" }
+]
