@@ -32,9 +32,9 @@ export async function GET(request: NextRequest) {
     const now = new Date();
     const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
     const start = new Date(localDate + "T00:00:00+02:00");
-    if (range === "7d") start.setTime(start.getTime() - 7 * 24 * 60 * 60 * 1000);
-    else if (range === "30d") start.setTime(start.getTime() - 30 * 24 * 60 * 60 * 1000);
-    else if (range === "mtd") { /* Start of the current South African calendar month. */ }
+    if (range === "7d") start.setTime(start.getTime() - 6 * 24 * 60 * 60 * 1000);
+    else if (range === "30d") start.setTime(start.getTime() - 29 * 24 * 60 * 60 * 1000);
+    else if (range === "mtd") { const [year, month] = localDate.split("-"); start.setTime(new Date(year + "-" + month + "-01T00:00:00+02:00").getTime()); }
     else if (range !== "today") return error("Unsupported date range.", 400);
 
     const url = new URL("/rest/v1/website_analytics_events", hubUrl);
