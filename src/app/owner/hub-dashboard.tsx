@@ -194,6 +194,7 @@ export default function HubOwnerDashboard() {
       <section style={{ ...panel, overflowX: "auto" }}>
         <h3 style={{ margin: "0 0 5px", fontSize: 17 }}>Merchant subscriptions</h3>
         <p style={{ ...muted, margin: "0 0 12px" }}>Owner can override a merchant plan or subscription status. Every change requires a reason and is permanently recorded in the admin audit trail.</p>
+        {subscriptionMessage.startsWith("Subscription updated") && <p role="status" style={{ color: "#16835D", fontSize: 13, fontWeight: 700 }}>{subscriptionMessage}</p>}
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 720 }}>
           <thead><tr>{["Merchant","Plan","Status","Billing provider","Period ends","Cancel at period end","Owner action"].map((label) => <th key={label} style={headingCell}>{label}</th>)}</tr></thead>
           <tbody>{data.subscriptions.map((subscription) => <tr key={subscription.id}>
