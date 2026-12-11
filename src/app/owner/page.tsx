@@ -188,7 +188,55 @@ export default function EkhayaOwnerDashboard() {
 
           <OwnerAnalyticsPanel />
 
-          <section style={panel}>
+          <section style={{ ...panel, display: "grid", gap: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+              <div><h3 style={{ margin: 0, fontSize: 18 }}>Business performance</h3><p style={{ ...small, margin: "5px 0 0" }}>Confirmed Hub receipts and platform growth at a glance.</p></div>
+              <span style={{ ...small, color: "#16835D", fontWeight: 700 }}>Live owner metrics</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
+              {[
+                { label: "Hub merchants", value: String(hubOverview?.merchantTotal ?? "—"), detail: (hubOverview?.merchantCounts?.verified ?? 0) + " verified" },
+                { label: "Price Checker sellers", value: String(total.sellers), detail: total.paying_sellers + " paying sellers" },
+                { label: "New sellers this month", value: String(data.sellers.filter(s => s.role !== "owner" && s.created_at && new Date(s.created_at).getMonth() === new Date().getMonth() && new Date(s.created_at).getFullYear() === new Date().getFullYear()).length), detail: "Registered in the current month" },
+                { label: "New Hub merchants this month", value: hubOverview ? String(hubOverview.merchants.filter(merchant => { const date = new Date(merchant.registeredAt); const now = new Date(); return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear(); }).length) : "—", detail: "New merchant registrations" },
+              ].map(item => <article key={item.label} style={{ background: "#F5F8FB", border: "1px solid #E6EDF3", borderRadius: 11, padding: 15 }}>
+                <div style={small}>{item.label}</div><div style={{ fontSize: 28, fontWeight: 800, margin: "8px 0 4px" }}>{item.value}</div><div style={small}>{item.detail}</div>
+              </article>)}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 12 }}>
+              <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
+                <div style={small}>Hub subscription receipts</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{hubOverview ? money(Number(hubOverview.subscriptionPayments?.confirmedRevenueZar ?? 0)) : "—"}</div><div style={small}>{hubOverview ? (hubOverview.subscriptionPayments?.succeededCount ?? 0) + " successful payments" : "Hub payment data unavailable"}</div>
+              </article>
+              <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
+                <div style={small}>Hub store sales</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{hubOverview ? money(hubOverview.orders.confirmedRevenueZar) : "—"}</div><div style={small}>{hubOverview ? hubOverview.orders.paid + " paid orders · unpaid orders excluded" : "Hub order data unavailable"}</div>
+              </article>
+              <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
+                <div style={small}>Combined confirmed Hub revenue</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{hubOverview ? money(Number(hubOverview.subscriptionPayments?.confirmedRevenueZar ?? 0) + Number(hubOverview.orders.confirmedRevenueZar ?? 0)) : "—"}</div><div style={small}>Subscription receipts + paid store orders; Price Checker kept separate</div>
+              </article>
+              <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
+                <div style={small}>Price Checker recorded payments</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{money(data.sellers.reduce((sum, seller) => sum + (Number(seller.payments_total) || 0), 0))}</div><div style={small}>{total.total_payments} payment records · recorded totals, not combined with Hub</div>
+              </article>
+            </div>
+            {hubOverviewError && <p role="status" style={{ ...small, color: "#A66B1C", margin: 0 }}>Hub metrics unavailable: {hubOverviewError}</p>}
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", color: "#52687D", fontSize: 12 }}>
+              <span><b>{hubOverview?.stores.length ?? "—"}</b> Hub stores</span><span><b>{hubOverview?.stores.filter(store => store.status === "published").length ?? "—"}</b> published</span><span><b>{hubOverview?.products.total ?? "—"}</b> Hub products</span><span><b>{hubOverview?.orders.total ?? "—"}</b> store orders</span><span><b>{total.total_searches}</b> Price Checker searches</span>
+            </div>
+          </section>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(205px,1fr))", gap: 13 }}>
+            {[
+              { label: "Registered sellers", value: String(total.sellers), detail: total.active_sellers + " active accounts", color: "#078FC4" },
+              { label: "Marketplace searches", value: String(total.total_searches), detail: total.total_search_failures + " unsuccessful searches", color: "#16835D" },
+              { label: "Provider API calls", value: String(total.provider_api_events), detail: "Logged across connected providers", color: "#7657C8" },
+              { label: "Search credits remaining", value: String(total.monthly_searches_remaining), detail: total.monthly_searches_used + " used of " + total.monthly_search_allowance + " allocated", color: "#C17A24" }
+            ].map(item => <article key={item.label} style={{ ...panel, padding: 18 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><span style={small}>{item.label}</span><span style={{ width: 9, height: 9, borderRadius: 20, background: item.color, display: "inline-block" }} /></div>
+              <div style={{ fontSize: 30, lineHeight: 1.2, fontWeight: 800, margin: "10px 0 5px" }}>{item.value}</div><div style={small}>{item.detail}</div>
+            </article>)}
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 16, alignItems: "start" }}>
+            <section style={panel}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 12 }}><div><h3 style={{ margin: 0, fontSize: 17 }}>Recent platform activity</h3><p style={{ ...small, margin: "5px 0 0" }}>Latest seller searches and provider API events</p></div><button onClick={() => navigateToTab("platform activity")} style={{ border: 0, background: "#EAF5FA", color: "#087EAC", borderRadius: 8, padding: "8px 11px", fontWeight: 700, cursor: "pointer" }}>View all</button></div>
               {data.all_activity.slice(0,7).length ? data.all_activity.slice(0,7).map((a,i)=><div key={String(a.user_id)+a.created_at+i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "11px 0", borderTop: "1px solid #EDF1F5" }}>
                 <div style={{ minWidth: 0 }}><b style={{ fontSize: 13 }}>{a.seller_display_name || a.seller_email || "Platform event"}</b><div style={{ ...small, marginTop: 3 }}>{a.event_type === "provider_usage" ? (a.provider || "Provider") + " API · " + (a.marketplace || "Marketplace") : "Seller search · " + (a.marketplace || "Marketplace")}</div><div style={{ fontSize: 12, marginTop: 4, overflowWrap: "anywhere" }}>{a.query || a.action || "Usage event"}</div></div>
