@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/pos',
-        destination: 'https://ekhaya-pos.vercel.app/pos/',
+        destination: 'https://ekhaya-pos.vercel.app/pos',
+      },
+      {
+        source: '/pos/',
+        destination: 'https://ekhaya-pos.vercel.app/pos',
       },
       {
         source: '/pos/:path*',
