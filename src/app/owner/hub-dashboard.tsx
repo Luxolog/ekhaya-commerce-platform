@@ -87,7 +87,14 @@ export default function HubOwnerDashboard() {
   const [data, setData] = useState<HubData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");\n  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);\n  const [editPlan, setEditPlan] = useState("");\n  const [editStatus, setEditStatus] = useState("active");\n  const [editCancelAtPeriodEnd, setEditCancelAtPeriodEnd] = useState(false);\n  const [editReason, setEditReason] = useState("");\n  const [savingSubscription, setSavingSubscription] = useState(false);\n  const [subscriptionMessage, setSubscriptionMessage] = useState("");
+  const [error, setError] = useState("");
+  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);
+  const [editPlan, setEditPlan] = useState("");
+  const [editStatus, setEditStatus] = useState("active");
+  const [editCancelAtPeriodEnd, setEditCancelAtPeriodEnd] = useState(false);
+  const [editReason, setEditReason] = useState("");
+  const [savingSubscription, setSavingSubscription] = useState(false);
+  const [subscriptionMessage, setSubscriptionMessage] = useState("");
 
   const load = useCallback(async () => {
     setRefreshing(true);
