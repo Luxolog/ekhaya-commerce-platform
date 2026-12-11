@@ -185,6 +185,53 @@ export default function EkhayaOwnerDashboard() {
             </div>
           </section>
 
+          <section style={{ ...panel, display: "grid", gap: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+              <div>
+                <div style={{ color: "#078FC4", fontSize: 10, fontWeight: 800, letterSpacing: 1.5 }}>MARKETING INTELLIGENCE</div>
+                <h3 style={{ margin: "5px 0 0", fontSize: 19 }}>Website visitors & service interest</h3>
+                <p style={{ ...small, margin: "5px 0 0" }}>Measure who visits ekhayatech.co.za, what they explore and which marketing channels bring them in.</p>
+              </div>
+              <span style={{ borderRadius: 20, background: "#FFF4E5", color: "#9A5B08", padding: "7px 11px", fontSize: 11, fontWeight: 800 }}>TRACKING SETUP REQUIRED</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(155px,1fr))", gap: 10 }}>
+              {[
+                ["Website visitors", "—", "Unique visitors"],
+                ["Page views", "—", "All page loads"],
+                ["Returning visitors", "—", "Visitors who came back"],
+                ["Service clicks", "—", "Clicks from the homepage"],
+                ["Registrations", "—", "Sign-ups attributed to visits"],
+                ["Paying customers", "—", "Visitors converted to paid users"]
+              ].map(([label, value, detail]) => <article key={label} style={{ background: "#F5F8FB", border: "1px solid #E6EDF3", borderRadius: 10, padding: 14 }}>
+                <div style={small}>{label}</div><div style={{ fontSize: 27, fontWeight: 800, margin: "8px 0 3px", color: "#10243A" }}>{value}</div><div style={small}>{detail}</div>
+              </article>)}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 12 }}>
+              <div style={{ border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}>
+                <h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Service interest</h4>
+                {["Ekhaya Hub", "Ekhaya POS", "Price Checker", "Digital Solutions", "Other services"].map((service) => <div key={service} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderTop: "1px solid #EDF1F5", fontSize: 13 }}><span>{service}</span><b>— clicks</b></div>)}
+              </div>
+              <div style={{ border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}>
+                <h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Where visitors come from</h4>
+                {["Google / search", "Facebook / Instagram", "WhatsApp", "Direct visits", "Other referrals"].map((source) => <div key={source} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderTop: "1px solid #EDF1F5", fontSize: 13 }}><span>{source}</span><b>— visitors</b></div>)}
+              </div>
+            </div>
+            <div style={{ background: "#F7FAFC", border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}>
+              <h4 style={{ margin: "0 0 8px", fontSize: 14 }}>Analytics settings requested</h4>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
+                {[
+                  ["First-party visitor tracking", "Anonymous visitor ID and page visits"],
+                  ["Service click tracking", "Hub, POS, Price Checker and every service link"],
+                  ["Campaign attribution", "UTM source, medium and campaign"],
+                  ["Conversion tracking", "Registration, merchant activation and paid conversion"],
+                  ["Date comparisons", "Today, 7 days, 30 days and month-to-date"],
+                  ["Privacy", "No names, emails or sensitive personal data in visitor analytics"]
+                ].map(([name, description]) => <div key={name} style={{ display: "flex", gap: 9, alignItems: "flex-start", fontSize: 12 }}><span style={{ color: "#A66B1C", fontWeight: 900 }}>○</span><div><b>{name}</b><div style={small}>{description}</div></div></div>)}
+              </div>
+              <p style={{ ...small, margin: "12px 0 0", color: "#9A5B08" }}>These are the requested dashboard settings and metrics. They are displayed as unavailable until event collection, database storage and reporting are connected. No visitor counts are being invented.</p>
+            </div>
+          </section>
+
           <section style={{ ...panel, display: "grid", gap: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
               <div><h3 style={{ margin: 0, fontSize: 18 }}>Business performance</h3><p style={{ ...small, margin: "5px 0 0" }}>Confirmed Hub receipts and platform growth at a glance.</p></div>
