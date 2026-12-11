@@ -62,27 +62,29 @@ export async function GET(request: NextRequest, context: Context) {
         WHERE owner_user_id = ${user.id} AND usage_month = date_trunc('month', now())::date
         LIMIT 1
       `;
-      return NextResponse.json({ usage: rows[0] ?? {
+      return NextResponse.json({ usage: { ...(rows[0] ?? {
         usage_month: null, monthly_limit: elevateMonthlyRequestLimit(), reserved_requests: 0,
-        used_requests: 0, input_tokens: 0, output_tokens: 0,
-        per_minute_limit: elevatePerMinuteRequestLimit()
-      } });
+        used_requests: 0, input_tokens: 0, output_tokens: 0
+      }), per_minute_limit: elevatePerMinuteRequestLimit() } });
     }
 
-    const [drafts, campaigns, calendar, contacts, automations, generated, approved] = await Promise.all([
+    const [drafts, campaigns, calendar, contacts, automations, generated, approved, dailyActivity] = await Promise.all([
       sql`SELECT COUNT(*)::int AS count FROM elevate_content_drafts WHERE owner_user_id = ${user.id}`,
       sql`SELECT COUNT(*)::int AS count FROM elevate_campaigns WHERE owner_user_id = ${user.id}`,
       sql`SELECT COUNT(*)::int AS count FROM elevate_content_calendar_entries WHERE owner_user_id = ${user.id}`,
       sql`SELECT COUNT(*)::int AS count FROM elevate_contacts WHERE owner_user_id = ${user.id}`,
       sql`SELECT COUNT(*)::int AS count FROM elevate_automation_rules WHERE owner_user_id = ${user.id}`,
       sql`SELECT COUNT(*)::int AS count FROM elevate_analytics_events WHERE owner_user_id = ${user.id} AND event_type = 'content_generated'`,
-      sql`SELECT COUNT(*)::int AS count FROM elevate_content_drafts WHERE owner_user_id = ${user.id} AND status = 'approved'`
+      sql`SELECT COUNT(*)::int AS count FROM elevate_content_drafts WHERE owner_user_id = ${user.id} AND status = 'approved'`,
+      sql`SELECT to_char(date_trunc('day', occurred_at), 'YYYY-MM-DD') AS day, event_type, COUNT(*)::int AS count
+          FROM elevate_analytics_events WHERE owner_user_id = ${user.id} AND occurred_at >= now() - interval '7 days'
+          GROUP BY 1, 2 ORDER BY 1, 2`
     ]);
     return NextResponse.json({ analytics: {
       content_drafts: drafts[0]?.count ?? 0, campaigns: campaigns[0]?.count ?? 0,
       calendar_entries: calendar[0]?.count ?? 0, contacts: contacts[0]?.count ?? 0,
       automations: automations[0]?.count ?? 0, content_generated: generated[0]?.count ?? 0,
-      content_approved: approved[0]?.count ?? 0,
+      content_approved: approved[0]?.count ?? 0, daily_activity: dailyActivity,
       measurement_note: "These are Ekhaya first-party recorded counts, not external social-platform reach or engagement."
     } });
   } catch (error) { return fail(error); }
