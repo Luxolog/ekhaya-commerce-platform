@@ -7,6 +7,19 @@ const nextConfig: NextConfig = {
   ...(isGitHubPages ? { output: 'export', basePath: '/ekhaya-commerce-platform' } : {}),
   trailingSlash: true,
   images: { unoptimized: true },
+  async rewrites() {
+    if (isGitHubPages) return [];
+    return [
+      {
+        source: '/pos',
+        destination: 'https://ekhaya-pos.vercel.app/pos/',
+      },
+      {
+        source: '/pos/:path*',
+        destination: 'https://ekhaya-pos.vercel.app/pos/:path*',
+      },
+    ];
+  },
 };
 
 export default nextConfig;
