@@ -69,7 +69,10 @@ export default function AnalyticsTracker() {
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const href = anchor.getAttribute("href") || "";
       if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
-      void send({ event_type: "service_click", service_key: serviceFromLink(anchor) });
+      const service = serviceFromLink(anchor);
+      if (service !== "other" || /service|contact/i.test(anchor.textContent || "")) {
+        void send({ event_type: "service_click", service_key: service });
+      }
     };
     document.addEventListener("click", click, true);
     return () => { document.removeEventListener("click", click, true); };
