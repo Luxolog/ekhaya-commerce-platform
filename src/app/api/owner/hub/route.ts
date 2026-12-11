@@ -53,6 +53,7 @@ type HubActivity = {
 };
 
 type HubEnquiry = { store_id: string; status: string; created_at: string };
+type HubOrder = { id: string; store_id: string; status: string; payment_status: string; grand_total: number; currency: string; placed_at: string; created_at: string };
 type HubDomain = {
   id: string;
   store_id: string;
@@ -129,7 +130,7 @@ export async function GET(request: NextRequest) {
       return jsonError("The secure Ekhaya Hub data connection has not been configured yet.", 503);
     }
 
-    const [operationalSummary, merchantPage, stores, productCounts, subscriptions, enquiries, activity, domains] = await Promise.all([
+    const [operationalSummary, merchantPage, stores, productCounts, subscriptions, orders, enquiries, activity, domains] = await Promise.all([
       hubRpc<Record<string, unknown>>(hubUrl, hubServiceKey, "owner_portal_operational_summary", {}),
       hubRpc<MerchantPage>(hubUrl, hubServiceKey, "owner_portal_merchant_page", {
         p_page: 1,
@@ -151,6 +152,11 @@ export async function GET(request: NextRequest) {
       hubGet<HubSubscription[]>(hubUrl, hubServiceKey, "store_subscriptions", {
         select: "id,user_id,plan_code,status,billing_provider,current_period_start,current_period_end,cancel_at_period_end,created_at",
         order: "created_at.desc",
+        limit: "1000",
+      }),
+      hubGet<HubOrder[]>(hubUrl, hubServiceKey, "orders", {
+        select: "id,store_id,status,payment_status,grand_total,currency,placed_at,created_at",
+        order: "placed_at.desc",
         limit: "1000",
       }),
       hubGet<HubEnquiry[]>(hubUrl, hubServiceKey, "store_enquiries", {
@@ -197,6 +203,14 @@ export async function GET(request: NextRequest) {
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
       createdAt: subscription.created_at,
     }));
+    const paidOrders = orders.filter((order) => order.payment_status === "paid" && order.currency === "ZAR");
+    const orderSummary = {
+      total: orders.length,
+      paid: orders.filter((order) => order.payment_status === "paid").length,
+      pending: orders.filter((order) => order.payment_status === "pending").length,
+      failed: orders.filter((order) => order.payment_status === "failed").length,
+      confirmedRevenueZar: paidOrders.reduce((sum, order) => sum + (Number(order.grand_total) || 0), 0),
+    };
     const enquiryCounts = enquiries.reduce<Record<string, number>>((counts, enquiry) => {
       counts[enquiry.status] = (counts[enquiry.status] ?? 0) + 1;
       return counts;
@@ -222,6 +236,7 @@ export async function GET(request: NextRequest) {
       subscriptionPayments: summaryRecord.subscriptionPayments ?? {},
       stores: storesWithOwners,
       subscriptions: subscriptionRows,
+      orders: orderSummary,
       products: {
         total: productCounts.reduce((sum, item) => sum + (Number(item.product_count) || 0), 0),
         storesWithProducts: productCounts.filter((item) => Number(item.product_count) > 0).length,
