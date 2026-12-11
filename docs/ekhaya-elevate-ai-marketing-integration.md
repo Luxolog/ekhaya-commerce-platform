@@ -45,7 +45,7 @@ The original Supabase UI and Edge Functions are not copied into the Elevate runt
 
 ## Database migration
 
-`drizzle/0002_elevate_ai_marketing.sql` defines the initial tenant-owned schema. Apply it only to the dedicated Neon test branch first. Production Neon main remains untouched until the migration and app flows are validated and separately approved.
+`drizzle/0001_elevate_ai_marketing.sql` and `drizzle/0002_elevate_ai_usage.sql` defines the initial tenant-owned schema. Apply it only to the dedicated Neon test branch first. Production Neon main remains untouched until the migration and app flows are validated and separately approved.
 
 ## AI generation foundation
 
