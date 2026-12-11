@@ -67,6 +67,7 @@ type HubData = {
   stores: Store[];
   subscriptions: Subscription[];
   products: { total: number; storesWithProducts: number };
+  orders: { total: number; paid: number; pending: number; failed: number; confirmedRevenueZar: number };
   enquiries: { total: number; byStatus: Record<string, number> };
   domains: Domain[];
   activity: Activity[];
@@ -144,7 +145,9 @@ export default function HubOwnerDashboard() {
           { label: "Products", value: data.products.total, detail: data.products.storesWithProducts + " stores with products", color: "#7657C8" },
           { label: "Subscriptions", value: data.subscriptions.length, detail: "Current merchant subscription records", color: "#C17A24" },
           { label: "Customer enquiries", value: data.enquiries.total, detail: (data.enquiries.byStatus.new ?? 0) + " new enquiries", color: "#087EAC" },
-          { label: "Confirmed revenue", value: money(payments.confirmedRevenueZar ?? 0), detail: (payments.succeededCount ?? 0) + " successful subscription payments", color: "#16835D" },
+          { label: "Store orders", value: data.orders.total, detail: data.orders.paid + " paid · " + data.orders.pending + " pending", color: "#C17A24" },
+          { label: "Store sales", value: money(data.orders.confirmedRevenueZar), detail: data.orders.paid + " paid orders · excluding unpaid orders", color: "#16835D" },
+          { label: "Subscription revenue", value: money(payments.confirmedRevenueZar ?? 0), detail: (payments.succeededCount ?? 0) + " successful subscription payments", color: "#7657C8" },
         ].map((item) => <article key={item.label} style={panel}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><span style={muted}>{item.label}</span><span style={{ width: 8, height: 8, borderRadius: 20, background: item.color }} /></div>
           <div style={{ fontSize: 27, fontWeight: 800, margin: "10px 0 5px", overflowWrap: "anywhere" }}>{item.value}</div>
