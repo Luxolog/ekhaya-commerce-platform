@@ -202,10 +202,10 @@ export default function EkhayaOwnerDashboard() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 12 }}>
               <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
-                <div style={small}>Hub subscription receipts</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{money(Number(hubOverview?.subscriptionPayments?.confirmedRevenueZar ?? 0))}</div><div style={small}>{hubOverview?.subscriptionPayments?.succeededCount ?? 0} successful payments</div>
+                <div style={small}>Hub subscription receipts</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{hubOverview ? money(Number(hubOverview.subscriptionPayments?.confirmedRevenueZar ?? 0)) : "—"}</div><div style={small}>{hubOverview ? (hubOverview.subscriptionPayments?.succeededCount ?? 0) + " successful payments" : "Hub payment data unavailable"}</div>
               </article>
               <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
-                <div style={small}>Hub store sales</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{money(hubOverview?.orders.confirmedRevenueZar ?? 0)}</div><div style={small}>{hubOverview?.orders.paid ?? 0} paid orders · unpaid orders excluded</div>
+                <div style={small}>Hub store sales</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{hubOverview ? money(hubOverview.orders.confirmedRevenueZar) : "—"}</div><div style={small}>{hubOverview ? hubOverview.orders.paid + " paid orders · unpaid orders excluded" : "Hub order data unavailable"}</div>
               </article>
               <article style={{ border: "1px solid #DDE6EF", borderRadius: 11, padding: 15 }}>
                 <div style={small}>Combined confirmed Hub revenue</div><div style={{ fontSize: 24, fontWeight: 800, margin: "8px 0 4px" }}>{hubOverview ? money(Number(hubOverview.subscriptionPayments?.confirmedRevenueZar ?? 0) + Number(hubOverview.orders.confirmedRevenueZar ?? 0)) : "—"}</div><div style={small}>Subscription receipts + paid store orders; Price Checker kept separate</div>
