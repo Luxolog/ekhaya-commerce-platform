@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type EventInput = { event_type: "page_view" | "service_click" | "registration" | "merchant_activation" | "purchase"; service_key?: string };
+type EventInput = { event_type: "page_view" | "service_click"; service_key?: string };
 const CONSENT_KEY = "ekhaya_analytics_consent";
 const VISITOR_KEY = "ekhaya_analytics_visitor";
 const SESSION_KEY = "ekhaya_analytics_session";
@@ -71,16 +71,11 @@ export default function AnalyticsTracker() {
       if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
       void send({ event_type: "service_click", service_key: serviceFromLink(anchor) });
     };
-    const custom = (event: Event) => {
-      const detail = (event as CustomEvent<EventInput>).detail;
-      if (detail && ["registration", "merchant_activation", "purchase"].includes(detail.event_type)) void send(detail);
-    };
     document.addEventListener("click", click, true);
-    window.addEventListener("ekhaya-analytics", custom);
-    return () => { document.removeEventListener("click", click, true); window.removeEventListener("ekhaya-analytics", custom); };
+    return () => { document.removeEventListener("click", click, true); };
   }, [consent]);
 
-  if (consent !== "pending") return null;
+  if (consent !== "pending") return <button onClick={() => setConsent("pending")} aria-label="Manage analytics preferences" style={{ position: "fixed", zIndex: 9999, right: 14, bottom: 14, border: "1px solid #8AA1B5", background: "#071B31", color: "#fff", borderRadius: 20, padding: "8px 12px", fontSize: 11, cursor: "pointer" }}>Privacy settings</button>;
   return <aside role="dialog" aria-label="Analytics preferences" style={{ position: "fixed", zIndex: 10000, left: 16, right: 16, bottom: 16, maxWidth: 760, margin: "0 auto", padding: 18, borderRadius: 12, background: "#071B31", color: "#fff", boxShadow: "0 12px 40px rgba(0,0,0,.24)", display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
     <div style={{ flex: "1 1 300px" }}><strong style={{ display: "block", fontSize: 14 }}>Your privacy matters</strong><span style={{ display: "block", color: "#D3E1EC", fontSize: 12, lineHeight: 1.6, marginTop: 5 }}>Allow anonymous website analytics to help us understand page visits and interest in our services. We do not put your name or email into visitor analytics. You can continue browsing if you decline.</span><a href="/privacy/" style={{ color: "#65C9F0", fontSize: 12 }}>Read our privacy notice</a></div>
     <div style={{ display: "flex", gap: 8 }}><button onClick={() => { localStorage.setItem(CONSENT_KEY, "rejected"); setConsent("rejected"); }} style={{ border: "1px solid #8AA1B5", background: "transparent", color: "#fff", borderRadius: 7, padding: "10px 13px", cursor: "pointer" }}>Decline</button><button onClick={() => { localStorage.setItem(CONSENT_KEY, "accepted"); setConsent("accepted"); }} style={{ border: 0, background: "#079BD3", color: "#fff", borderRadius: 7, padding: "10px 13px", fontWeight: 800, cursor: "pointer" }}>Accept analytics</button></div>
