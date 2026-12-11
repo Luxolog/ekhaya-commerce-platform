@@ -21,7 +21,8 @@ export async function POST(request: NextRequest) {
     const sql = elevateDb();
     const profiles = await sql`
       SELECT business_name, business_description, industry, target_customers, target_markets,
-             brand_voice, business_objectives FROM elevate_business_profiles
+             brand_voice, business_objectives, brand_positioning, brand_guidelines, marketing_preferences
+      FROM elevate_business_profiles
       WHERE owner_user_id = ${user.id} LIMIT 1
     `;
     if (!profiles[0]) return NextResponse.json({ error: "Save your business profile before running market analysis." }, { status: 409 });
