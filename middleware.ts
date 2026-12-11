@@ -10,7 +10,7 @@ function matchesPrefix(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(prefix + "/");
 }
 
-export function middleware(request: NextRequest) {
+function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const targets: ProxyTarget[] = [
     {
@@ -39,19 +39,20 @@ export function middleware(request: NextRequest) {
     return new NextResponse("Platform service has an invalid upstream URL.", { status: 500 });
   }
 
-  // The bypass value is attached only to the server-side upstream request.
-  // It is never exposed in a response header or browser-visible URL.
   const headers = new Headers(request.headers);
   headers.delete("host");
   if (target.bypassSecret) {
     headers.set("x-vercel-protection-bypass", target.bypassSecret);
+    headers.set("x-vercel-set-bypass-cookie", "true");
   }
 
-  return NextResponse.rewrite(destination, {
-    request: { headers },
-  });
+  return NextResponse.rewrite(destination, { request: { headers } });
 }
 
+export default middleware;
+
 export const config = {
-  matcher: ["/hub/:path*", "/pos/:path*"],
+  // Keep matching broad and route selection inside middleware. This avoids
+  // path-matcher edge cases with the /hub and /pos prefixes and trailing slashes.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
