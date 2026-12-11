@@ -299,7 +299,7 @@ export async function PATCH(request: NextRequest, context: Context) {
         UPDATE elevate_marketing_research_reports SET
           query = CASE WHEN ${"query" in body} THEN ${query} ELSE query END,
           report_type = CASE WHEN ${"report_type" in body} THEN ${text(body.report_type, 60)} ELSE report_type END,
-          findings = CASE WHEN ${"findings" in body} THEN ${JSON.stringify(jsonValue(body.findings, {}))}::jsonb ELSE findings END,
+          findings = CASE WHEN ${"source_notes" in body} THEN jsonb_set(findings, '{notes}', to_jsonb(${text(body.source_notes, 4000)}::text), true) WHEN ${"findings" in body} THEN ${JSON.stringify(jsonValue(body.findings, {}))}::jsonb ELSE findings END,
           sources = CASE WHEN ${"sources" in body} THEN ${JSON.stringify(Array.isArray(body.sources) ? body.sources : [])}::jsonb ELSE sources END
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
       `;
