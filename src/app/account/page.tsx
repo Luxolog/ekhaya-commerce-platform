@@ -131,20 +131,22 @@ export default function AccountPage() {
       if(!response.ok) throw new Error(data.msg??data.message??data.error_description??"Unable to process your account request.");
       if(data.access_token) {
         const session={...data,expires_at:Math.floor(Date.now()/1000)+Number(data.expires_in??3600)};
-        if (accountType === "owner") {
-          sessionStorage.setItem("ekhaya_owner_session", JSON.stringify(session));
-          localStorage.removeItem("ekhaya_session");
-        } else {
-          localStorage.setItem("ekhaya_session", JSON.stringify(session));
-        }
-        setSignedIn(true);
         if(mode==="signin"){
           const roles=await loadAccountRoles(session.access_token);
-          setAvailableRoles(roles);
           if(!roles.includes(accountType)) throw new Error("This login is not authorised for the selected "+(accountType==="owner"?"Admin/Owner":accountType)+" account. Contact Ekhaya support if you believe this is incorrect.");
+          setAvailableRoles(roles);
+          if (accountType === "owner") {
+            sessionStorage.setItem("ekhaya_owner_session", JSON.stringify(session));
+            localStorage.removeItem("ekhaya_session");
+          } else {
+            localStorage.setItem("ekhaya_session", JSON.stringify(session));
+          }
+          setSignedIn(true);
           window.location.href=accountType === "owner" ? "/owner/#overview" : destinations[accountType];
           return;
         }
+        localStorage.setItem("ekhaya_session", JSON.stringify(session));
+        setSignedIn(true);
         window.location.href=destinations.seller;
         return;
       } else {
