@@ -60,6 +60,7 @@ type Domain = {
 };
 type HubData = {
   generatedAt: string;
+  merchants: Merchant[];
   merchantTotal: number;
   merchantCounts: Record<string, number>;
   subscriptionPayments: Record<string, number>;
@@ -219,7 +220,7 @@ export default function HubOwnerDashboard() {
         <h3 style={{ margin: "0 0 5px", fontSize: 17 }}>Hub activity feed</h3>
         <p style={{ ...muted, margin: "0 0 12px" }}>New merchant, store, product, domain, subscription and enquiry events captured by the Hub database.</p>
         {data.activity.length ? data.activity.map((event) => <div key={event.id} style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "11px 0", borderTop: "1px solid #EDF1F5" }}>
-          <div style={{ minWidth: 0 }}><b style={{ fontSize: 13 }}>{event.description}</b><div style={muted}>{titleCase(event.eventCategory)} · {event.merchantName}{event.storeName ? " · " + event.storeName : ""}</div></div>
+          <div style={{ minWidth: 0 }}><b style={{ fontSize: 13 }}>{event.description}</b><div style={muted}>{titleCase(event.event_category)} · {event.merchantName}{event.storeName ? " · " + event.storeName : ""}</div></div>
           <div style={{ flexShrink: 0, textAlign: "right" }}><span style={{ color: event.outcome === "success" ? "#16835D" : "#A12B2B", fontWeight: 700, fontSize: 11 }}>{titleCase(event.outcome)}</span><div style={muted}>{when(event.created_at)}</div></div>
         </div>) : <p style={muted}>No Hub activity events have been recorded yet. New activity will appear here as merchants use the platform.</p>}
       </section>
