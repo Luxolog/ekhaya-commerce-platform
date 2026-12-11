@@ -19,6 +19,7 @@ export default function ElevateModulePage(){
  const meta=config[module];
  const [token,setToken]=useState("");
  const [items,setItems]=useState<Record<string,unknown>[]>([]);
+ const [runs,setRuns]=useState<Record<string,unknown>[]>([]);
  const [summary,setSummary]=useState<Record<string,unknown>|null>(null);
  const [form,setForm]=useState<Record<string,string>>({});
  const [editingId,setEditingId]=useState("");
@@ -28,7 +29,7 @@ export default function ElevateModulePage(){
   const res=await fetch("/api/elevate/"+module,{headers:{Authorization:"Bearer "+t},cache:"no-store"});
   const data=await res.json(); if(!res.ok) throw new Error(data.error||"Unable to load module.");
   if(meta?.readOnly) setSummary(data[meta.title==="Analytics"?"analytics":"usage"]||{});
-  else setItems(Array.isArray(data.items)?data.items:[]);
+  else {setItems(Array.isArray(data.items)?data.items:[]);if(module==="automations")setRuns(Array.isArray(data.runs)?data.runs:[]);}
  }
  useEffect(()=>{if(!meta){setLoading(false);return;}try{const s=JSON.parse(localStorage.getItem("ekhaya_session")||"null");if(!s?.access_token){setError("Sign in with your Ekhaya seller account.");setLoading(false);return;}setToken(s.access_token);void load(s.access_token).catch(e=>setError(e.message||"Unable to load module.")).finally(()=>setLoading(false));}catch{setError("Please sign in again.");setLoading(false);}},[module]);
  async function save(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{
@@ -68,6 +69,7 @@ export default function ElevateModulePage(){
  {loading?<p>Loading…</p>:!token?<Link href="/account/">Sign in</Link>:meta.readOnly?<section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>{Object.entries(summary||{}).map(([k,v])=><article key={k} style={cardStyle}><small>{label(k)}</small><h2>{typeof v==="object"?JSON.stringify(v):String(v??"—")}</h2></article>)}</section>:<>
  {module==="calendar"&&<button type="button" disabled={generatingPlan} onClick={()=>void weeklyPlan()} style={{marginBottom:12,background:"#087FAE",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>{generatingPlan?"Creating seven-day plan…":"Generate AI 7-day plan"}</button>}<form onSubmit={save} style={{...cardStyle,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>{meta.fields.map(field)}<button disabled={saving} style={{background:"#071B31",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>{saving?"Saving…":editingId?"Update record":"Save "+meta.title.slice(0,-1)}</button>{module==="intelligence"&&<button type="button" disabled={saving} onClick={()=>void analyzeMarket()} style={{background:"#087FAE",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>Run AI market analysis</button>}{editingId&&<button type="button" onClick={()=>{setForm({});setEditingId("");}} style={{background:"#fff",border:"1px solid #C9D7E3",padding:13,borderRadius:7}}>Cancel edit</button>}</form>
  <h2 style={{marginTop:28}}>Saved {meta.title}</h2>{items.length===0?<p style={{color:"#60758A"}}>No records yet.</p>:items.map(item=><article key={String(item.id)} style={{...cardStyle,marginTop:10,display:"flex",justifyContent:"space-between",gap:12}}><div><strong>{String(item.product_name||item.campaign_name||item.full_name||item.rule_name||item.title||item.query||item.id)}</strong><p style={{color:"#60758A",fontSize:12}}>{String(item.status||item.consent_status||item.evidence_type||item.category||"")}</p></div><div style={{display:"flex",gap:8}}><button onClick={()=>edit(item)} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Edit</button><button onClick={()=>void remove(String(item.id))} style={{border:"1px solid #E8C8C5",background:"#fff",color:"#9B2822",padding:"8px 12px",borderRadius:6}}>Delete</button></div></article>)}
+ {module==="automations"&&<section style={{marginTop:28}}><h2>Execution history</h2>{runs.length===0?<p style={{color:"#60758A"}}>No executions recorded. Rules are configuration-only; no automation worker or external action runner is enabled.</p>:runs.map(run=><article key={String(run.id)} style={{...cardStyle,marginTop:8}}><strong>{String(run.status||"run")}</strong><p>{String(run.trigger_summary||"")}</p><small>{String(run.created_at||"")}</small></article>)}</section>}
  </>}
  </div></main>;
 }
