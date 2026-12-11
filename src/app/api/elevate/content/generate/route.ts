@@ -62,7 +62,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The AI provider could not complete this request. Please try again later." }, { status: 502 });
     }
 
-    const generated = typeof result.output_text === "string" ? result.output_text.trim() : "";
+    const generated = typeof result.output_text === "string"
+      ? result.output_text.trim()
+      : Array.isArray(result.output)
+        ? result.output.flatMap((item: { type?: string; content?: Array<{ type?: string; text?: string }> }) =>
+            item.type === "message" && Array.isArray(item.content)
+              ? item.content.filter(part => part.type === "output_text" && typeof part.text === "string").map(part => part.text as string)
+              : []
+          ).join("\\n").trim()
+        : "";
     if (!generated) return NextResponse.json({ error: "The AI provider returned an empty draft." }, { status: 502 });
 
     const usage = result.usage ?? {};
