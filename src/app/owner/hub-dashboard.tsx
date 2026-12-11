@@ -58,6 +58,8 @@ type Domain = {
   sslStatus: string;
   createdAt: string;
 };
+type Plan = { code: string; name: string; monthly_price_zar: number };
+type SubscriptionAction = { id: string; actor_user_id: string; target_id: string; reason: string; previous_state: Record<string, unknown>; new_state: Record<string, unknown>; outcome: string; created_at: string; completed_at: string | null };
 type HubData = {
   generatedAt: string;
   merchants: Merchant[];
@@ -85,7 +87,7 @@ export default function HubOwnerDashboard() {
   const [data, setData] = useState<HubData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState("");\n  const [editingSubscriptionId, setEditingSubscriptionId] = useState<string | null>(null);\n  const [editPlan, setEditPlan] = useState("");\n  const [editStatus, setEditStatus] = useState("active");\n  const [editCancelAtPeriodEnd, setEditCancelAtPeriodEnd] = useState(false);\n  const [editReason, setEditReason] = useState("");\n  const [savingSubscription, setSavingSubscription] = useState(false);\n  const [subscriptionMessage, setSubscriptionMessage] = useState("");
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -191,15 +193,86 @@ export default function HubOwnerDashboard() {
 
       <section style={{ ...panel, overflowX: "auto" }}>
         <h3 style={{ margin: "0 0 5px", fontSize: 17 }}>Merchant subscriptions</h3>
-        <p style={{ ...muted, margin: "0 0 12px" }}>Plan, status, billing provider and subscription period. Payment payloads and credentials are not exposed.</p>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 620 }}>
-          <thead><tr>{["Merchant","Plan","Status","Billing provider","Period ends","Cancel at period end"].map((label) => <th key={label} style={headingCell}>{label}</th>)}</tr></thead>
+        <p style={{ ...muted, margin: "0 0 12px" }}>Owner can override a merchant plan or subscription status. Every change requires a reason and is permanently recorded in the admin audit trail.</p>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 720 }}>
+          <thead><tr>{["Merchant","Plan","Status","Billing provider","Period ends","Cancel at period end","Owner action"].map((label) => <th key={label} style={headingCell}>{label}</th>)}</tr></thead>
           <tbody>{data.subscriptions.map((subscription) => <tr key={subscription.id}>
             <td style={cell}>{subscription.merchantName}</td><td style={cell}>{titleCase(subscription.plan)}</td><td style={cell}>{titleCase(subscription.status)}</td>
             <td style={cell}>{subscription.billingProvider || "—"}</td><td style={cell}>{when(subscription.currentPeriodEnd)}</td><td style={cell}>{subscription.cancelAtPeriodEnd ? "Yes" : "No"}</td>
+            <td style={cell}><button type="button" onClick={() => { setEditingSubscriptionId(subscription.id); setEditPlan(subscription.plan); setEditStatus(subscription.status); setEditCancelAtPeriodEnd(subscription.cancelAtPeriodEnd); setEditReason(""); setSubscriptionMessage(""); }} style={{ border: "1px solid #B8C9D8", borderRadius: 7, background: "#F4F8FB", color: "#10243A", padding: "7px 10px", fontWeight: 700, cursor: "pointer" }}>Change subscription</button></td>
           </tr>)}</tbody>
         </table>
         {!data.subscriptions.length && <p style={muted}>No subscription records found.</p>}
+        {editingSubscriptionId && (() => {
+          const selected = data.subscriptions.find((item) => item.id === editingSubscriptionId);
+          if (!selected) return null;
+          return <div style={{ marginTop: 16, padding: 16, border: "1px solid #C7D8E6", borderRadius: 12, background: "#F7FAFC", display: "grid", gap: 12, maxWidth: 760 }}>
+            <div><b style={{ color: "#10243A" }}>Override subscription · {selected.merchantName}</b><p style={{ ...muted, margin: "4px 0 0" }}>The billing provider and external payment references will not be changed. This updates the Hub entitlement record only.</p></div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
+              <label style={{ display: "grid", gap: 5, fontSize: 12, fontWeight: 700, color: "#334B60" }}>Subscription plan
+                <select value={editPlan} onChange={(event) => setEditPlan(event.target.value)} style={{ padding: 10, border: "1px solid #C7D4DF", borderRadius: 7, background: "#fff" }}>
+                  {data.plans.map((plan) => <option key={plan.code} value={plan.code}>{plan.name} · {money(Number(plan.monthly_price_zar))}/month</option>)}
+                </select>
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 12, fontWeight: 700, color: "#334B60" }}>Subscription status
+                <select value={editStatus} onChange={(event) => setEditStatus(event.target.value)} style={{ padding: 10, border: "1px solid #C7D4DF", borderRadius: 7, background: "#fff" }}>
+                  {["pending","trialing","active","past_due","cancelled","expired"].map((status) => <option key={status} value={status}>{titleCase(status)}</option>)}
+                </select>
+              </label>
+            </div>
+            <label style={{ display: "flex", alignItems: "center", gap: 9, fontSize: 13, color: "#334B60" }}>
+              <input type="checkbox" checked={editCancelAtPeriodEnd} onChange={(event) => setEditCancelAtPeriodEnd(event.target.checked)} /> Cancel at the end of the current subscription period
+            </label>
+            <label style={{ display: "grid", gap: 5, fontSize: 12, fontWeight: 700, color: "#334B60" }}>Reason for this change <span style={{ color: "#A12B2B" }}>Required · minimum 10 characters</span>
+              <textarea value={editReason} onChange={(event) => setEditReason(event.target.value)} rows={3} maxLength={1000} placeholder="Explain why this subscription is being changed…" style={{ resize: "vertical", padding: 10, border: "1px solid #C7D4DF", borderRadius: 7, font: "inherit", background: "#fff" }} />
+              <span style={{ ...muted, fontWeight: 400 }}>{editReason.trim().length}/1000 characters</span>
+            </label>
+            {subscriptionMessage && <p role="alert" style={{ margin: 0, color: "#8A2E2E", fontSize: 13 }}>{subscriptionMessage}</p>}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" disabled={savingSubscription || editReason.trim().length < 10} onClick={async () => {
+                setSavingSubscription(true); setSubscriptionMessage("");
+                try {
+                  const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+                  if (!session?.access_token) throw new Error("Your owner session has expired. Sign in again.");
+                  const response = await fetch("/api/owner/hub", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+                    body: JSON.stringify({
+                      subscriptionId: selected.id,
+                      planCode: editPlan,
+                      status: editStatus,
+                      cancelAtPeriodEnd: editCancelAtPeriodEnd,
+                      reason: editReason.trim(),
+                      requestId: crypto.randomUUID(),
+                      nonce: crypto.randomUUID() + crypto.randomUUID(),
+                    }),
+                  });
+                  const body = await response.json().catch(() => ({}));
+                  if (!response.ok) throw new Error(body.error ?? "Subscription change failed.");
+                  setEditingSubscriptionId(null); setEditReason(""); setSubscriptionMessage("Subscription updated and audit record saved.");
+                  await load();
+                } catch (saveError) {
+                  setSubscriptionMessage(saveError instanceof Error ? saveError.message : "Subscription change failed.");
+                } finally { setSavingSubscription(false); }
+              }} style={{ border: 0, borderRadius: 7, background: "#0E7490", color: "#fff", padding: "10px 14px", fontWeight: 700, cursor: savingSubscription ? "wait" : "pointer", opacity: savingSubscription || editReason.trim().length < 10 ? 0.55 : 1 }}>{savingSubscription ? "Saving…" : "Save subscription change"}</button>
+              <button type="button" disabled={savingSubscription} onClick={() => setEditingSubscriptionId(null)} style={{ border: "1px solid #B8C9D8", borderRadius: 7, background: "#fff", color: "#334B60", padding: "10px 14px", fontWeight: 700, cursor: "pointer" }}>Cancel</button>
+            </div>
+          </div>;
+        })()}
+      </section>
+
+      <section style={{ ...panel, overflowX: "auto" }}>
+        <h3 style={{ margin: "0 0 5px", fontSize: 17 }}>Subscription change audit trail</h3>
+        <p style={{ ...muted, margin: "0 0 12px" }}>Records the owner identity, previous and new entitlement, timestamp and mandatory reason for each override.</p>
+        {data.subscriptionActions.length ? <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, minWidth: 720 }}>
+          <thead><tr>{["Date","Owner ID","Subscription","Previous plan/status","New plan/status","Reason","Outcome"].map((label) => <th key={label} style={headingCell}>{label}</th>)}</tr></thead>
+          <tbody>{data.subscriptionActions.map((action) => <tr key={action.id}>
+            <td style={cell}>{when(action.created_at)}</td><td style={cell}>{action.actor_user_id}</td><td style={cell}>{action.target_id}</td>
+            <td style={cell}>{String(action.previous_state.planCode ?? "—")} / {titleCase(String(action.previous_state.status ?? "—"))}</td>
+            <td style={cell}>{String(action.new_state.planCode ?? "—")} / {titleCase(String(action.new_state.status ?? "—"))}</td>
+            <td style={{ ...cell, minWidth: 220, whiteSpace: "normal" }}>{action.reason}</td><td style={cell}>{titleCase(action.outcome)}</td>
+          </tr>)}</tbody>
+        </table> : <p style={muted}>No owner subscription overrides have been recorded yet.</p>}
       </section>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 14 }}>
