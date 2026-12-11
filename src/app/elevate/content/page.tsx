@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 
-type Draft = { id: string; channel: string; title: string; body: string; status: string; created_at: string };
+type Draft = { id: string; channel: string; content_type?: string; title: string; body: string; status: string; created_at: string };
 
 export default function ElevateContentPage() {
   const [token, setToken] = useState("");
@@ -16,6 +16,9 @@ export default function ElevateContentPage() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [editingDraftId, setEditingDraftId] = useState("");
+  const [editingDraftTitle, setEditingDraftTitle] = useState("");
+  const [editingDraftBody, setEditingDraftBody] = useState("");
 
   async function load(accessToken: string) {
     const response = await fetch("/api/elevate/content", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
@@ -54,6 +57,39 @@ export default function ElevateContentPage() {
     } finally { setWorking(false); }
   }
 
+  async function saveDraft(id: string, status?: string) {
+    setWorking(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/elevate/content", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id, title: editingDraftTitle, body: editingDraftBody, ...(status ? { status } : {}) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to update draft.");
+      setEditingDraftId(""); setEditingDraftTitle(""); setEditingDraftBody("");
+      await load(token);
+      setNotice(status === "approved" ? "Draft approved. It has not been published or sent." : "Draft updated.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to update draft."); }
+    finally { setWorking(false); }
+  }
+
+  async function approveDraft(id: string) {
+    setWorking(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/elevate/content", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ id, status: "approved" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to approve draft.");
+      await load(token);
+      setNotice("Draft approved. It has not been published or sent.");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to approve draft."); }
+    finally { setWorking(false); }
+  }
+
   const field: React.CSSProperties = { width: "100%", padding: "12px", border: "1px solid #CAD8E4", borderRadius: 7, background: "#fff", color: "#071B31", font: "inherit", boxSizing: "border-box" };
 
   return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
@@ -73,7 +109,19 @@ export default function ElevateContentPage() {
           <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 800 }}>What do you want to promote?<textarea required minLength={10} maxLength={1800} rows={5} value={brief} onChange={e => setBrief(e.target.value)} style={field} placeholder="Describe the product, service, offer or message. Include only details you can verify." /></label>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}><Link href="/elevate/profile/" style={{ color: "#087FAE", fontSize: 12, fontWeight: 800 }}>Edit business profile →</Link><button disabled={working} type="submit" style={{ border: 0, borderRadius: 7, padding: "13px 20px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{working ? "Creating draft…" : "Generate marketing draft"}</button></div>
         </form>
-        <section style={{ marginTop: 34 }}><h2 style={{ fontSize: 24, margin: "0 0 14px" }}>Saved drafts</h2>{drafts.length === 0 ? <p style={{ color: "#60758A" }}>Your generated and saved content will appear here.</p> : <div style={{ display: "grid", gap: 14 }}>{drafts.map(draft => <article key={draft.id} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 10, padding: 20 }}><div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong>{draft.title || "Marketing draft"}</strong><span style={{ color: "#60758A", fontSize: 11 }}>{draft.channel} · {draft.status}</span></div><p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, fontSize: 14 }}>{draft.body}</p><button type="button" onClick={() => void navigator.clipboard.writeText(draft.body)} style={{ border: "1px solid #CAD8E4", borderRadius: 6, background: "#fff", padding: "8px 12px", color: "#087FAE", fontWeight: 800 }}>Copy draft</button></article>)}</div>}</section>
+        <section style={{ marginTop: 34 }}><h2 style={{ fontSize: 24, margin: "0 0 14px" }}>Saved drafts</h2>{drafts.length === 0 ? <p style={{ color: "#60758A" }}>Your generated and saved content will appear here.</p> : <div style={{ display: "grid", gap: 14 }}>{drafts.map(draft => <article key={draft.id} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 10, padding: 20 }}><div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong>{draft.title || "Marketing draft"}</strong><span style={{ color: "#60758A", fontSize: 11 }}>{draft.channel} · {draft.status}</span></div>{editingDraftId === draft.id ? <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
+            <input value={editingDraftTitle} onChange={e => setEditingDraftTitle(e.target.value)} style={field} aria-label="Draft title" />
+            <textarea rows={7} value={editingDraftBody} onChange={e => setEditingDraftBody(e.target.value)} style={field} aria-label="Draft content" />
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" disabled={working} onClick={() => void saveDraft(draft.id)} style={{ border: 0, borderRadius: 6, background: "#071B31", color: "#fff", padding: "8px 12px", fontWeight: 800 }}>Save changes</button>
+              <button type="button" onClick={() => setEditingDraftId("")} style={{ border: "1px solid #CAD8E4", borderRadius: 6, background: "#fff", padding: "8px 12px" }}>Cancel</button>
+            </div>
+          </div> : <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.7, fontSize: 14 }}>{draft.body}</p>}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" onClick={() => void navigator.clipboard.writeText(draft.body)} style={{ border: "1px solid #CAD8E4", borderRadius: 6, background: "#fff", padding: "8px 12px", color: "#087FAE", fontWeight: 800 }}>Copy draft</button>
+            <button type="button" onClick={() => { setEditingDraftId(draft.id); setEditingDraftTitle(draft.title); setEditingDraftBody(draft.body); }} style={{ border: "1px solid #CAD8E4", borderRadius: 6, background: "#fff", padding: "8px 12px", color: "#087FAE", fontWeight: 800 }}>Edit</button>
+            {draft.status !== "approved" && <button type="button" disabled={working} onClick={() => void approveDraft(draft.id)} style={{ border: 0, borderRadius: 6, background: "#071B31", color: "#fff", padding: "8px 12px", fontWeight: 800 }}>Approve draft</button>}
+          </div></article>)}</div>}</section>
       </>}
     </div>
   </main>;
