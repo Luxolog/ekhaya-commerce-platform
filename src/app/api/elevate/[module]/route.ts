@@ -118,10 +118,11 @@ export async function POST(request: NextRequest, context: Context) {
       }
       const status = ["draft", "planned", "active", "paused", "completed"].includes(text(body.status)) ? text(body.status) : "draft";
       const rows = await sql`
-        INSERT INTO elevate_campaigns (owner_user_id, campaign_name, objective, channel, status, budget_zar, starts_at, ends_at, target_audience, product_id)
+        INSERT INTO elevate_campaigns (owner_user_id, campaign_name, objective, channel, status, budget_zar, starts_at, ends_at, target_audience, product_id, performance_metrics)
         VALUES (${user.id}, ${name}, ${text(body.objective, 2000)}, ${text(body.channel, 40)}, ${status},
           ${numberValue(body.budget_zar)}, ${text(body.starts_at, 60) || null}, ${text(body.ends_at, 60) || null},
-          ${text(body.target_audience, 1000)}, ${productId}::uuid)
+          ${text(body.target_audience, 1000)}, ${productId}::uuid,
+          ${JSON.stringify(jsonValue(body.performance_metrics, {}))}::jsonb)
         RETURNING *
       `;
       return NextResponse.json({ item: rows[0] }, { status: 201 });
@@ -221,6 +222,7 @@ export async function PATCH(request: NextRequest, context: Context) {
           budget_zar = CASE WHEN ${"budget_zar" in body} THEN ${numberValue(body.budget_zar)} ELSE budget_zar END,
           starts_at = CASE WHEN ${"starts_at" in body} THEN ${text(body.starts_at, 60) || null}::timestamptz ELSE starts_at END,
           ends_at = CASE WHEN ${"ends_at" in body} THEN ${text(body.ends_at, 60) || null}::timestamptz ELSE ends_at END,
+          performance_metrics = CASE WHEN ${"performance_metrics" in body} THEN ${JSON.stringify(jsonValue(body.performance_metrics, {}))}::jsonb ELSE performance_metrics END,
           updated_at = now()
         WHERE id = ${id}::uuid AND owner_user_id = ${user.id} RETURNING *
       `;
