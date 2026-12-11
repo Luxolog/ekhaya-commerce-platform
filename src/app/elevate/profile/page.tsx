@@ -15,12 +15,21 @@ type Profile = {
   business_objectives: string;
   approved_product_facts: string;
   prohibited_claims: string;
+  contact_email: string;
+  contact_phone: string;
+  whatsapp_number: string;
+  social_links: string;
+  brand_positioning: string;
+  brand_guidelines: string;
+  marketing_preferences: string;
 };
 
 const emptyProfile: Profile = {
   business_name: "", business_description: "", industry: "", website_url: "",
   target_customers: "", target_markets: [], brand_voice: "", preferred_languages: ["English"],
   business_objectives: "", approved_product_facts: "", prohibited_claims: "",
+  contact_email: "", contact_phone: "", whatsapp_number: "", social_links: "{}",
+  brand_positioning: "", brand_guidelines: "", marketing_preferences: "{}",
 };
 
 export default function ElevateProfilePage() {
@@ -51,7 +60,7 @@ export default function ElevateProfilePage() {
         if (!response.ok) throw new Error(data.error || "Unable to load your business profile.");
         return data.profile as Partial<Profile> | null;
       })
-      .then(data => { if (active && data) setProfile({ ...emptyProfile, ...data }); })
+      .then(data => { if (active && data) setProfile({ ...emptyProfile, ...data, social_links: JSON.stringify(data.social_links ?? {}, null, 2), marketing_preferences: JSON.stringify(data.marketing_preferences ?? {}, null, 2) }); })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load your profile."); });
     return () => { active = false; };
   }, [token]);
@@ -64,14 +73,21 @@ export default function ElevateProfilePage() {
     event.preventDefault();
     setSaving(true); setError(""); setNotice("");
     try {
+      const parseObject = (value: string, fieldName: string) => {
+        let parsed: unknown;
+        try { parsed = JSON.parse(value || "{}"); } catch { throw new Error(fieldName + " must be valid JSON."); }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(fieldName + " must be a JSON object.");
+        return parsed;
+      };
+      const payload = { ...profile, social_links: parseObject(profile.social_links, "Social links"), marketing_preferences: parseObject(profile.marketing_preferences, "Marketing preferences") };
       const response = await fetch("/api/elevate/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(profile),
+        body: JSON.stringify(payload),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save your profile.");
-      setProfile({ ...emptyProfile, ...data.profile });
+      setProfile({ ...emptyProfile, ...data.profile, social_links: JSON.stringify(data.profile?.social_links ?? {}, null, 2), marketing_preferences: JSON.stringify(data.profile?.marketing_preferences ?? {}, null, 2) });
       setNotice("Business profile saved. Elevate can use these approved details as context for your marketing work.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to save your profile.");
@@ -99,6 +115,15 @@ export default function ElevateProfilePage() {
               <label style={label}>Industry<input maxLength={120} style={field} value={profile.industry} onChange={e => update("industry", e.target.value)} /></label>
               <label style={label}>Website URL<input type="url" maxLength={500} style={field} value={profile.website_url} onChange={e => update("website_url", e.target.value)} placeholder="https://" /></label>
             </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16 }}>
+              <label style={label}>Contact email<input type="email" maxLength={320} style={field} value={profile.contact_email} onChange={e => update("contact_email", e.target.value)} /></label>
+              <label style={label}>Contact phone<input maxLength={40} style={field} value={profile.contact_phone} onChange={e => update("contact_phone", e.target.value)} /></label>
+              <label style={label}>WhatsApp number<input maxLength={40} style={field} value={profile.whatsapp_number} onChange={e => update("whatsapp_number", e.target.value)} /></label>
+            </div>
+            <label style={label}>Brand positioning<textarea rows={2} maxLength={1500} style={field} value={profile.brand_positioning} onChange={e => update("brand_positioning", e.target.value)} placeholder="What should customers remember about your brand?" /></label>
+            <label style={label}>Brand guidelines<textarea rows={3} maxLength={3000} style={field} value={profile.brand_guidelines} onChange={e => update("brand_guidelines", e.target.value)} placeholder="Visual, language and messaging rules for your brand." /></label>
+            <label style={label}>Social links (JSON object)<textarea rows={3} style={field} value={profile.social_links} onChange={e => update("social_links", e.target.value)} placeholder='{"facebook":"https://...","instagram":"https://..."}' /></label>
+            <label style={label}>Marketing preferences (JSON object)<textarea rows={3} style={field} value={profile.marketing_preferences} onChange={e => update("marketing_preferences", e.target.value)} placeholder='{"channels":["facebook","whatsapp"],"cadence":"3 posts per week"}' /></label>
             <label style={label}>Who are your target customers?<textarea rows={2} maxLength={1000} style={field} value={profile.target_customers} onChange={e => update("target_customers", e.target.value)} /></label>
             <label style={label}>Target markets (comma separated)<input style={field} value={profile.target_markets.join(", ")} onChange={e => update("target_markets", e.target.value.split(",").map(x => x.trim()).filter(Boolean).slice(0,30))} /></label>
             <label style={label}>Brand voice and personality<textarea rows={2} maxLength={1000} style={field} value={profile.brand_voice} onChange={e => update("brand_voice", e.target.value)} placeholder="e.g. confident, friendly, professional, proudly South African" /></label>
