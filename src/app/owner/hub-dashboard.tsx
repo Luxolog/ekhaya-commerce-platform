@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import OwnerPosAnalyticsPanel from "@/components/OwnerPosAnalyticsPanel";
 
 type Merchant = {
   id: string;
@@ -129,6 +130,7 @@ export default function HubOwnerDashboard() {
   const storesSuspended = data?.stores.filter((store) => store.status === "suspended").length ?? 0;
 
   return <div style={{ display: "grid", gap: 16 }}>
+    <OwnerPosAnalyticsPanel />
     <section style={{ ...panel, background: "linear-gradient(120deg,#10243A 0%,#174A68 100%)", color: "#fff", border: 0, padding: 23 }}>
       <div style={{ color: "#7DD3FC", fontSize: 11, fontWeight: 800, letterSpacing: 1.8 }}>EKHAYA HUB · MERCHANT OPERATIONS</div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginTop: 9 }}>
