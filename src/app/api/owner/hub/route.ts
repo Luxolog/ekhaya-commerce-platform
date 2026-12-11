@@ -180,6 +180,17 @@ export async function GET(request: NextRequest) {
         order: "created_at.desc",
         limit: "100",
       }),
+      hubGet<HubPlan[]>(hubUrl, hubServiceKey, "plans", {
+        select: "code,name,monthly_price_zar",
+        is_active: "eq.true",
+        order: "monthly_price_zar.asc",
+      }),
+      hubGet<HubAdminAction[]>(hubUrl, hubServiceKey, "owner_portal_admin_actions", {
+        select: "id,actor_user_id,target_id,reason,previous_state,new_state,outcome,created_at,completed_at",
+        action: "eq.subscription.change",
+        order: "created_at.desc",
+        limit: "100",
+      }),
     ]);
 
     const merchants = merchantPage.merchants ?? [];
@@ -238,6 +249,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       generatedAt: new Date().toISOString(),
       merchantTotal: merchantPage.totalCount ?? merchants.length,
+      merchants,
+      plans,
+      subscriptionActions,
       merchantCounts: summaryRecord.merchantCounts ?? {},
       subscriptionPayments: summaryRecord.subscriptionPayments ?? {},
       stores: storesWithOwners,
