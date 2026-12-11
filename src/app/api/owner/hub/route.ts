@@ -1,0 +1,244 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type HubMerchant = {
+  id: string;
+  name: string;
+  email: string | null;
+  emailVerified: boolean;
+  registeredAt: string;
+  accountStatus: string;
+  lastActivityAt: string | null;
+  plan: string;
+  subscriptionStatus: string;
+  subscriptionPeriodEnd: string | null;
+};
+
+type HubStore = {
+  id: string;
+  owner_user_id: string;
+  name: string;
+  slug: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  storefront_theme_id: string;
+};
+
+type HubSubscription = {
+  id: string;
+  user_id: string;
+  plan_code: string;
+  status: string;
+  billing_provider: string | null;
+  current_period_start: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  created_at: string;
+};
+
+type HubActivity = {
+  id: string;
+  event_type: string;
+  event_category: string;
+  actor_type: string;
+  merchant_id: string | null;
+  store_id: string | null;
+  target_type: string;
+  description: string;
+  outcome: string;
+  created_at: string;
+};
+
+type HubEnquiry = { store_id: string; status: string; created_at: string };
+type HubDomain = {
+  id: string;
+  store_id: string;
+  domain: string;
+  verification_status: string;
+  ssl_status: string;
+  created_at: string;
+};
+type ProductCount = { store_id: string; product_count: number };
+type MerchantPage = { totalCount: number; page: number; pageSize: number; merchants: HubMerchant[] };
+
+const responseHeaders = { "Cache-Control": "no-store, max-age=0" };
+
+function jsonError(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status, headers: responseHeaders });
+}
+
+async function hubGet<T>(baseUrl: string, serviceKey: string, table: string, query: Record<string, string>): Promise<T> {
+  const url = new URL(`/rest/v1/${table}`, baseUrl);
+  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+  const response = await fetch(url, {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`Hub data source ${table} returned HTTP ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+async function hubRpc<T>(baseUrl: string, serviceKey: string, functionName: string, args: Record<string, unknown>): Promise<T> {
+  const response = await fetch(new URL(`/rest/v1/rpc/${functionName}`, baseUrl), {
+    method: "POST",
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`Hub owner function ${functionName} returned HTTP ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+export async function GET(request: NextRequest) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!accessToken) return jsonError("Owner sign-in is required.", 401);
+
+  const priceCheckerUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
+  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
+  const hubServiceKey = process.env.HUB_SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!priceCheckerUrl || !publicKey) {
+    return jsonError("Price Checker owner authentication is not configured.", 503);
+  }
+
+  try {
+    const authResponse = await fetch(new URL("/auth/v1/user", priceCheckerUrl), {
+      headers: { apikey: publicKey, Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!authResponse.ok) return jsonError("Your owner session is invalid or has expired. Please sign in again.", 401);
+
+    const user = await authResponse.json() as { app_metadata?: Record<string, unknown> };
+    const appMetadata = user.app_metadata ?? {};
+    const isOwner = appMetadata.role === "owner" || appMetadata.is_owner === true;
+    if (!isOwner) return jsonError("Owner permission is required to view Ekhaya Hub data.", 403);
+
+    if (!hubUrl || !hubServiceKey) {
+      return jsonError("The secure Ekhaya Hub data connection has not been configured yet.", 503);
+    }
+
+    const [operationalSummary, merchantPage, stores, productCounts, subscriptions, enquiries, activity, domains] = await Promise.all([
+      hubRpc<Record<string, unknown>>(hubUrl, hubServiceKey, "owner_portal_operational_summary", {}),
+      hubRpc<MerchantPage>(hubUrl, hubServiceKey, "owner_portal_merchant_page", {
+        p_page: 1,
+        p_page_size: 100,
+        p_search: null,
+        p_status: null,
+        p_plan: null,
+        p_merchant_id: null,
+      }),
+      hubGet<HubStore[]>(hubUrl, hubServiceKey, "stores", {
+        select: "id,owner_user_id,name,slug,status,created_at,updated_at,storefront_theme_id",
+        order: "created_at.desc",
+        limit: "1000",
+      }),
+      hubGet<ProductCount[]>(hubUrl, hubServiceKey, "owner_portal_store_product_counts", {
+        select: "store_id,product_count",
+        limit: "1000",
+      }),
+      hubGet<HubSubscription[]>(hubUrl, hubServiceKey, "store_subscriptions", {
+        select: "id,user_id,plan_code,status,billing_provider,current_period_start,current_period_end,cancel_at_period_end,created_at",
+        order: "created_at.desc",
+        limit: "1000",
+      }),
+      hubGet<HubEnquiry[]>(hubUrl, hubServiceKey, "store_enquiries", {
+        select: "store_id,status,created_at",
+        order: "created_at.desc",
+        limit: "1000",
+      }),
+      hubGet<HubActivity[]>(hubUrl, hubServiceKey, "owner_portal_activity_events", {
+        select: "id,event_type,event_category,actor_type,merchant_id,store_id,target_type,description,outcome,created_at",
+        order: "created_at.desc",
+        limit: "100",
+      }),
+      hubGet<HubDomain[]>(hubUrl, hubServiceKey, "store_domains", {
+        select: "id,store_id,domain,verification_status,ssl_status,created_at",
+        order: "created_at.desc",
+        limit: "100",
+      }),
+    ]);
+
+    const merchants = merchantPage.merchants ?? [];
+    const merchantById = new Map(merchants.map((merchant) => [merchant.id, merchant]));
+    const productCountByStore = new Map(productCounts.map((item) => [item.store_id, Number(item.product_count) || 0]));
+    const storesWithOwners = stores.map((store) => ({
+      id: store.id,
+      name: store.name,
+      slug: store.slug,
+      status: store.status,
+      theme: store.storefront_theme_id,
+      createdAt: store.created_at,
+      updatedAt: store.updated_at,
+      merchantId: store.owner_user_id,
+      merchantName: merchantById.get(store.owner_user_id)?.name ?? "Merchant account",
+      productCount: productCountByStore.get(store.id) ?? 0,
+    }));
+    const subscriptionRows = subscriptions.map((subscription) => ({
+      id: subscription.id,
+      merchantId: subscription.user_id,
+      merchantName: merchantById.get(subscription.user_id)?.name ?? "Merchant account",
+      plan: subscription.plan_code,
+      status: subscription.status,
+      billingProvider: subscription.billing_provider,
+      currentPeriodStart: subscription.current_period_start,
+      currentPeriodEnd: subscription.current_period_end,
+      cancelAtPeriodEnd: subscription.cancel_at_period_end,
+      createdAt: subscription.created_at,
+    }));
+    const enquiryCounts = enquiries.reduce<Record<string, number>>((counts, enquiry) => {
+      counts[enquiry.status] = (counts[enquiry.status] ?? 0) + 1;
+      return counts;
+    }, {});
+    const domainsWithStores = domains.map((domain) => ({
+      id: domain.id,
+      storeId: domain.store_id,
+      storeName: stores.find((store) => store.id === domain.store_id)?.name ?? "Store",
+      domain: domain.domain,
+      verificationStatus: domain.verification_status,
+      sslStatus: domain.ssl_status,
+      createdAt: domain.created_at,
+    }));
+    const summaryRecord = operationalSummary as {
+      merchantCounts?: Record<string, number>;
+      subscriptionPayments?: Record<string, number>;
+    };
+
+    return NextResponse.json({
+      generatedAt: new Date().toISOString(),
+      merchantTotal: merchantPage.totalCount ?? merchants.length,
+      merchantCounts: summaryRecord.merchantCounts ?? {},
+      subscriptionPayments: summaryRecord.subscriptionPayments ?? {},
+      stores: storesWithOwners,
+      subscriptions: subscriptionRows,
+      products: {
+        total: productCounts.reduce((sum, item) => sum + (Number(item.product_count) || 0), 0),
+        storesWithProducts: productCounts.filter((item) => Number(item.product_count) > 0).length,
+      },
+      enquiries: {
+        total: enquiries.length,
+        byStatus: enquiryCounts,
+      },
+      domains: domainsWithStores,
+      activity: activity.map((event) => ({
+        ...event,
+        merchantName: event.merchant_id ? merchantById.get(event.merchant_id)?.name ?? "Merchant account" : "System",
+        storeName: event.store_id ? stores.find((store) => store.id === event.store_id)?.name ?? "Store" : null,
+      })),
+    }, { headers: responseHeaders });
+  } catch (error) {
+    console.error("Ekhaya Hub owner dashboard read failed:", error instanceof Error ? error.message : "Unknown error");
+    return jsonError("Ekhaya Hub data could not be loaded. Existing Price Checker owner data is unaffected.", 502);
+  }
+}
