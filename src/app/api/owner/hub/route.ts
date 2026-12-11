@@ -98,7 +98,10 @@ async function hubRpc<T>(baseUrl: string, serviceKey: string, functionName: stri
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error(`Hub owner function ${functionName} returned HTTP ${response.status}`);
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null) as { message?: string } | null;
+    throw new Error(failure?.message ?? `Hub owner function ${functionName} returned HTTP ${response.status}`);
+  }
   return response.json() as Promise<T>;
 }
 
@@ -264,12 +267,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
-  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1];
+  const accessToken = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!accessToken) return jsonError("Owner sign-in is required.", 401);
 
-  const priceCheckerUrl = process.env.SUPABASE_URL?.replace(/\\/+$/, "");
+  const priceCheckerUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const hubServiceKey = process.env.HUB_SUPABASE_SERVICE_ROLE_KEY;
   if (!priceCheckerUrl || !publicKey) return jsonError("Price Checker owner authentication is not configured.", 503);
   if (!hubUrl || !hubServiceKey) return jsonError("The secure Ekhaya Hub data connection has not been configured yet.", 503);
