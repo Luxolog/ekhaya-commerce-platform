@@ -33,13 +33,17 @@ export default function AnalyticsTracker() {
     let session = sessionStorage.getItem(SESSION_KEY);
     if (!session) { session = uuid(); sessionStorage.setItem(SESSION_KEY, session); }
     const params = new URLSearchParams(window.location.search);
-    const referrerHost = (() => { try { return document.referrer ? new URL(document.referrer).hostname : null; } catch { return null; } })();
-    const attribution = {
-      source: params.get("utm_source")?.slice(0, 100) || null,
-      medium: params.get("utm_medium")?.slice(0, 100) || null,
-      campaign: params.get("utm_campaign")?.slice(0, 120) || null,
-      referrer_host: referrerHost,
-    };
+    const attributionKey = "ekhaya_analytics_attribution";
+    const savedAttribution = localStorage.getItem(attributionKey);
+    let attribution: { source: string | null; medium: string | null; campaign: string | null; referrer_host: string | null };
+    if (savedAttribution) {
+      try { attribution = JSON.parse(savedAttribution); }
+      catch { attribution = { source: null, medium: null, campaign: null, referrer_host: null }; }
+    } else {
+      const referrerHost = (() => { try { const host = document.referrer ? new URL(document.referrer).hostname : null; return host && host !== window.location.hostname ? host : null; } catch { return null; } })();
+      attribution = { source: params.get("utm_source")?.slice(0, 100) || null, medium: params.get("utm_medium")?.slice(0, 100) || null, campaign: params.get("utm_campaign")?.slice(0, 120) || null, referrer_host: referrerHost };
+      localStorage.setItem(attributionKey, JSON.stringify(attribution));
+    }
     const send = async (event: EventInput) => {
       try {
         await fetch("/api/analytics/events", {
