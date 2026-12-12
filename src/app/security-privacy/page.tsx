@@ -61,7 +61,7 @@ export default function SecurityPrivacyPage() {
         </div>
         <div style={section}>
           <h2 style={heading}>Further information</h2>
-          <p style={paragraph}>For information about South Africa's privacy regulator, visit the <a href="https://inforegulator.org.za/" target="_blank" rel="noreferrer" style={{color:"#087FAE",fontWeight:700}}>Information Regulator</a>.</p>
+          <p style={paragraph}>For information about South Africa&apos;s privacy regulator, visit the <a href="https://inforegulator.org.za/" target="_blank" rel="noreferrer" style={{color:"#087FAE",fontWeight:700}}>Information Regulator</a>.</p>
           <p style={paragraph}>For a technical vulnerability report, see our <a href="https://github.com/Luxolog/ekhaya-commerce-platform/blob/feature/popia-security-readiness/SECURITY.md" target="_blank" rel="noreferrer" style={{color:"#087FAE",fontWeight:700}}>Security Policy</a>.</p>
         </div>
       </section>
