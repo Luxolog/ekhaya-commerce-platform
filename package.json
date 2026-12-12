@@ -16,7 +16,7 @@
     "@capacitor/core": "^7.4.3",
     "@neondatabase/serverless": "^1.0.2",
     "@vercel/analytics": "^2.0.1",
-    "@zxing/browser": "^0.1.5",
+    "@zxing/browser": "^0.2.1",
     "next": "^15.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
