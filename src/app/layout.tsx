@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Analytics } from '@vercel/analytics/next';
+import { SiteAnalytics } from './analytics';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -18,15 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-ZA">
       <body>
         {children}
-        <Analytics
-          beforeSend={(event) => {
-            const path = new URL(event.url, 'https://ekhayatech.co.za').pathname;
-            if (path === '/owner' || path.startsWith('/owner/') || path.startsWith('/api/')) {
-              return null;
-            }
-            return event;
-          }}
-        />
+        <SiteAnalytics />
       </body>
     </html>
   );
