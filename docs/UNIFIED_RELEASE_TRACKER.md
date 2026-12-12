@@ -15,20 +15,20 @@
 - A green build alone is not permission to deploy.
 - Keep existing working functionality; prefer integration and targeted fixes over unnecessary rewrites.
 
-## Portfolio register
+## Release scope — four products only
 
-Statuses below are an initial inventory based on project records available on 12 December 2026. They are not a claim that the latest code in every repository has been inspected or tested. Refresh repository, branch, build and integration evidence whenever work resumes.
+The coordinated Ekhaya Technologies release covers exactly these four services:
 
-| Product / workstream | Repository | Initial status | Release requirement |
-|---|---|---|---|
-| Ekhaya Technologies main website / commerce platform | [Luxolog/ekhaya-commerce-platform](https://github.com/Luxolog/ekhaya-commerce-platform) | Active coordination repository; policy work is on a separate feature branch | Verify homepage, navigation, service routes, account flows, footer and legal pages |
-| Ekhaya Hub / ecommerce | [Luxolog/Ekhaya-ecommerce-](https://github.com/Luxolog/Ekhaya-ecommerce-) | Active development recorded; current branch and latest build need re-checking | Verify merchant onboarding, storefronts, subscriptions, domains, checkout and integrations |
-| Ekhaya Business Leads | [Luxolog/Ekhaya-Business-Leads](https://github.com/Luxolog/Ekhaya-Business-Leads) | Active development recorded; current branch and latest build need re-checking | Verify lead allocation, subscriptions, payment/EFT review, uploads and admin controls |
-| Ekhaya POS | Repository association to verify | In progress; current implementation and repository mapping need confirmation | Verify merchant setup, POS workflows, payment options, reporting and integration with main site |
-| Ekhaya Price Checker | Repository association to verify | In progress; current implementation and repository mapping need confirmation | Verify search quotas, Takealot data, supplier comparison, fees and subscription flows |
-| Ekhaya Elevate | Repository association to verify | In progress; current implementation and repository mapping need confirmation | Verify public-facing pages, merchant visibility tools, analytics and main-site integration |
-| Coki Driving School / K53 Lux Test | [Luxolog/coki-driving-school](https://github.com/Luxolog/coki-driving-school) | Separate project; latest QA issue previously recorded on Question 5 image | Include only if confirmed in the Ekhaya Technologies coordinated release; otherwise maintain a separate release |
-| Robo-Girls | [Luxolog/Robo-Girls](https://github.com/Luxolog/Robo-Girls) | Separate repository; release scope to confirm | Include only if confirmed as part of this release |
+| Product | Purpose / release focus | Status |
+|---|---|---|
+| Ekhaya Hub | Online store and business platform | Active; verify current build, merchant flows, storefronts, subscriptions, domains and checkout |
+| Ekhaya POS | Point-of-sale and merchant operations | Active; verify current build, sales workflows, payment options, reporting and Hub integration |
+| Ekhaya Price Checker | Marketplace price research and comparison | Active; verify current build, search quotas, Takealot data, supplier comparison, fees and subscriptions |
+| Ekhaya Elevate | Business visibility and promotional services | Active; verify current build, merchant visibility tools, analytics and main-site integration |
+
+The Ekhaya Technologies main website and shared account/navigation experience are the common entry point and integration layer for these four services; they are not an additional product in the release scope.
+
+**Explicit scope boundary:** No other projects or repositories are included in this coordinated release. Do not add another product unless the owner explicitly changes the scope.
 
 ## Current known change awaiting integration
 
