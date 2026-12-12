@@ -69,9 +69,9 @@ Deno.serve(async (req: Request) => {
     const enquiries = enquiriesResult.data ?? [];
     const domains = domainsResult.data ?? [];
     const activity = activityResult.data ?? [];
-    const merchantById = new Map(merchants.map((m: any) => [m.id, m]));
-    const productByStore = new Map(products.map((p: any) => [p.store_id, Number(p.product_count) || 0]));
-    const paidOrders = orders.filter((o: any) => o.payment_status === "paid" && o.currency === "ZAR");
+    const merchantById = new Map(merchants.map((m) => [m.id, m]));
+    const productByStore = new Map(products.map((p) => [p.store_id, Number(p.product_count) || 0]));
+    const paidOrders = orders.filter((o) => o.payment_status === "paid" && o.currency === "ZAR");
     const enquiryCounts: Record<string, number> = {};
     for (const e of enquiries) enquiryCounts[e.status] = (enquiryCounts[e.status] ?? 0) + 1;
 
@@ -83,28 +83,28 @@ Deno.serve(async (req: Request) => {
       subscriptionActions: actionsResult.data ?? [],
       merchantCounts: summary.data?.merchantCounts ?? {},
       subscriptionPayments: summary.data?.subscriptionPayments ?? {},
-      stores: stores.map((s: any) => ({
+      stores: stores.map((s) => ({
         id: s.id, name: s.name, slug: s.slug, status: s.status, theme: s.storefront_theme_id,
         createdAt: s.created_at, updatedAt: s.updated_at, merchantId: s.owner_user_id,
         merchantName: merchantById.get(s.owner_user_id)?.name ?? "Merchant account",
         productCount: productByStore.get(s.id) ?? 0,
       })),
-      subscriptions: subscriptions.map((s: any) => ({
+      subscriptions: subscriptions.map((s) => ({
         id: s.id, merchantId: s.user_id, merchantName: merchantById.get(s.user_id)?.name ?? "Merchant account",
         plan: s.plan_code, status: s.status, billingProvider: s.billing_provider,
         currentPeriodStart: s.current_period_start, currentPeriodEnd: s.current_period_end,
         cancelAtPeriodEnd: s.cancel_at_period_end, createdAt: s.created_at,
       })),
       orders: {
-        total: orders.length, paid: orders.filter((o: any) => o.payment_status === "paid").length,
-        pending: orders.filter((o: any) => o.payment_status === "pending").length,
-        failed: orders.filter((o: any) => o.payment_status === "failed").length,
-        confirmedRevenueZar: paidOrders.reduce((sum: number, o: any) => sum + (Number(o.grand_total) || 0), 0),
+        total: orders.length, paid: orders.filter((o) => o.payment_status === "paid").length,
+        pending: orders.filter((o) => o.payment_status === "pending").length,
+        failed: orders.filter((o) => o.payment_status === "failed").length,
+        confirmedRevenueZar: paidOrders.reduce((sum: number, o) => sum + (Number(o.grand_total) || 0), 0),
       },
-      products: { total: products.reduce((sum: number, p: any) => sum + (Number(p.product_count) || 0), 0), storesWithProducts: products.filter((p: any) => Number(p.product_count) > 0).length },
+      products: { total: products.reduce((sum: number, p) => sum + (Number(p.product_count) || 0), 0), storesWithProducts: products.filter((p) => Number(p.product_count) > 0).length },
       enquiries: { total: enquiries.length, byStatus: enquiryCounts },
-      domains: domains.map((d: any) => ({ id: d.id, storeId: d.store_id, storeName: stores.find((s: any) => s.id === d.store_id)?.name ?? "Store", domain: d.domain, verificationStatus: d.verification_status, sslStatus: d.ssl_status, createdAt: d.created_at })),
-      activity: activity.map((e: any) => ({ ...e, merchantName: e.merchant_id ? merchantById.get(e.merchant_id)?.name ?? "Merchant account" : "System", storeName: e.store_id ? stores.find((s: any) => s.id === e.store_id)?.name ?? "Store" : null })),
+      domains: domains.map((d) => ({ id: d.id, storeId: d.store_id, storeName: stores.find((s) => s.id === d.store_id)?.name ?? "Store", domain: d.domain, verificationStatus: d.verification_status, sslStatus: d.ssl_status, createdAt: d.created_at })),
+      activity: activity.map((e) => ({ ...e, merchantName: e.merchant_id ? merchantById.get(e.merchant_id)?.name ?? "Merchant account" : "System", storeName: e.store_id ? stores.find((s) => s.id === e.store_id)?.name ?? "Store" : null })),
     });
   } catch (error) {
     console.error("Hub owner portal data error", error);
