@@ -207,3 +207,47 @@ BEGIN
   VALUES (p_owner_user_id, 'weekly_plan_generated', 'elevate_ai', jsonb_build_object('count', v_count));
 END;
 $$;
+
+
+CREATE OR REPLACE FUNCTION elevate_save_market_report(
+  p_owner_user_id text,
+  p_usage_month date,
+  p_request_id uuid,
+  p_feature_code varchar,
+  p_model varchar,
+  p_input_tokens integer,
+  p_output_tokens integer,
+  p_query text,
+  p_findings jsonb
+) RETURNS SETOF elevate_marketing_research_reports
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_report elevate_marketing_research_reports%ROWTYPE;
+  v_inserted integer;
+BEGIN
+  INSERT INTO elevate_ai_usage_events
+    (owner_user_id, feature_code, model, input_tokens, output_tokens, status, request_id)
+  VALUES (p_owner_user_id, p_feature_code, p_model, p_input_tokens, p_output_tokens, 'completed', p_request_id)
+  ON CONFLICT (request_id) WHERE request_id IS NOT NULL DO NOTHING;
+  GET DIAGNOSTICS v_inserted = ROW_COUNT;
+  IF v_inserted = 0 THEN RAISE EXCEPTION 'AI_REQUEST_ALREADY_FINALIZED'; END IF;
+
+  INSERT INTO elevate_marketing_research_reports
+    (owner_user_id, report_type, query, findings, sources, evidence_type)
+  VALUES (p_owner_user_id, 'ai_market_analysis', p_query, p_findings, '[]'::jsonb, 'ai_analysis')
+  RETURNING * INTO v_report;
+
+  UPDATE elevate_ai_usage_monthly
+  SET reserved_requests = GREATEST(reserved_requests - 1, 0),
+      used_requests = used_requests + 1,
+      input_tokens = input_tokens + COALESCE(p_input_tokens, 0),
+      output_tokens = output_tokens + COALESCE(p_output_tokens, 0),
+      updated_at = now()
+  WHERE owner_user_id = p_owner_user_id AND usage_month = p_usage_month;
+
+  INSERT INTO elevate_analytics_events (owner_user_id, event_type, source, metadata)
+  VALUES (p_owner_user_id, 'market_analysis_generated', 'elevate_ai', jsonb_build_object('report_id', v_report.id));
+  RETURN NEXT v_report;
+END;
+$$;
