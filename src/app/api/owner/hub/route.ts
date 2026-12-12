@@ -48,7 +48,7 @@ async function callHub(token: string, method: "GET" | "POST", body?: Record<stri
 }
 
 export async function GET(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return fail("Owner sign-in is required.", 401);
   const checked = await verifyOwner(token);
   if ("error" in checked) return fail(checked.error, checked.status);
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return fail("Owner sign-in is required.", 401);
   const checked = await verifyOwner(token);
   if ("error" in checked) return fail(checked.error, checked.status);
