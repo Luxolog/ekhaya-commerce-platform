@@ -21,61 +21,13 @@ export function elevatePerMinuteRequestLimit() {
 
 export async function reserveElevateAiUsage(ownerUserId: string, requestId: string): Promise<ElevateUsageReservation> {
   const sql = elevateDb();
-  const perMinuteLimit = elevatePerMinuteRequestLimit();
-  const monthlyLimit = elevateMonthlyRequestLimit();
-
-  const rate = await sql`
-    INSERT INTO elevate_ai_rate_windows (owner_user_id, window_start, request_count)
-    VALUES (${ownerUserId}, date_trunc('minute', now()), 1)
-    ON CONFLICT (owner_user_id, window_start)
-    DO UPDATE SET request_count = elevate_ai_rate_windows.request_count + 1
-    WHERE elevate_ai_rate_windows.request_count < ${perMinuteLimit}
-    RETURNING owner_user_id
-  `;
-  if (rate.length === 0) throw new Error("AI_RATE_LIMITED");
-
   const rows = await sql`
-    INSERT INTO elevate_ai_usage_monthly
-      (owner_user_id, usage_month, monthly_limit, reserved_requests, used_requests)
-    VALUES (${ownerUserId}, date_trunc('month', now())::date, ${monthlyLimit}, 1, 0)
-    ON CONFLICT (owner_user_id, usage_month)
-    DO UPDATE SET
-      reserved_requests = elevate_ai_usage_monthly.reserved_requests + 1,
-      monthly_limit = EXCLUDED.monthly_limit,
-      updated_at = now()
-    WHERE elevate_ai_usage_monthly.used_requests + elevate_ai_usage_monthly.reserved_requests
-      < EXCLUDED.monthly_limit
-    RETURNING usage_month
+    SELECT elevate_reserve_ai_usage(
+      ${ownerUserId}, ${requestId}::uuid,
+      ${elevatePerMinuteRequestLimit()}, ${elevateMonthlyRequestLimit()}
+    ) AS usage_month
   `;
-  if (rows.length === 0) throw new Error("AI_QUOTA_EXCEEDED");
-
   return { ownerUserId, usageMonth: String(rows[0].usage_month), requestId };
-}
-
-export async function completeElevateAiUsage(
-  reservation: ElevateUsageReservation,
-  model: string,
-  inputTokens: number | null,
-  outputTokens: number | null,
-  featureCode = "content_generation",
-) {
-  const sql = elevateDb();
-  await sql`
-    UPDATE elevate_ai_usage_monthly
-    SET reserved_requests = GREATEST(reserved_requests - 1, 0),
-        used_requests = used_requests + 1,
-        input_tokens = input_tokens + ${inputTokens ?? 0},
-        output_tokens = output_tokens + ${outputTokens ?? 0},
-        updated_at = now()
-    WHERE owner_user_id = ${reservation.ownerUserId}
-      AND usage_month = ${reservation.usageMonth}::date
-  `;
-  await sql`
-    INSERT INTO elevate_ai_usage_events
-      (owner_user_id, feature_code, model, input_tokens, output_tokens, status, request_id)
-    VALUES (${reservation.ownerUserId}, ${featureCode}, ${model},
-      ${inputTokens}, ${outputTokens}, 'completed', ${reservation.requestId}::uuid)
-  `;
 }
 
 export async function releaseElevateAiUsage(
@@ -86,16 +38,63 @@ export async function releaseElevateAiUsage(
 ) {
   const sql = elevateDb();
   await sql`
-    UPDATE elevate_ai_usage_monthly
-    SET reserved_requests = GREATEST(reserved_requests - 1, 0), updated_at = now()
-    WHERE owner_user_id = ${reservation.ownerUserId}
-      AND usage_month = ${reservation.usageMonth}::date
+    SELECT elevate_release_ai_usage(
+      ${reservation.ownerUserId}, ${reservation.usageMonth}::date,
+      ${reservation.requestId}::uuid, ${featureCode}, ${model}, ${errorCode.slice(0, 80)}
+    )
   `;
-  await sql`
-    INSERT INTO elevate_ai_usage_events
-      (owner_user_id, feature_code, model, status, request_id, error_code)
-    VALUES (${reservation.ownerUserId}, ${featureCode}, ${model},
-      'failed', ${reservation.requestId}::uuid, ${errorCode.slice(0, 80)})
-    ON CONFLICT (request_id) WHERE request_id IS NOT NULL DO NOTHING
+}
+
+export async function saveElevateGeneratedDraft(args: {
+  reservation: ElevateUsageReservation;
+  model: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  channel: string;
+  contentType: string;
+  title: string;
+  body: string;
+  metadata: Record<string, unknown>;
+}) {
+  const sql = elevateDb();
+  const rows = await sql`
+    SELECT * FROM elevate_save_generated_draft(
+      ${args.reservation.ownerUserId},
+      ${args.reservation.usageMonth}::date,
+      ${args.reservation.requestId}::uuid,
+      'content_generation',
+      ${args.model},
+      ${args.inputTokens},
+      ${args.outputTokens},
+      ${args.channel},
+      ${args.contentType},
+      ${args.title},
+      ${args.body},
+      ${JSON.stringify(args.metadata)}::jsonb
+    )
+  `;
+  if (rows.length !== 1) throw new Error("AI_DRAFT_SAVE_FAILED");
+  return rows[0];
+}
+
+export async function saveElevateWeeklyPlan(args: {
+  reservation: ElevateUsageReservation;
+  model: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  entries: { title: string; platform: string; body: string; scheduled_for: string }[];
+}) {
+  const sql = elevateDb();
+  return sql`
+    SELECT * FROM elevate_save_weekly_plan(
+      ${args.reservation.ownerUserId},
+      ${args.reservation.usageMonth}::date,
+      ${args.reservation.requestId}::uuid,
+      'weekly_plan',
+      ${args.model},
+      ${args.inputTokens},
+      ${args.outputTokens},
+      ${JSON.stringify(args.entries)}::jsonb
+    )
   `;
 }
