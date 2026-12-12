@@ -9,7 +9,7 @@ function fail(message: string, status: number) {
 }
 
 async function verifyOwner(token: string) {
-  const authUrl = process.env.SUPABASE_URL?.replace(/\\/+$/, "");
+  const authUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const authKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!authUrl || !authKey) return { error: "Price Checker owner authentication is not configured.", status: 503 } as const;
   const response = await fetch(new URL("/auth/v1/user", authUrl), {
@@ -25,7 +25,7 @@ async function verifyOwner(token: string) {
 }
 
 async function callHub(token: string, method: "GET" | "POST", body?: Record<string, unknown>) {
-  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const hubKey = process.env.HUB_SUPABASE_ANON_KEY;
   if (!hubUrl || !hubKey) return fail("Ekhaya Hub connection is not configured.", 503);
   const response = await fetch(new URL("/functions/v1/owner-portal-dashboard", hubUrl), {
@@ -44,7 +44,7 @@ async function callHub(token: string, method: "GET" | "POST", body?: Record<stri
 }
 
 export async function GET(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return fail("Owner sign-in is required.", 401);
   const checked = await verifyOwner(token);
   if ("error" in checked) return fail(checked.error, checked.status);
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return fail("Owner sign-in is required.", 401);
   const checked = await verifyOwner(token);
   if ("error" in checked) return fail(checked.error, checked.status);
