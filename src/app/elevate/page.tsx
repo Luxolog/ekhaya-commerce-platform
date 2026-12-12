@@ -11,6 +11,7 @@ const modules = [
   { number: "08", name: "Automations", detail: "Configure proposed workflows. New automations remain paused.", href: "/elevate/automations/", status: "Paused by default" },
   { number: "09", name: "Analytics", detail: "Review first-party activity recorded by Ekhaya Elevate.", href: "/elevate/analytics/", status: "Activity overview" },
   { number: "10", name: "AI Usage", detail: "View monthly request allowance and token accounting.", href: "/elevate/usage/", status: "Usage controls" },
+  { number: "13", name: "Website Intelligence", detail: "Audit public websites for SEO, accessibility, content and security signals.", href: "/elevate/website-intelligence/", status: "Website audits" },
   { number: "12", name: "Prospect Pipeline", detail: "Track leads, sales stages, estimated value and follow-up dates.", href: "/elevate/prospects/", status: "Client acquisition" },
   { number: "11", name: "Google Integrations", detail: "Securely connect Google Business Profile and Google Analytics.", href: "/elevate/integrations/", status: "Optional connections" },
 ];

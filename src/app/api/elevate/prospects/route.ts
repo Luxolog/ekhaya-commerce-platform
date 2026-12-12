@@ -81,7 +81,7 @@ export async function PATCH(request: NextRequest) {
     const stage = clean(body.stage,32) || "new_lead";
     if (!stages.has(stage)) return NextResponse.json({error:"Invalid pipeline stage."},{status:400});
     const estimated = body.estimated_value === "" || body.estimated_value == null ? null : Number(body.estimated_value);
-    if (estimated !== null && (!Number.isFinite(estimated) || estimated < 0 || estimated > 999999999999)) return NextResponse.json({error:"Estimated value must be a valid non-negative amount."},{status:400});
+    if (estimated !== null && (!Number.isFinite(estimated) || estimated < 0 || estimated > 9999999999.99)) return NextResponse.json({error:"Estimated value must be a valid non-negative amount."},{status:400});
     const followUp = nullable(body.next_follow_up_at,40);
     const followUpDate = followUp ? new Date(followUp) : null;
     if (followUp && (!followUpDate || Number.isNaN(followUpDate.getTime()))) return NextResponse.json({error:"Enter a valid follow-up date."},{status:400});
