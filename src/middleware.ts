@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 type ProxyTarget = {
-  prefix: "/hub" | "/pos";
+  prefix: "/hub" | "/pos" | "/elevate";
   origin?: string;
   bypassSecret?: string;
 };
@@ -22,6 +22,10 @@ export function middleware(request: NextRequest) {
       prefix: "/pos",
       origin: process.env.EKHAYA_POS_ORIGIN,
       bypassSecret: process.env.EKHAYA_POS_BYPASS_SECRET,
+    },
+    {
+      prefix: "/elevate",
+      origin: process.env.EKHAYA_ELEVATE_ORIGIN,
     },
   ];
 
@@ -59,6 +63,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // Keep matching broad and route selection inside middleware. This avoids
-  // path-matcher edge cases with the /hub and /pos prefixes and trailing slashes.
+  // path-matcher edge cases across Hub, POS and Elevate prefixes and trailing slashes.
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
