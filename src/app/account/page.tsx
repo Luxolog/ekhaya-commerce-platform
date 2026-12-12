@@ -21,12 +21,12 @@ export default function AccountPage() {
   const [referralCode,setReferralCode] = useState("");
   const [partnerInvitationId,setPartnerInvitationId] = useState("");
   const [partnerLinkCode,setPartnerLinkCode] = useState("SAECHAMBER");
-  const [accountType,setAccountType] = useState<"merchant"|"seller"|"partner"|"owner">("seller");
+  const [accountType,setAccountType] = useState<"merchant"|"seller"|"partner"|"owner"|"elevate">("seller");
   const [roleChosen,setRoleChosen] = useState(false);
   const [signedIn,setSignedIn] = useState(false);
   const [availableRoles,setAvailableRoles] = useState<string[]>([]);
   const [checkingAccess,setCheckingAccess] = useState(false);
-  const destinations = { seller: "/price-checker/", partner: "/partner/saechamber/", owner: "/owner/" } as const;
+  const destinations = { seller: "/price-checker/", partner: "/partner/saechamber/", owner: "/owner/", elevate: "/elevate/" } as const;
   async function loadAccountRoles(accessToken: string) {
     const headers={apikey:anonKey,Authorization:"Bearer "+accessToken};
     const userResponse=await fetch(supabaseUrl+"/auth/v1/user",{headers,cache:"no-store"});
@@ -39,12 +39,14 @@ export default function AccountPage() {
     if(Array.isArray(partners)&&partners.length) roles.push("partner");
     const app=user.app_metadata??{};
     if(app.role==="owner"||app.is_owner===true) roles.push("owner");
+    // Any authenticated Ekhaya account may enter its Elevate workspace; this does not grant owner administration rights.
+    roles.push("elevate");
     return roles;
   }
   useEffect(()=>{
     const requestedRole = new URLSearchParams(window.location.search).get("role");
     if (requestedRole === "merchant") { window.location.replace("/hub/login"); return; }
-    if (requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner") { setAccountType(requestedRole); setRoleChosen(true); }
+    if (requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner" || requestedRole === "elevate") { setAccountType(requestedRole); setRoleChosen(true); }
     const referral = new URLSearchParams(window.location.search).get("ref");
     if(referral) setReferralCode(referral.toUpperCase().replace(/[^A-Z0-9_-]/g,""));
     const params = new URLSearchParams(window.location.hash.replace(/^#/,""));
@@ -153,7 +155,7 @@ export default function AccountPage() {
     <section style={{maxWidth:480,margin:"70px auto",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14,padding:28,boxShadow:"0 8px 30px #071b3108"}}>
       <p style={{color:"#079BD3",fontSize:10,fontWeight:800,letterSpacing:2}}>EKHAYA ACCOUNT ACCESS</p>
       <h1 style={{fontSize:30,fontWeight:700,margin:"8px 0 10px"}}>{signedIn?"Your Ekhaya accounts":mode==="signup"?"Create your seller account":mode==="reset"?"Reset your password":mode==="new-password"?"Choose a new password":mode==="accept-partner"?"Accept partner invitation":roleChosen?`Sign in to your ${accountType==="merchant"?"Hub merchant":accountType} account`:"Choose your account"}</h1>
-      <p style={{color:"#60758A",fontSize:13,lineHeight:1.6}}>{signedIn?"Select an authorised workspace to continue.":roleChosen?(accountType==="merchant"?"Hub merchant access is not yet connected to this account page.":accountType==="seller"?"Access your Price Checker seller workspace.":accountType==="partner"?"Access your Ekhaya partner workspace.":"Restricted Ekhaya platform owner access."):"Select the account type you want to access."}</p>
+      <p style={{color:"#60758A",fontSize:13,lineHeight:1.6}}>{signedIn?"Select an authorised workspace to continue.":roleChosen?(accountType==="merchant"?"Hub merchant access is not yet connected to this account page.":accountType==="seller"?"Access your Price Checker seller workspace.":accountType==="partner"?"Access your Ekhaya partner workspace.":accountType==="elevate"?"Access your Ekhaya Elevate marketing workspace.":"Restricted Ekhaya platform owner access."):"Select the account type you want to access."}</p>
       {!signedIn&&!roleChosen&&mode!=="accept-partner"&&mode!=="reset"&&mode!=="new-password"&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(115px,1fr))",gap:9,margin:"18px 0"}}>
         {([{id:"merchant",title:"Hub merchant",desc:"Online store workspace",icon:"🏪"},{id:"seller",title:"Seller",desc:"Marketplace searches",icon:"🛍️"},{id:"partner",title:"Partner",desc:"Referrals & commissions",icon:"🤝"},{id:"owner",title:"Owner",desc:"Platform administration",icon:"🔐"}] as const).map(item=><button key={item.id} type="button" onClick={()=>{if(item.id==="merchant"){window.location.href="/hub/login";return;}setAccountType(item.id);setRoleChosen(true);setMessage("");if(item.id!=="seller"&&mode==="signup")setMode("signin");}} style={{textAlign:"left",padding:12,borderRadius:10,border:accountType===item.id?"2px solid #079BD3":"1px solid #DCE8F1",background:accountType===item.id?"#EFF9FE":"#fff",color:"#071B31",cursor:"pointer"}}>
           <span style={{fontSize:21}}>{item.icon}</span><strong style={{display:"block",fontSize:13,marginTop:6}}>{item.title}</strong><span style={{display:"block",fontSize:10,color:"#60758A",lineHeight:1.4,marginTop:4}}>{item.desc}</span>
@@ -163,7 +165,7 @@ export default function AccountPage() {
       {signedIn&&<div style={{background:"#F4F8FC",border:"1px solid #DCE8F1",borderRadius:10,padding:14,marginBottom:14}}>
         <strong style={{fontSize:13}}>Your available accounts</strong>
         {checkingAccess?<p style={{fontSize:12,color:"#60758A",marginBottom:0}}>Checking your account permissions…</p>:<div style={{display:"grid",gap:8,marginTop:10}}>
-          {([{id:"seller",title:"Seller account",href:"/price-checker/"},{id:"partner",title:"Partner account",href:"/partner/saechamber/"},{id:"owner",title:"Admin / Owner account",href:"/owner/"}] as const).filter(item=>availableRoles.includes(item.id)).map(item=><Link key={item.id} href={item.href} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#fff",border:"1px solid #DCE8F1",borderRadius:8,padding:"10px 12px",color:"#087EAC",fontSize:13,fontWeight:700,textDecoration:"none"}}>{item.title}<span>Open →</span></Link>)}
+          {([{id:"seller",title:"Seller account",href:"/price-checker/"},{id:"partner",title:"Partner account",href:"/partner/saechamber/"},{id:"elevate",title:"Ekhaya Elevate",href:"/elevate/"},{id:"owner",title:"Admin / Owner account",href:"/owner/"}] as const).filter(item=>availableRoles.includes(item.id)).map(item=><Link key={item.id} href={item.href} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"#fff",border:"1px solid #DCE8F1",borderRadius:8,padding:"10px 12px",color:"#087EAC",fontSize:13,fontWeight:700,textDecoration:"none"}}>{item.title}<span>Open →</span></Link>)}
           {!availableRoles.length&&<p style={{fontSize:12,color:"#60758A",margin:0}}>Your account permissions could not be confirmed. Please sign in again.</p>}
         </div>}
       </div>}
