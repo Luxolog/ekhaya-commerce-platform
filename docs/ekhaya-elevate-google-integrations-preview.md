@@ -1,23 +1,37 @@
-# Ekhaya Elevate Google Integrations — Preview setup
+# Ekhaya Elevate Google Integrations — Preview and production setup
 
-The Google integration layer uses server-side OAuth 2.0. Merchants sign in with their own Google Account; a Gmail mailbox is not required if their existing business email is registered as a Google Account.
+The intended customer-facing Elevate route is `https://ekhayatech.co.za/elevate`. Google OAuth uses a separate callback endpoint; do not enter a page path as an authorised JavaScript origin.
 
 ## OAuth client
 
-In Google Cloud Console:
+In Google Cloud Console, use the existing Ekhaya Technologies project and the existing **Ekhaya Elevate Web Client** OAuth client.
 
-1. Create or select the Ekhaya Technologies Google Cloud project.
-2. Configure the OAuth consent screen and set the app audience appropriately for testing.
-3. Create an OAuth Client ID of type **Web application**.
-4. Add this exact authorised redirect URI:
+### Authorised JavaScript origins
 
-`https://ekhaya-commerce-platform-git-feature-ekhaya-elev-b85fcd-luxolog.vercel.app/api/elevate/google/callback`
+Add origins only (scheme + hostname; no path and no trailing slash):
 
-5. Add the Google OAuth client ID and secret to Vercel project `ekhaya-commerce-platform`, for Preview only, scoped to branch `feature/ekhaya-elevate-ai-marketing`:
-   - `GOOGLE_CLIENT_ID`
-   - `GOOGLE_CLIENT_SECRET`
+- `https://ekhayatech.co.za`
+- `https://ekhaya-commerce-platform-git-feature-ekhaya-elev-b85fcd-luxolog.vercel.app` (Preview testing only)
 
-Do not add these credentials to Production or Development. Never commit them or paste them into chat.
+### Authorised redirect URIs
+
+Add both exact callback URLs:
+
+- Preview testing: `https://ekhaya-commerce-platform-git-feature-ekhaya-elev-b85fcd-luxolog.vercel.app/api/elevate/google/callback`
+- Intended production domain: `https://ekhayatech.co.za/api/elevate/google/callback`
+
+The Preview callback must be authorised separately because Google requires an exact redirect URI match. The Preview environment variable `GOOGLE_REDIRECT_URI` must match the Preview callback exactly. The future Production value must be the ekhayatech.co.za callback. Do not point a Preview callback at the live production domain.
+
+### Vercel secrets
+
+In Vercel project `ekhaya-commerce-platform`, keep all Google values scoped to Preview branch `feature/ekhaya-elevate-ai-marketing` while testing:
+
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_REDIRECT_URI` = the Preview callback URL above
+- `GOOGLE_TOKEN_ENCRYPTION_KEY` = dedicated base64-encoded 32-byte key
+
+Never paste credentials into chat or commit them. Production Google variables must not be created until a separate production release is approved.
 
 ## APIs and scopes
 
@@ -28,15 +42,9 @@ Google Business Profile API access is separately restricted. Google requires a d
 - https://developers.google.com/my-business/content/prereqs
 - https://developers.google.com/my-business/content/basic-setup
 
-## Environment variables
+## Token security and current implementation boundary
 
-Already configured on the isolated Preview branch:
-- `GOOGLE_REDIRECT_URI`
-- `GOOGLE_TOKEN_ENCRYPTION_KEY` (sensitive; generated specifically for this integration)
-
-The application encrypts OAuth token payloads with AES-256-GCM before storing them in the isolated Elevate Neon database. Each merchant connection is keyed by the authenticated Ekhaya user ID and service.
-
-## Current implementation boundary
+The application uses AES-256-GCM to encrypt Google OAuth token payloads before storing them in the isolated Elevate Neon database. OAuth state is random, hashed before storage, expires after ten minutes, and is consumed once. Merchant connections are keyed by the authenticated Ekhaya user ID and service. Reconnection preserves the previously stored refresh token when Google omits a new refresh token.
 
 The current feature provides:
 - Connect Google Account buttons for Business Profile and Analytics.
@@ -46,3 +54,7 @@ The current feature provides:
 - Per-merchant connection status and disconnect controls.
 
 It does not yet import Analytics reports, list Business Profile locations, or publish/update Google Business Profile content. Those API operations should be added only after OAuth connection and the relevant Google API access have been verified.
+
+## Release boundary
+
+Preview testing uses the Vercel branch URL. The customer-facing production URL remains `https://ekhayatech.co.za/elevate`. This document does not authorise a production environment change, domain change, merge, or production deployment.
