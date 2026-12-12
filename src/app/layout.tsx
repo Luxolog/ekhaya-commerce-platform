@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SiteAnalytics } from './analytics';
+import AnalyticsTracker from '@/components/AnalyticsTracker';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         <SiteAnalytics />
+        <AnalyticsTracker />
       </body>
     </html>
   );
