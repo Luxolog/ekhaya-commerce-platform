@@ -30,6 +30,12 @@ The Ekhaya Technologies main website and shared account/navigation experience ar
 
 **Explicit scope boundary:** No other projects or repositories are included in this coordinated release. Do not add another product unless the owner explicitly changes the scope.
 
+## POPIA and merchant data protection — mandatory release gate
+
+- The dedicated implementation and evidence plan is `docs/POPIA_SECURITY_READINESS.md`.
+- The coordinated release is blocked until the plan's tenant-isolation, role-permission, encryption/backup, operator-contract, data-rights, incident-response and Security & Privacy Centre acceptance gates are evidenced for all four services.
+- Source-code policies and configured scans are not proof of live compliance. Do not claim full POPIA compliance or guarantee absolute security without implementation evidence and appropriate legal review.
+
 ## Current known change awaiting integration
 
 - PayFast policy-page work is on `feature/payfast-policy-pages` in the commerce-platform repository.
