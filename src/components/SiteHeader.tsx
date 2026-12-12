@@ -13,6 +13,7 @@ const primaryLinks = [
 ];
 
 export default function SiteHeader({ active = "" }: { active?: string }) {
+  const productLogo = active === "hub" || active === "ekhaya-hub" ? "/ekhaya-hub-logo.svg" : active === "pos" ? "/ekhaya-pos-logo.svg" : active === "elevate" ? "/ekhaya-elevate-logo.svg" : active === "price-checker" ? "/ekhaya-price-checker-logo.svg" : null;
   const logoSrc = process.env.GITHUB_PAGES === "true"
     ? "/ekhaya-commerce-platform/ekhaya-technologies-logo.webp"
     : "/ekhaya-technologies-logo.webp";
@@ -21,6 +22,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
       <Link href="https://ekhayatech.co.za/" aria-label="Ekhaya Technologies home" className="site-brand">
         <Image src={logoSrc} alt="Ekhaya Technologies — Digital Solutions. Built Around You." width={450} height={371} priority />
       </Link>
+      {productLogo && <span className="site-product-brand"><Image src={productLogo} alt={`Ekhaya ${active} logo`} width={190} height={50} /></span>}
       <nav className="site-nav" aria-label="Main navigation">
         {primaryLinks.map((link) => (
           <Link className={`site-nav-link ${link.key === "services" ? "site-services-link" : ""}`} key={link.key} href={link.href} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>
