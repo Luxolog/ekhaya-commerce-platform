@@ -12,6 +12,16 @@ function matchesPrefix(pathname: string, prefix: string) {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  // Canonicalise platform roots before proxying. The upstream apps use matching
+  // Next.js basePaths and trailingSlash, so forwarding a slashless root can
+  // otherwise trigger an upstream redirect outside the main-domain proxy.
+  const platformPrefixes = ["/hub", "/pos", "/elevate"];
+  if (platformPrefixes.includes(pathname)) {
+    const canonical = request.nextUrl.clone();
+    canonical.pathname = pathname + "/";
+    return NextResponse.redirect(canonical, 308);
+  }
+
   const targets: ProxyTarget[] = [
     {
       prefix: "/hub",
