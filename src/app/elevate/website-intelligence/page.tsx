@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useCallback,useEffect,useState} from "react";
+import type { FormEvent } from "react";
 type Audit={id:string;requestedUrl:string;finalUrl:string;score:number;title:string|null;createdAt:string};
 type Metric={value:number|null;displayValue:string|null;category:string;source:"lab"|"field"};
 type Device={strategy:"mobile"|"desktop";performanceScore:number|null;firstContentfulPaint:Metric;largestContentfulPaint:Metric;cumulativeLayoutShift:Metric;interactionToNextPaint:Metric;fieldLargestContentfulPaint:Metric;fieldCumulativeLayoutShift:Metric;totalBlockingTime:Metric;speedIndex:Metric;fieldDataAvailable:boolean;fieldDataLevel:string;opportunities:{title:string;description:string;savings:string|null}[];reportUrl:string|null;fetchTime:string|null};
