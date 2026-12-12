@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   ...(isGitHubPages ? { output: 'export', basePath: '/ekhaya-commerce-platform' } : {}),
   trailingSlash: true,
-  // External apps own their own base paths. Preserve the incoming path when proxying.
+  // Keep public application paths on ekhayatech.co.za while proxying upstream apps.
   skipTrailingSlashRedirect: true,
   images: { unoptimized: true },
   async rewrites() {
@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
       rewrites.push(
         { source: '/pos', destination: `${process.env.EKHAYA_POS_ORIGIN}/pos` },
         { source: '/pos/:path*', destination: `${process.env.EKHAYA_POS_ORIGIN}/pos/:path*` },
+      );
+    }
+
+    if (process.env.EKHAYA_ELEVATE_ORIGIN) {
+      rewrites.push(
+        { source: '/elevate', destination: `${process.env.EKHAYA_ELEVATE_ORIGIN}/elevate` },
+        { source: '/elevate/:path*', destination: `${process.env.EKHAYA_ELEVATE_ORIGIN}/elevate/:path*` },
       );
     }
 
