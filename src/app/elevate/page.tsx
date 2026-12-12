@@ -13,6 +13,7 @@ const modules = [
   { number: "10", name: "AI Usage", detail: "View monthly request allowance and token accounting.", href: "/elevate/usage/", status: "Usage controls" },
   { number: "13", name: "Website Intelligence", detail: "Audit public websites for SEO, accessibility, content and security signals.", href: "/elevate/website-intelligence/", status: "Website audits" },
   { number: "14", name: "Competitor Intelligence", detail: "Compare prospect websites with competitors using observed public evidence.", href: "/elevate/competitor-intelligence/", status: "Competitor comparisons" },
+  { number: "15", name: "Website Tracking & Analytics", detail: "Set up consent-based tracking for prospect and merchant websites, then review measured activity.", href: "/elevate/tracking/", status: "Measured analytics" },
   { number: "12", name: "Prospect Pipeline", detail: "Track leads, sales stages, estimated value and follow-up dates.", href: "/elevate/prospects/", status: "Client acquisition" },
   { number: "11", name: "Google Integrations", detail: "Securely connect Google Business Profile and Google Analytics.", href: "/elevate/integrations/", status: "Optional connections" },
 ];
