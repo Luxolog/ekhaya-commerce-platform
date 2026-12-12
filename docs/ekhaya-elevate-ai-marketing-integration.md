@@ -29,7 +29,9 @@ The original Supabase UI and Edge Functions are not copied into the Elevate runt
 ## Data and identity
 
 - Elevate data lives in the dedicated Neon project `ekhaya-elevate`.
-- The existing seller identity provider is retained for now. Server routes validate bearer tokens against the existing Supabase Auth user endpoint; they do not trust a client-supplied user ID.
+- The platform's existing Supabase Auth user identity is the shared identity foundation for Owner, Seller and future merchant workspaces. Server routes validate bearer tokens against the Supabase Auth user endpoint; they do not trust a client-supplied user ID.
+- Owner, Seller, Partner and Hub Merchant are workspace roles/access paths, not separate people identities. The current account page verifies Owner via Supabase app metadata and Partner via partner membership. Hub merchant login is still a separate, explicitly unfinished path and must be integrated deliberately; do not silently create duplicate accounts.
+- Elevate API authentication currently validates the Supabase user token but does not yet implement the final cross-product role/entitlement policy. That is a required milestone before paid customer onboarding.
 - The Elevate API uses server-side Neon access only. The database connection string must never be exposed to the browser.
 - Runtime uses the pooled connection string; migrations use the direct, non-pooled connection string.
 - Every tenant-owned query must include the authenticated `owner_user_id`. Cross-tenant tests are mandatory.
@@ -49,6 +51,7 @@ The original Supabase UI and Edge Functions are not copied into the Elevate runt
 
 ## AI generation foundation
 
+- AI Marketing remains the central customer-facing purpose of Ekhaya Elevate: business profile and verified facts, AI content studio, 7-day content calendar, campaigns, market intelligence, contacts, consent safeguards, analytics, approval workflows and paused-by-default automations.
 - The first content-generation endpoint uses the OpenAI Responses API from a server-side route only.
 - Generation is hard-disabled by default with `ELEVATE_AI_GENERATION_ENABLED=false`; `OPENAI_API_KEY` is server-only.
 - Each request requires an authenticated seller and a saved business profile. The model receives approved profile context and the campaign brief, and the result is saved as a draft in Neon.
