@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { WebsiteAnalyticsPanel } from "./website-analytics-panel";
 
 const API = "https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/marketplace-search";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -149,6 +150,7 @@ export default function EkhayaOwnerDashboard() {
           {OWNER_TABS.map(x => <button key={x} aria-current={tab === x ? "page" : undefined} onClick={() => navigateToTab(x)} style={{ padding: "10px 15px", borderRadius: 8, border: tab === x ? "1px solid #10243A" : "1px solid #DDE6EF", background: tab === x ? "#10243A" : "#fff", color: tab === x ? "#fff" : "#3C5368", textTransform: "capitalize", fontWeight: 700, cursor: "pointer" }}>{x}</button>)}
         </nav>
         {tab === "overview" && <div style={{ display: "grid", gap: 18 }}>
+          <WebsiteAnalyticsPanel />
           <section style={{ ...panel, background: "linear-gradient(120deg,#10243A 0%,#173D5A 100%)", color: "#fff", border: 0, padding: 24 }}>
             <div style={{ color: "#7DD3FC", fontSize: 11, fontWeight: 800, letterSpacing: 1.8 }}>PLATFORM COMMAND CENTRE</div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 20, flexWrap: "wrap", marginTop: 8 }}>
