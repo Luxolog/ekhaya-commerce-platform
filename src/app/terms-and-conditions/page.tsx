@@ -5,11 +5,11 @@ const paragraph = { margin: "8px 0 14px" };
 const list = { paddingLeft: 22, margin: "8px 0 16px" };
 
 export default function TermsPage() {
-  return <PolicyLayout title="Terms and Conditions" summary="These terms govern access to and purchases of digital services supplied by Ekhaya Technologies, the technology trading name of Ekhaya Scents (Pty) Ltd, in South Africa.">
+  return <PolicyLayout title="Terms and Conditions" summary="These terms govern access to and purchases of digital services rendered by Ekhaya Technologies in South Africa.">
     <h2 style={heading}>1. Acceptance</h2>
     <p style={paragraph}>Please read these terms before using our website or purchasing a service. By accessing a service, creating an account or completing a purchase, you agree to the terms that apply to that activity. Where a separate service agreement or quotation applies, it will also form part of the agreement.</p>
     <h2 style={heading}>2. Our services</h2>
-    <p style={paragraph}>Ekhaya Technologies provides digital technology solutions for individuals, entrepreneurs and businesses. Services may include:</p>
+    <p style={paragraph}>Ekhaya Technologies is the service provider and renders digital technology solutions for individuals, entrepreneurs and businesses. Services may include:</p>
     <ul style={list}>
       <li>Online store creation and management through Ekhaya Hub.</li>
       <li>Point-of-sale and business management tools through Ekhaya POS.</li>
