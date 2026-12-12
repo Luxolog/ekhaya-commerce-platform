@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 type ProxyTarget = {
-  prefix: "/hub" | "/pos" | "/elevate";
+  prefix: "/hub" | "/pos";
   origin?: string;
   bypassSecret?: string;
 };
@@ -12,7 +12,6 @@ function matchesPrefix(pathname: string, prefix: string) {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-
   const targets: ProxyTarget[] = [
     {
       prefix: "/hub",
@@ -24,16 +23,8 @@ export function middleware(request: NextRequest) {
       origin: process.env.EKHAYA_POS_ORIGIN,
       bypassSecret: process.env.EKHAYA_POS_BYPASS_SECRET,
     },
-    {
-      prefix: "/elevate",
-      origin: process.env.EKHAYA_ELEVATE_ORIGIN,
-    },
   ];
 
-  // Resolve platform paths before applying the main site's trailing-slash
-  // policy. Each upstream owns its own canonical URL behavior; redirecting
-  // /hub to /hub/ here can conflict with Hub/POS Next.js basePath settings
-  // and create an infinite redirect loop.
   const target = targets.find((item) => matchesPrefix(pathname, item.prefix));
   if (target) {
     if (!target.origin) {
@@ -57,18 +48,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(destination, { request: { headers } });
   }
 
-  // Preserve Commerce's trailing-slash URLs without interfering with API routes.
-  if (pathname !== "/" && !pathname.startsWith("/api/") && !pathname.endsWith("/")) {
-    const canonical = request.nextUrl.clone();
-    canonical.pathname = pathname + "/";
-    return NextResponse.redirect(canonical, 308);
-  }
-
+  // Next.js owns canonical trailing-slash redirects for local routes,
+  // including the Elevate workspace. Do not proxy /elevate to the
+  // separate landing-page deployment.
   return NextResponse.next();
 }
 
 export const config = {
-  // Platform sub-app paths must pass through so their own Next.js basePath
-  // asset and route handling remains intact.
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

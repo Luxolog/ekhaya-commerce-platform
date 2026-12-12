@@ -1,0 +1,77 @@
+"use client";
+import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+
+const config: Record<string, {title:string; fields:string[]; readOnly?:boolean; description:string}> = {
+ products:{title:"Products",description:"Maintain verified product facts for accurate marketing content.",fields:["product_name","product_description","category","selling_price","verified_specifications","approved_benefits"]},
+ campaigns:{title:"Campaigns",description:"Plan campaigns without triggering spend or external messages.",fields:["campaign_name","objective","target_audience","channel","budget_zar","starts_at","ends_at","status","product_id","performance_metrics"]},
+ contacts:{title:"Contacts",description:"Manage contacts and consent. Unknown consent is never permission to market.",fields:["full_name","email","phone","consent_status","consent_basis","tags","contact_source","notes"]},
+ calendar:{title:"Content Calendar",description:"Plan and approve content internally. Nothing is published automatically.",fields:["title","platform","scheduled_for","status","notes","content_draft_id","campaign_id","product_id"]},
+ automations:{title:"Automations",description:"New rules start paused. You can enable or pause a rule for draft-only internal workflows; no messages are sent and no content is published.",fields:["rule_name","trigger_config","action_config","status"]},
+ intelligence:{title:"Market Intelligence",description:"Analyse a question using your business profile and any research notes you supply. AI findings are labelled and are not presented as verified external research.",fields:["query","report_type","source_notes","findings","sources"]},
+ analytics:{title:"Analytics",description:"Ekhaya first-party recorded activity only; not external platform reach or engagement.",fields:[],readOnly:true},
+ usage:{title:"AI Usage",description:"Monthly AI request allowance and token accounting.",fields:[],readOnly:true}
+};
+const label=(key:string)=>key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+export default function ElevateModulePage(){
+ const {module}=useParams<{module:string}>();
+ const meta=config[module];
+ const [token,setToken]=useState("");
+ const [items,setItems]=useState<Record<string,unknown>[]>([]);
+ const [runs,setRuns]=useState<Record<string,unknown>[]>([]);
+ const [summary,setSummary]=useState<Record<string,unknown>|null>(null);
+ const [form,setForm]=useState<Record<string,string>>({});
+ const [editingId,setEditingId]=useState("");
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[generatingPlan,setGeneratingPlan]=useState(false);
+ const [error,setError]=useState(""),[notice,setNotice]=useState("");
+ const load=useCallback(async (t:string)=>{
+  const res=await fetch("/api/elevate/"+module,{headers:{Authorization:"Bearer "+t},cache:"no-store"});
+  const data=await res.json(); if(!res.ok) throw new Error(data.error||"Unable to load module.");
+  if(meta?.readOnly) setSummary(data[meta.title==="Analytics"?"analytics":"usage"]||{});
+  else {setItems(Array.isArray(data.items)?data.items:[]);if(module==="automations")setRuns(Array.isArray(data.runs)?data.runs:[]);}
+ },[module,meta]);
+ useEffect(()=>{if(!meta){setLoading(false);return;}try{const s=JSON.parse(localStorage.getItem("ekhaya_session")||"null");if(!s?.access_token){setError("Sign in with your Ekhaya seller account.");setLoading(false);return;}setToken(s.access_token);void load(s.access_token).catch(e=>setError(e.message||"Unable to load module.")).finally(()=>setLoading(false));}catch{setError("Please sign in again.");setLoading(false);}},[load,meta]);
+ async function save(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{
+  const payload:Record<string,unknown>={...form};
+  if(editingId) payload.id=editingId;
+  for(const k of ["verified_specifications","trigger_config","action_config","findings","sources","performance_metrics"]){if(form[k]){try{payload[k]=JSON.parse(form[k]);}catch{throw new Error("Invalid JSON in "+label(k));}}}
+  for(const k of ["approved_benefits","tags"]){if(form[k])payload[k]=form[k].split(",").map(v=>v.trim()).filter(Boolean);}
+  for(const k of ["selling_price","budget_zar"]){if(form[k])payload[k]=Number(form[k]);}
+  for(const k of ["starts_at","ends_at","scheduled_for"]){if(form[k])payload[k]=new Date(form[k]).toISOString();}
+  const res=await fetch("/api/elevate/"+module,{method:editingId?"PATCH":"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to save record.");
+  setForm({});setEditingId("");await load(token);setNotice(editingId?"Record updated.":"Record saved.");
+ }catch(e){setError(e instanceof Error?e.message:"Unable to save record.");}finally{setSaving(false);}}
+ function edit(item:Record<string,unknown>){
+  const next:Record<string,string>={};
+  for(const key of meta?.fields||[]){const value=item[key];next[key]=Array.isArray(value)?value.join(", "):value&&typeof value==="object"?JSON.stringify(value,null,2):["starts_at","ends_at","scheduled_for"].includes(key)&&value?new Date(String(value)).toISOString().slice(0,16):String(value??"");}
+  setForm(next);setEditingId(String(item.id||""));window.scrollTo({top:0,behavior:"smooth"});
+ }
+ async function analyzeMarket(){
+  setSaving(true);setError("");setNotice("");
+  try{const res=await fetch("/api/elevate/intelligence/analyze",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({query:form.query||"",source_notes:form.source_notes||form.findings||""})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to analyse this market topic.");await load(token);setNotice("AI analysis saved. It is a strategic analysis based on supplied information, not independently verified market data.");}
+  catch(e){setError(e instanceof Error?e.message:"Unable to analyse market topic.");}finally{setSaving(false);}
+ }
+ async function weeklyPlan(){
+  setGeneratingPlan(true);setError("");setNotice("");
+  try{const res=await fetch("/api/elevate/calendar/weekly-plan",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to generate weekly plan.");await load(token);setNotice("Seven-day plan created as drafts. Review each entry before use.");}
+  catch(e){setError(e instanceof Error?e.message:"Unable to generate weekly plan.");}finally{setGeneratingPlan(false);}
+ }
+ async function remove(id:string){if(!window.confirm("Delete this record?"))return;try{const res=await fetch("/api/elevate/"+module+"?id="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const d=await res.json();if(!res.ok)throw new Error(d.error||"Delete failed.");await load(token);setNotice("Record deleted.");}catch(e){setError(e instanceof Error?e.message:"Delete failed.");}}
+ if(!meta)return <main style={{padding:30}}>Module not found. <Link href="/elevate/">Return to Elevate</Link></main>;
+ const field=(key:string)=>{const type=key.includes("description")||["objective","target_audience","notes","consent_basis","query"].includes(key)||key.endsWith("_config")||["findings","sources","verified_specifications","performance_metrics"].includes(key)?"textarea":key.includes("price")||key.includes("budget")?"number":key.endsWith("_at")||key==="scheduled_for"?"datetime-local":key==="email"?"email":"text";return <label key={key} style={{display:"grid",gap:6,fontSize:12,fontWeight:700}}>{label(key)}{["consent_status","status"].includes(key)?<select value={form[key]|| (key==="consent_status"?"unknown":key==="status"&&module==="automations"?"paused":"draft")} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} style={inputStyle}><option value="unknown">unknown</option><option value="consented">consented</option><option value="withdrawn">withdrawn</option><option value="draft">draft</option><option value="planned">planned</option><option value="active">active</option><option value="paused">paused</option><option value="completed">completed</option><option value="pending_approval">pending approval</option><option value="approved">approved</option><option value="cancelled">cancelled</option></select>:type==="textarea"?<textarea rows={4} value={form[key]||""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} style={inputStyle} placeholder="Enter text or JSON"/>:<input type={type} value={form[key]||""} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))} style={inputStyle}/>}</label>};
+ return <main style={{minHeight:"100vh",background:"#F3F7FB",color:"#071B31",padding:"28px 18px 70px"}}><div style={{maxWidth:1050,margin:"0 auto"}}>
+ <Link href="/elevate/" style={{color:"#087FAE",fontWeight:800,textDecoration:"none"}}>← Ekhaya Elevate</Link>
+ <h1 style={{fontSize:38,margin:"24px 0 8px"}}>{meta.title}</h1><p style={{color:"#60758A",lineHeight:1.7}}>{meta.description}</p>
+ <nav style={{display:"flex",flexWrap:"wrap",gap:8,margin:"20px 0"}}>{Object.entries(config).map(([k,v])=><Link key={k} href={"/elevate/"+k+"/"} style={{background:k===module?"#071B31":"#fff",color:k===module?"#fff":"#087FAE",padding:"7px 10px",borderRadius:20,textDecoration:"none",fontSize:12}}>{v.title}</Link>)}</nav>
+ {error&&<p role="alert" style={{background:"#FFF1F0",padding:12,color:"#9B2822"}}>{error}</p>}{notice&&<p role="status" style={{background:"#EAF7F0",padding:12,color:"#17643C"}}>{notice}</p>}
+ {loading?<p>Loading…</p>:!token?<Link href="/account/">Sign in</Link>:meta.readOnly?<section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12}}>{Object.entries(summary||{}).map(([k,v])=><article key={k} style={cardStyle}><small>{label(k)}</small><h2>{typeof v==="object"?JSON.stringify(v):String(v??"—")}</h2></article>)}</section>:<>
+ {module==="calendar"&&<button type="button" disabled={generatingPlan} onClick={()=>void weeklyPlan()} style={{marginBottom:12,background:"#087FAE",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>{generatingPlan?"Creating seven-day plan…":"Generate AI 7-day plan"}</button>}<form onSubmit={save} style={{...cardStyle,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12}}>{meta.fields.map(field)}<button disabled={saving} style={{background:"#071B31",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>{saving?"Saving…":editingId?"Update record":"Save "+meta.title.slice(0,-1)}</button>{module==="intelligence"&&<button type="button" disabled={saving} onClick={()=>void analyzeMarket()} style={{background:"#087FAE",color:"#fff",border:0,padding:13,borderRadius:7,fontWeight:800}}>Run AI market analysis</button>}{editingId&&<button type="button" onClick={()=>{setForm({});setEditingId("");}} style={{background:"#fff",border:"1px solid #C9D7E3",padding:13,borderRadius:7}}>Cancel edit</button>}</form>
+ <h2 style={{marginTop:28}}>Saved {meta.title}</h2>{items.length===0?<p style={{color:"#60758A"}}>No records yet.</p>:items.map(item=><article key={String(item.id)} style={{...cardStyle,marginTop:10,display:"flex",justifyContent:"space-between",gap:12}}><div><strong>{String(item.product_name||item.campaign_name||item.full_name||item.rule_name||item.title||item.query||item.id)}</strong><p style={{color:"#60758A",fontSize:12}}>{String(item.status||item.consent_status||item.evidence_type||item.category||"")}</p></div><div style={{display:"flex",gap:8}}><button onClick={()=>edit(item)} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Edit</button><button onClick={()=>void remove(String(item.id))} style={{border:"1px solid #E8C8C5",background:"#fff",color:"#9B2822",padding:"8px 12px",borderRadius:6}}>Delete</button></div></article>)}
+ {module==="automations"&&<section style={{marginTop:28}}><h2>Execution history</h2>{runs.length===0?<p style={{color:"#60758A"}}>No executions recorded. Rules are configuration-only; no automation worker or external action runner is enabled.</p>:runs.map(run=><article key={String(run.id)} style={{...cardStyle,marginTop:8}}><strong>{String(run.status||"run")}</strong><p>{String(run.trigger_summary||"")}</p><small>{String(run.created_at||"")}</small></article>)}</section>}
+ </>}
+ </div></main>;
+}
+const inputStyle:React.CSSProperties={width:"100%",padding:11,border:"1px solid #C9D7E3",borderRadius:7,background:"#fff",color:"#071B31",boxSizing:"border-box"};
+const cardStyle:React.CSSProperties={background:"#fff",border:"1px solid #DCE6EF",borderRadius:10,padding:18};
