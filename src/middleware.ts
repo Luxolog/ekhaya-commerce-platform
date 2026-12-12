@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 type ProxyTarget = {
-  prefix: "/hub" | "/pos";
+  prefix: "/pos";
   origin?: string;
   bypassSecret?: string;
 };
@@ -12,21 +12,23 @@ function matchesPrefix(pathname: string, prefix: string) {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const targets: ProxyTarget[] = [
-    {
-      prefix: "/hub",
-      origin: process.env.EKHAYA_HUB_ORIGIN,
-      bypassSecret: process.env.EKHAYA_HUB_BYPASS_SECRET,
-    },
-    {
-      prefix: "/pos",
-      origin: process.env.EKHAYA_POS_ORIGIN,
-      bypassSecret: process.env.EKHAYA_POS_BYPASS_SECRET,
-    },
-  ];
 
-  const target = targets.find((item) => matchesPrefix(pathname, item.prefix));
-  if (target) {
+  // Hub is hosted on its own subdomain under the existing Ekhaya domain.
+  // Preserve legacy /hub URLs by redirecting the remaining path to that app.
+  if (matchesPrefix(pathname, "/hub")) {
+    const suffix = pathname.slice("/hub".length);
+    const destination = new URL(suffix || "/", "https://hub.ekhayatech.co.za");
+    destination.search = request.nextUrl.search;
+    return NextResponse.redirect(destination, 308);
+  }
+
+  const target: ProxyTarget = {
+    prefix: "/pos",
+    origin: process.env.EKHAYA_POS_ORIGIN,
+    bypassSecret: process.env.EKHAYA_POS_BYPASS_SECRET,
+  };
+
+  if (matchesPrefix(pathname, target.prefix)) {
     if (!target.origin) {
       return new NextResponse("Platform service is not configured.", { status: 503 });
     }
@@ -48,9 +50,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(destination, { request: { headers } });
   }
 
-  // Next.js owns canonical trailing-slash redirects for local routes,
-  // including the Elevate workspace. Do not proxy /elevate to the
-  // separate landing-page deployment.
   return NextResponse.next();
 }
 
