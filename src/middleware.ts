@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 type ProxyTarget = {
-  prefix: "/hub" | "/pos";
+  prefix: "/hub" | "/pos" | "/elevate";
   origin?: string;
   bypassSecret?: string;
 };
@@ -22,6 +22,10 @@ export function middleware(request: NextRequest) {
       prefix: "/pos",
       origin: process.env.EKHAYA_POS_ORIGIN,
       bypassSecret: process.env.EKHAYA_POS_BYPASS_SECRET,
+    },
+    {
+      prefix: "/elevate",
+      origin: process.env.EKHAYA_ELEVATE_ORIGIN,
     },
   ];
 
@@ -48,9 +52,6 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(destination, { request: { headers } });
   }
 
-  // Next.js owns canonical trailing-slash redirects for local routes,
-  // including the Elevate workspace. Do not proxy /elevate to the
-  // separate landing-page deployment.
   return NextResponse.next();
 }
 
