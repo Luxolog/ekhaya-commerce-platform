@@ -108,6 +108,12 @@ The four-product release is blocked until:
 8. Security scanning and build/test workflows pass for the exact release candidate.
 9. Merchant-facing Security & Privacy Centre is available with accurate, verified information.
 
+## Live Supabase audit findings
+
+A read-only audit of the two connected Supabase projects is recorded in `docs/LIVE_SUPABASE_SECURITY_AUDIT_2026-12-12.md`. Findings include leaked-password protection disabled on both projects, SECURITY DEFINER RPC functions requiring individual review, and 22 Price Checker public tables flagged as RLS-enabled with no policies. These findings are not automatically vulnerabilities: grants, function logic and intended public use must be reviewed before changes. Do not bulk-revoke RPC grants or add blanket policies.
+
+The audit only covers two connected Supabase projects. Repository/database mapping for POS and Elevate remains outstanding. No production database settings, grants, policies or schemas were changed during the audit.
+
 ## Evidence register
 
 For every control, record: service, repository, branch, commit SHA, environment, test method, result, date, reviewer and remediation ticket. A code pattern or configured workflow is not proof of a successful live test.
