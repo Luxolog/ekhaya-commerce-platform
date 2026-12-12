@@ -27,12 +27,7 @@ export function middleware(request: NextRequest) {
 
   const target = targets.find((item) => matchesPrefix(pathname, item.prefix));
   if (!target) {
-    // Preserve Commerce's trailing-slash URLs without interfering with API routes.
-    if (pathname !== "/" && !pathname.startsWith("/api/") && !pathname.endsWith("/")) {
-      const canonical = request.nextUrl.clone();
-      canonical.pathname = pathname + "/";
-      return NextResponse.redirect(canonical, 308);
-    }
+    // Next.js owns canonical trailing-slash redirects. Do not duplicate them here.
     return NextResponse.next();
   }
 
@@ -58,7 +53,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Keep matching broad and route selection inside middleware. This avoids
-  // path-matcher edge cases with the /hub and /pos prefixes and trailing slashes.
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
