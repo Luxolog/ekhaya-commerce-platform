@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { elevateDb } from "@/lib/elevate/db";
-import { completeElevateAiUsage, releaseElevateAiUsage, reserveElevateAiUsage } from "@/lib/elevate/usage";
+import { releaseElevateAiUsage, reserveElevateAiUsage, saveElevateMarketReport } from "@/lib/elevate/usage";
 
 type ProviderResult = {
   output_text?: unknown;
@@ -93,19 +93,15 @@ export async function POST(request: NextRequest) {
       if (error instanceof Error && error.name === "TimeoutError") return NextResponse.json({ error: "The market analysis request timed out." }, { status: 504 });
       throw error;
     }
-    await completeElevateAiUsage(reservation, model, inputTokens, outputTokens, "market_intelligence");
-    const rows = await sql`
-      INSERT INTO elevate_marketing_research_reports (owner_user_id, report_type, query, findings, sources, evidence_type)
-      VALUES (${user.id}, 'ai_market_analysis', ${query},
-        ${JSON.stringify({ analysis, source_notes: sourceNotes, disclaimer: "AI-generated analysis based on supplied information; not independently verified." })}::jsonb,
-        '[]'::jsonb, 'ai_analysis')
-      RETURNING *
-    `;
-    await sql`
-      INSERT INTO elevate_analytics_events (owner_user_id, event_type, source, metadata)
-      VALUES (${user.id}, 'market_analysis_generated', 'elevate_ai', ${JSON.stringify({ report_id: rows[0].id })}::jsonb)
-    `;
-    return NextResponse.json({ report: rows[0], usage: { input_tokens: inputTokens, output_tokens: outputTokens } }, { status: 201 });
+    const report = await saveElevateMarketReport({
+      reservation,
+      model,
+      inputTokens,
+      outputTokens,
+      query,
+      findings: { analysis, source_notes: sourceNotes, disclaimer: "AI-generated analysis based on supplied information; not independently verified." },
+    });
+    return NextResponse.json({ report, usage: { input_tokens: inputTokens, output_tokens: outputTokens } }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message === "UNAUTHORIZED") return NextResponse.json({ error: "Sign in to use market intelligence." }, { status: 401 });
