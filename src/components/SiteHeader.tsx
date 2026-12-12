@@ -4,12 +4,9 @@ import NavMenuBehavior from "@/components/NavMenuBehavior";
 
 const primaryLinks = [
   { href: "/", label: "Home", key: "home" },
-  { href: "/hub/", label: "Ekhaya Hub", key: "ekhaya-hub" },
-  { href: "/pos/", label: "Ekhaya POS", key: "pos" },
-  { href: "/elevate/", label: "Ekhaya Elevate", key: "elevate" },
-  { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
+  { href: "/#platforms", label: "Our Platforms", key: "platforms" },
   { href: "/solutions/", label: "Our Services", key: "services" },
-  { href: "/contact/", label: "Contact Us", key: "contact" },
+  { href: "/contact/", label: "Contact", key: "contact" },
 ];
 
 export default function SiteHeader({ active = "" }: { active?: string }) {
@@ -30,25 +27,11 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
           </Link>
         ))}
         <details className="site-nav-menu">
-          <summary className="site-nav-cta"><span>Price &amp; Plans</span><span className="site-nav-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="site-mega-panel site-plans-panel">
-            <div className="site-mega-intro"><span className="site-mega-eyebrow">SIMPLE, TRANSPARENT OPTIONS</span><strong>Choose what you need.</strong><p>Each platform has its own plans, built around the way you work.</p></div>
-            <Link className="site-mega-card" href="/hub/#plans"><span className="site-mega-icon">01</span><span><strong>Ekhaya Hub</strong><small>Plans for owning and running your online store</small></span><b aria-hidden="true">↗</b></Link>
-            <Link className="site-mega-card" href="/pos/#plans"><span className="site-mega-icon">02</span><span><strong>Ekhaya POS</strong><small>Plans for sales and stock management</small></span><b aria-hidden="true">↗</b></Link>
-            <Link className="site-mega-card" href="/elevate/#plans"><span className="site-mega-icon">03</span><span><strong>Ekhaya Elevate</strong><small>Plans for marketing and brand visibility</small></span><b aria-hidden="true">↗</b></Link>
-            <Link className="site-mega-card" href="/price-checker/#plans"><span className="site-mega-icon">04</span><span><strong>Price Checker</strong><small>Plans for smarter marketplace research</small></span><b aria-hidden="true">↗</b></Link>
-            <Link className="site-mega-footer" href="/solutions/#tailored-solutions">Need something different? Explore tailored solutions <span>→</span></Link>
-          </div>
-        </details>
-        <details className="site-nav-menu">
           <summary className="site-nav-cta site-account-cta"><span>My Account</span><span className="site-nav-chevron" aria-hidden="true">⌄</span></summary>
           <div className="site-mega-panel site-account-panel">
-            <div className="site-mega-intro"><span className="site-mega-eyebrow">YOUR EKHAYA WORKSPACE</span><strong>Welcome back.</strong><p>Choose the sign-in area for your role.</p></div>
-            <Link className="site-account-option" href="/hub/login"><span className="site-account-symbol">H</span><span><strong>Hub merchant</strong><small>Manage your online store</small></span><b>→</b></Link>
-            <Link className="site-account-option" href="/pos/"><span className="site-account-symbol">P</span><span><strong>POS merchant</strong><small>Manage sales, products and stock</small></span><b>→</b></Link>
-            <Link className="site-account-option" href="/account/?role=seller"><span className="site-account-symbol">S</span><span><strong>Seller</strong><small>Access Price Checker</small></span><b>→</b></Link>
-            <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">A</span><span><strong>Partner</strong><small>Partner workspace</small></span><b>→</b></Link>
-            <Link className="site-account-option" href="/account/?role=owner"><span className="site-account-symbol">O</span><span><strong>Owner</strong><small>Platform administration</small></span><b>→</b></Link>
+            <div className="site-mega-intro"><span className="site-mega-eyebrow">YOUR EKHAYA WORKSPACE</span><strong>Welcome back.</strong><p>Choose your workspace.</p></div>
+            <Link className="site-account-option" href="/account/?role=owner"><span className="site-account-symbol">O</span><span><strong>Owner Dashboard</strong><small>Platform administration</small></span><b>→</b></Link>
+            <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">P</span><span><strong>Partner Dashboard</strong><small>Partner workspace</small></span><b>→</b></Link>
           </div>
         </details>
       </nav>
