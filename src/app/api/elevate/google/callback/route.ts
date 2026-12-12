@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { elevateDb } from "@/lib/elevate/db";
-import { encryptGoogleTokens, hashGoogleOAuthState } from "@/lib/elevate/google-crypto";
+import { decryptGoogleTokens, encryptGoogleTokens, hashGoogleOAuthState } from "@/lib/elevate/google-crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,8 +11,14 @@ type GoogleTokenResponse = {
   refresh_token?: string;
   scope?: string;
   token_type?: string;
-  id_token?: string;
   error?: string;
+};
+
+type StoredGoogleTokens = {
+  access_token?: string;
+  refresh_token?: string;
+  expires_at?: number;
+  token_type?: string;
 };
 
 function returnToIntegrations(request: NextRequest, status: string) {
@@ -38,6 +44,19 @@ export async function GET(request: NextRequest) {
     `;
     if (!states.length) return returnToIntegrations(request, "expired_state");
 
+    const ownerUserId = states[0].owner_user_id as string;
+    const service = states[0].service as string;
+    const existingRows = await sql`
+      SELECT encrypted_tokens, granted_scopes
+      FROM elevate_google_connections
+      WHERE owner_user_id = ${ownerUserId} AND service = ${service}
+      LIMIT 1
+    `;
+    let existingTokens: StoredGoogleTokens | null = null;
+    if (existingRows[0]?.encrypted_tokens) {
+      existingTokens = await decryptGoogleTokens<StoredGoogleTokens>(existingRows[0].encrypted_tokens);
+    }
+
     const clientId = process.env.GOOGLE_CLIENT_ID || "";
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET || "";
     const redirectUri = process.env.GOOGLE_REDIRECT_URI || "";
@@ -56,9 +75,14 @@ export async function GET(request: NextRequest) {
       cache: "no-store",
     });
     const tokens = await tokenResponse.json() as GoogleTokenResponse;
-    if (!tokenResponse.ok || !tokens.access_token || !tokens.refresh_token) {
+    if (!tokenResponse.ok || !tokens.access_token) {
       return returnToIntegrations(request, "token_exchange_failed");
     }
+
+    // Google may omit refresh_token when the account has previously granted access.
+    // Preserve the already encrypted refresh token instead of breaking reconnection.
+    const refreshToken = tokens.refresh_token || existingTokens?.refresh_token;
+    if (!refreshToken) return returnToIntegrations(request, "refresh_token_missing");
 
     const identityResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { Authorization: `Bearer ${tokens.access_token}` },
@@ -70,7 +94,7 @@ export async function GET(request: NextRequest) {
     const scopes = (tokens.scope || "").split(" ").filter(Boolean);
     const encrypted = await encryptGoogleTokens({
       access_token: tokens.access_token,
-      refresh_token: tokens.refresh_token,
+      refresh_token: refreshToken,
       expires_at: Date.now() + (tokens.expires_in || 3600) * 1000,
       token_type: tokens.token_type || "Bearer",
     });
@@ -78,11 +102,11 @@ export async function GET(request: NextRequest) {
       INSERT INTO elevate_google_connections
         (owner_user_id, service, google_email, encrypted_tokens, granted_scopes, connected_at, updated_at)
       VALUES
-        (${states[0].owner_user_id}, ${states[0].service}, ${identity.email || null},
-         ${encrypted}, ${scopes}, now(), now())
+        (${ownerUserId}, ${service}, ${identity.email || null},
+         ${encrypted}, ${scopes.length ? scopes : (existingRows[0]?.granted_scopes || [])}, now(), now())
       ON CONFLICT (owner_user_id, service)
       DO UPDATE SET
-        google_email = EXCLUDED.google_email,
+        google_email = COALESCE(EXCLUDED.google_email, elevate_google_connections.google_email),
         encrypted_tokens = EXCLUDED.encrypted_tokens,
         granted_scopes = EXCLUDED.granted_scopes,
         connected_at = now(),
