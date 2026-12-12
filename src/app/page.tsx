@@ -6,6 +6,7 @@ const platforms = [
   { number: "01", name: "Ekhaya Hub", tag: "Online stores", description: "Launch and manage your own online store, products and customer orders from one workspace.", href: "/hub/", action: "Explore Ekhaya Hub" },
   { number: "02", name: "Ekhaya POS", tag: "Sales & stock management", description: "Manage products, record in-person sales, keep stock under control and give your business clear, organised sales records.", href: "/pos/", action: "Explore Ekhaya POS" },
   { number: "03", name: "Ekhaya Price Checker", tag: "Marketplace intelligence", description: "Research marketplace prices, estimate selling costs and assess potential product profitability.", href: "/price-checker/", action: "Explore Price Checker" },
+  { number: "04", name: "Ekhaya Elevate", tag: "AI marketing & brand growth", description: "Build your brand presence with business profiles, AI-assisted content, campaigns, a content calendar and marketing insights.", href: "/elevate/", action: "Explore Ekhaya Elevate" },
 ];
 const capabilities = [
   ["Custom applications", "Web and mobile applications shaped around the way your organisation works."],
