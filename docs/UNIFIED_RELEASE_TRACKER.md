@@ -33,6 +33,7 @@ The Ekhaya Technologies main website and shared account/navigation experience ar
 ## POPIA and merchant data protection — mandatory release gate
 
 - The dedicated implementation and evidence plan is `docs/POPIA_SECURITY_READINESS.md`.
+- A read-only live audit of the two connected Supabase projects is recorded in `docs/LIVE_SUPABASE_SECURITY_AUDIT_2026-12-12.md`; remediation remains outstanding.
 - The coordinated release is blocked until the plan's tenant-isolation, role-permission, encryption/backup, operator-contract, data-rights, incident-response and Security & Privacy Centre acceptance gates are evidenced for all four services.
 - Source-code policies and configured scans are not proof of live compliance. Do not claim full POPIA compliance or guarantee absolute security without implementation evidence and appropriate legal review.
 
