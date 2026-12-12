@@ -98,3 +98,30 @@ export async function saveElevateWeeklyPlan(args: {
     )
   `;
 }
+
+
+export async function saveElevateMarketReport(args: {
+  reservation: ElevateUsageReservation;
+  model: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  query: string;
+  findings: Record<string, unknown>;
+}) {
+  const sql = elevateDb();
+  const rows = await sql`
+    SELECT * FROM elevate_save_market_report(
+      ${args.reservation.ownerUserId},
+      ${args.reservation.usageMonth}::date,
+      ${args.reservation.requestId}::uuid,
+      'market_intelligence',
+      ${args.model},
+      ${args.inputTokens},
+      ${args.outputTokens},
+      ${args.query},
+      ${JSON.stringify(args.findings)}::jsonb
+    )
+  `;
+  if (rows.length !== 1) throw new Error("AI_REPORT_SAVE_FAILED");
+  return rows[0];
+}
