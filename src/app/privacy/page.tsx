@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     >
       <a href="/account/">← Seller account</a>
       <h1>Ekhaya Technologies Privacy Notice</h1>
-      <p>Version 1.2 · 16 November 2026</p>
+      <p>Version 1.3 · 12 December 2026</p>
 
       <p>
         Ekhaya Technologies respects your privacy and is committed to handling
@@ -45,7 +45,9 @@ export default function PrivacyPage() {
       <ul>
         <li>Names and contact details, such as email address and telephone number.</li>
         <li>Account details, authentication information and account identifiers.</li>
-        <li>Seller, business and marketplace account information that you provide.</li>
+        <li>Seller, merchant, business and marketplace account information that you provide.</li>
+        <li>Store, product, order, sales, inventory, staff and service information that you submit when using relevant business platforms.</li>
+        <li>Subscription details and payment transaction references. Payment card and banking credentials are handled by the relevant payment provider.</li>
         <li>Product searches, search terms and related service activity.</li>
         <li>Support requests and communications you send to us.</li>
         <li>Technical information such as browser, device, security and access logs.</li>
