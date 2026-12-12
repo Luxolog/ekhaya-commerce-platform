@@ -32,11 +32,7 @@ export default function PrivacyPage() {
 
       <h2>1. Who is responsible?</h2>
       <p>
-        Ekhaya Technologies is the operating name of the technology business
-        operated by Ekhaya Scents (Pty) Ltd, a company registered in South
-        Africa. For processing activities where it determines the purpose and
-        means of processing, Ekhaya Scents (Pty) Ltd is the responsible party
-        under POPIA.
+        Ekhaya Technologies renders the digital services described in this notice. For personal information processed in providing those services, Ekhaya Technologies is the service provider and the point of contact for privacy requests. Where Ekhaya Technologies determines the purpose and means of processing, it will fulfil the responsible-party obligations that apply under POPIA.
       </p>
       <p>
         Where Ekhaya Technologies processes personal information on behalf of
@@ -183,8 +179,6 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>Ekhaya Technologies</strong>
-        <br />
-        Operated by Ekhaya Scents (Pty) Ltd
         <br />
         Email: <a href="mailto:hello@ekhayatech.co.za">hello@ekhayatech.co.za</a>
         <br />
