@@ -9,11 +9,11 @@ function error(message: string, status: number) {
 }
 
 export async function GET(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return error("Owner sign-in is required.", 401);
-  const authUrl = process.env.SUPABASE_URL?.replace(/\\/+$/, "");
+  const authUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const authKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const hubKey = process.env.HUB_SUPABASE_ANON_KEY;
   if (!authUrl || !authKey || !hubUrl || !hubKey) return error("Analytics service is not configured.", 503);
 
