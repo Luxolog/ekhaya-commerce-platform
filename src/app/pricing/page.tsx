@@ -21,6 +21,10 @@ export default function PricingPage() {
         <span style={{color:"#079BD3",fontSize:11,fontWeight:800}}>0{i+1} / PRICING</span><h2 style={{fontFamily:"Manrope,sans-serif",fontSize:23,margin:"15px 0 8px"}}>{item.title}</h2><p style={{color:"#60758A",fontSize:13,lineHeight:1.75,margin:"0 0 22px"}}>{item.description}</p><Link href={item.href} style={{marginTop:"auto",color:"#087FAE",fontSize:11,fontWeight:800}}>{item.action} →</Link>
       </article>)}
     </section>
+    <section aria-labelledby="payment-policy-heading" style={{maxWidth:1120,margin:"42px auto 0",padding:22,background:"#EAF7FC",border:"1px solid #B9E4F3",borderRadius:12}}>
+      <h2 id="payment-policy-heading" style={{fontFamily:"Manrope,sans-serif",fontSize:20,margin:"0 0 8px",color:"#075477"}}>Payment and customer policy information</h2>
+      <p style={{margin:0,color:"#40566B",fontSize:13,lineHeight:1.7}}>Before any online payment is enabled, customers will be shown the service description, total price and billing interval. The PayFast checkout flow will require customers to actively accept the <Link href="/terms-and-conditions/" style={{color:"#075477",fontWeight:800,textDecoration:"underline"}}>Terms and Conditions</Link> and acknowledge the <Link href="/refund-policy/" style={{color:"#075477",fontWeight:800,textDecoration:"underline"}}>Refund Policy</Link> before payment is initiated. Digital services are delivered electronically under our <Link href="/shipping-and-delivery/" style={{color:"#075477",fontWeight:800,textDecoration:"underline"}}>Digital Delivery Policy</Link>. No payment is collected from this pricing page.</p>
+    </section>
     <SiteFooter/>
   </main>;
 }
