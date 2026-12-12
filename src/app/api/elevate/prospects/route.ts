@@ -11,6 +11,7 @@ const nullable = (value: unknown, max: number) => clean(value,max) || null;
 
 function failure(error: unknown) {
   const message = error instanceof Error ? error.message : "";
+  if (message === "INVALID_JSON") return NextResponse.json({error:"Request body must be valid JSON."},{status:400});
   if (message === "UNAUTHORIZED") return NextResponse.json({error:"Sign in to access Ekhaya Elevate."},{status:401});
   if (message === "AUTH_NOT_CONFIGURED" || message.includes("database is not configured")) return NextResponse.json({error:"Ekhaya Elevate is not configured yet."},{status:503});
   return NextResponse.json({error:"Unable to process this prospect request."},{status:500});
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
     const stage = clean(body.stage,32) || "new_lead";
     if (!stages.has(stage)) return NextResponse.json({error:"Invalid pipeline stage."},{status:400});
     const estimated = body.estimated_value === "" || body.estimated_value == null ? null : Number(body.estimated_value);
-    if (estimated !== null && (!Number.isFinite(estimated) || estimated < 0 || estimated > 999999999999)) return NextResponse.json({error:"Estimated value must be a valid non-negative amount."},{status:400});
+    if (estimated !== null && (!Number.isFinite(estimated) || estimated < 0 || estimated > 9999999999.99)) return NextResponse.json({error:"Estimated value must be a valid non-negative amount."},{status:400});
     const followUp = nullable(body.next_follow_up_at,40);
     const followUpDate = followUp ? new Date(followUp) : null;
     if (followUp && (!followUpDate || Number.isNaN(followUpDate.getTime()))) return NextResponse.json({error:"Enter a valid follow-up date."},{status:400});
@@ -73,7 +74,7 @@ export async function PATCH(request: NextRequest) {
     const body = await bodyOf(request);
     const id = clean(body.id,64);
     const name = clean(body.name,180);
-    if (!id || !name) return NextResponse.json({error:"Prospect ID and name are required."},{status:400});
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) || !name) return NextResponse.json({error:"A valid prospect ID and name are required."},{status:400});
     const website = nullable(body.website_url,1000);
     const domain = website ? validDomain(website) : null;
     if (website && !domain) return NextResponse.json({error:"Enter a valid public website URL."},{status:400});
