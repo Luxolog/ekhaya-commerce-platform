@@ -19,7 +19,7 @@ export default function ElevatePage() {
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "0 clamp(18px, 5vw, 64px)" }}>
       <header style={{ maxWidth: 1180, margin: "0 auto", padding: "24px 0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
         <Link href="/" style={{ color: "#071B31", textDecoration: "none", fontWeight: 900, letterSpacing: ".08em" }}>EKHAYA TECHNOLOGIES</Link>
-        <Link href="/account/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Seller account →</Link>
+        <Link href="/account/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Ekhaya account →</Link>
       </header>
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(54px, 9vw, 104px) 0 64px" }}>
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".2em", margin: "0 0 18px" }}>EKHAYA ELEVATE</p>
