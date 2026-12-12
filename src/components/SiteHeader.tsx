@@ -6,6 +6,7 @@ const primaryLinks = [
   { href: "/", label: "Home", key: "home" },
   { href: "/hub/", label: "Ekhaya Hub", key: "ekhaya-hub" },
   { href: "/pos/", label: "Ekhaya POS", key: "pos" },
+  { href: "/elevate/", label: "Ekhaya Elevate", key: "elevate" },
   { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
   { href: "/solutions/", label: "Our Services", key: "services" },
   { href: "/contact/", label: "Contact Us", key: "contact" },
@@ -32,7 +33,8 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
             <div className="site-mega-intro"><span className="site-mega-eyebrow">SIMPLE, TRANSPARENT OPTIONS</span><strong>Choose what you need.</strong><p>Each platform has its own plans, built around the way you work.</p></div>
             <Link className="site-mega-card" href="/hub/#plans"><span className="site-mega-icon">01</span><span><strong>Ekhaya Hub</strong><small>Plans for owning and running your online store</small></span><b aria-hidden="true">↗</b></Link>
             <Link className="site-mega-card" href="/pos/#plans"><span className="site-mega-icon">02</span><span><strong>Ekhaya POS</strong><small>Plans for sales and stock management</small></span><b aria-hidden="true">↗</b></Link>
-            <Link className="site-mega-card" href="/price-checker/#plans"><span className="site-mega-icon">03</span><span><strong>Price Checker</strong><small>Plans for smarter marketplace research</small></span><b aria-hidden="true">↗</b></Link>
+            <Link className="site-mega-card" href="/elevate/#plans"><span className="site-mega-icon">03</span><span><strong>Ekhaya Elevate</strong><small>Plans for marketing and brand visibility</small></span><b aria-hidden="true">↗</b></Link>
+            <Link className="site-mega-card" href="/price-checker/#plans"><span className="site-mega-icon">04</span><span><strong>Price Checker</strong><small>Plans for smarter marketplace research</small></span><b aria-hidden="true">↗</b></Link>
             <Link className="site-mega-footer" href="/solutions/#tailored-solutions">Need something different? Explore tailored solutions <span>→</span></Link>
           </div>
         </details>
