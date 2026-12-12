@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { elevateDb } from "@/lib/elevate/db";
 import {
-  completeElevateAiUsage,
   releaseElevateAiUsage,
+  saveElevateGeneratedDraft,
   reserveElevateAiUsage,
 } from "@/lib/elevate/usage";
 
@@ -138,21 +138,18 @@ export async function POST(request: NextRequest) {
       throw error;
     }
 
-    await completeElevateAiUsage(reservation, model, inputTokens, outputTokens);
-    const rows = await sql`
-      INSERT INTO elevate_content_drafts (owner_user_id, channel, content_type, title, body, metadata)
-      VALUES (
-        ${user.id}, ${channel}, ${contentType}, ${brief.slice(0, 120)},
-        ${generated},
-        ${JSON.stringify({ model, language, content_type: contentType, source: "elevate_ai_generation", input_tokens: inputTokens, output_tokens: outputTokens })}::jsonb
-      )
-      RETURNING id, channel, content_type, title, body, status, created_at, updated_at
-    `;
-    await sql`
-      INSERT INTO elevate_analytics_events (owner_user_id, event_type, source, metadata)
-      VALUES (${user.id}, 'content_generated', 'elevate_ai', ${JSON.stringify({ draft_id: rows[0].id, channel })}::jsonb)
-    `;
-    return NextResponse.json({ draft: rows[0], usage: { input_tokens: inputTokens, output_tokens: outputTokens } }, { status: 201 });
+    const draft = await saveElevateGeneratedDraft({
+      reservation,
+      model,
+      inputTokens,
+      outputTokens,
+      channel,
+      contentType,
+      title: brief.slice(0, 120),
+      body: generated,
+      metadata: { model, language, content_type: contentType, source: "elevate_ai_generation", input_tokens: inputTokens, output_tokens: outputTokens },
+    });
+    return NextResponse.json({ draft, usage: { input_tokens: inputTokens, output_tokens: outputTokens } }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message === "UNAUTHORIZED") return NextResponse.json({ error: "Sign in to generate Elevate content." }, { status: 401 });
