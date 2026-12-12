@@ -12,7 +12,7 @@ function fail(message: string, status: number) {
 }
 function clean(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
-  const result = value.trim().replace(/[<>\\u0000-\\u001F]/g, "").slice(0, max);
+  const result = value.trim().replace(/[<>\u0000-\u001F]/g, "").slice(0, max);
   return result || null;
 }
 function validUuid(value: unknown): value is string {
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   const length = Number(request.headers.get("content-length") || 0);
   if (length > 4096) return fail("Event payload is too large.", 413);
 
-  const baseUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const baseUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const anonKey = process.env.HUB_SUPABASE_ANON_KEY;
   if (!baseUrl || !anonKey) return fail("Analytics storage is not configured.", 503);
 
