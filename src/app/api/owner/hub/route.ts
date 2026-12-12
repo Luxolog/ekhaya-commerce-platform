@@ -13,7 +13,7 @@ type OwnerCheck =
   | { error: string; status: number };
 
 async function verifyOwner(token: string): Promise<OwnerCheck> {
-  const authUrl = process.env.SUPABASE_URL?.replace(/\\/+$/, "");
+  const authUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
   const authKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!authUrl || !authKey) return { error: "Price Checker owner authentication is not configured.", status: 503 };
   const response = await fetch(new URL("/auth/v1/user", authUrl), {
@@ -29,7 +29,7 @@ async function verifyOwner(token: string): Promise<OwnerCheck> {
 }
 
 async function callHub(token: string, method: "GET" | "POST", body?: Record<string, unknown>) {
-  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const hubKey = process.env.HUB_SUPABASE_ANON_KEY;
   if (!hubUrl || !hubKey) return fail("Ekhaya Hub connection is not configured.", 503);
   const response = await fetch(new URL("/functions/v1/owner-portal-dashboard", hubUrl), {
