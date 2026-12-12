@@ -1,0 +1,67 @@
+# Ekhaya Elevate — Milestones 3–6 implementation and release status
+
+Updated: 2026-12-13
+Branch: `integration/elevate-unified`
+
+## Milestone 3 — consent-based website tracking
+
+Implemented on the integration branch:
+- Tracking-site registration for owner prospect sites and merchant sites attached to an existing commerce store.
+- Store access is checked against the authenticated Supabase `store_memberships` rows; there is no second merchant identity table.
+- Random public tracking key and separate DNS verification token.
+- DNS TXT ownership verification at `_ekhaya-verify.<domain>`; new sites remain pending until verified.
+- Browser tracker at `/track.js`; it sends page views only after explicit consent using `window.EkhayaAnalyticsConsent.grant()` and supports revocation with `revoke()`.
+- Collector checks active/verified status, registered Origin and page URL origin, validates payload fields, strips query strings, and stores only site-scoped SHA-256 visitor/session hashes.
+- Raw IP and raw user-agent are not persisted.
+- Atomic per-site minute-bucket rate limit (1,200 events/minute).
+
+Still required:
+- Stream-bounded request-body reading (the collector currently checks Content-Length and post-read payload length).
+- Automated integration tests for DNS verification, consent, origin mismatch, pause/revoke and rate-limit boundaries.
+- Live browser validation with an actual domain and consent manager.
+
+## Milestone 4 — merchant and owner analytics
+
+Implemented:
+- Authenticated analytics endpoint for page views, unique pseudonymous browsers, sessions, top pages, referral hosts and daily activity.
+- Merchant tracking-site listing and analytics access are scoped to store memberships.
+- Owner prospect-site access remains scoped to the authenticated owner.
+- Dashboard at `/elevate/tracking/` displays site status, setup/verification instructions and measured site analytics.
+- Empty periods return zero counts/no activity rather than estimated traffic.
+
+Still required:
+- A consolidated owner-wide cross-site analytics dashboard and explicit selectable date-range controls.
+- Browser-level tests proving cross-store and cross-owner access is denied.
+- Merchant-facing navigation entry point in the store workspace.
+
+## Milestone 5 — prospect acquisition and shareable reports
+
+Implemented:
+- Tracking-site setup supports prospect sites and optional merchant store attachment.
+- Expiring shareable prospect reports can be generated from the owner-scoped prospect pipeline.
+- Share tokens are random, stored only as SHA-256 hashes, and expire after 30 days.
+- Report separates saved public website assessment, competitor comparison and consent-based visitor analytics.
+- Missing analytics are explicitly reported as unavailable; no synthetic visitor figures are generated.
+- Report creation is exposed from the prospect pipeline and public report view is noindex/no-store.
+
+Still required:
+- Include richer audit findings and recommended actions in the report (current public report uses saved headline audit measurements and availability status).
+- Add report revocation and report listing/management.
+- Browser tests for token expiry, access and report content.
+
+## Milestone 6 — release acceptance gate
+
+M6 is treated as the final engineering and release-acceptance gate, not an additional unapproved feature scope.
+
+Required before acceptance:
+- Latest branch TypeScript, lint, production build and security workflows all pass on the same latest commit.
+- Apply migrations only to a dedicated development database after explicit approval; verify all migrations and rollback/recovery approach.
+- Authenticated end-to-end tests for owner and merchant flows, cross-tenant denial, DNS verification, consent grant/revoke, pause, analytics and share reports.
+- Confirm runtime environment configuration and external PageSpeed API key.
+- Resolve PageSpeed provider-side URL/redirect SSRF exposure and atomic usage/rate limiting.
+- Performance, privacy, accessibility and production configuration review.
+- Owner sign-off before merge/deployment. No production deployment, DNS change, or production migration is authorised by this document.
+
+## Current release status
+
+Not release-ready. The implementation is committed to `integration/elevate-unified`; migrations are files only and have not been applied. No deployment or production data change has been performed. CI runs on earlier commits are not evidence for the latest branch head; final acceptance requires green checks on one identical final commit.
