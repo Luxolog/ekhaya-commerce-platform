@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { elevateDb } from "@/lib/elevate/db";
-import { completeElevateAiUsage, releaseElevateAiUsage, reserveElevateAiUsage } from "@/lib/elevate/usage";
+import { releaseElevateAiUsage, reserveElevateAiUsage, saveElevateWeeklyPlan } from "@/lib/elevate/usage";
 
 type ProviderResult = {
   output_text?: unknown;
@@ -106,30 +106,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The AI provider did not return a valid seven-day plan. No calendar entries were created." }, { status: 502 });
     }
 
-    await completeElevateAiUsage(reservation, model, inputTokens, outputTokens);
-    const rows = await sql`
-      WITH source AS (
-        SELECT * FROM jsonb_to_recordset(${JSON.stringify(entries)}::jsonb)
-          AS x(title text, platform text, body text, scheduled_for text)
-      ),
-      drafts AS (
-        INSERT INTO elevate_content_drafts (owner_user_id, channel, content_type, title, body, metadata)
-        SELECT ${user.id}, platform, 'social_post', title, body,
-          jsonb_build_object('source','elevate_weekly_plan','scheduled_for',scheduled_for)
-        FROM source
-        RETURNING id, channel, title, metadata
-      )
-      INSERT INTO elevate_content_calendar_entries
-        (owner_user_id, content_draft_id, platform, title, scheduled_for, status, notes)
-      SELECT ${user.id}, id, channel, title, (metadata->>'scheduled_for')::timestamptz,
-        'draft', 'AI-generated weekly plan. Review and approve before use.'
-      FROM drafts
-      RETURNING id, content_draft_id, platform, title, scheduled_for, status
-    `;
-    await sql`
-      INSERT INTO elevate_analytics_events (owner_user_id, event_type, source, metadata)
-      VALUES (${user.id}, 'weekly_plan_generated', 'elevate_ai', ${JSON.stringify({ count: rows.length })}::jsonb)
-    `;
+    const rows = await saveElevateWeeklyPlan({
+      reservation,
+      model,
+      inputTokens,
+      outputTokens,
+      entries,
+    });
+    if (rows.length !== 7) throw new Error("WEEKLY_PLAN_PERSISTENCE_INCOMPLETE");
     return NextResponse.json({ entries: rows, usage: { input_tokens: inputTokens, output_tokens: outputTokens } }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
