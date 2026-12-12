@@ -19,24 +19,20 @@ export default function PrivacyPage() {
       <section style={{maxWidth:820,margin:"64px auto 0",padding:"clamp(24px,4vw,42px)",background:"#fff",border:"1px solid #DCE8F1",borderRadius:14}}>
       <a href="/account/" style={{color:"#087FAE",fontWeight:700}}>← Seller account</a>
       <h1 style={{fontFamily:"Manrope,sans-serif",fontSize:"clamp(32px,5vw,48px)",letterSpacing:"-.04em",lineHeight:1.1}}>Ekhaya Technologies Privacy Notice</h1>
-      <p>Version 1.2 · 16 November 2026</p>
+      <p>Version 1.3 · 12 December 2026</p>
 
       <p>
         Ekhaya Technologies respects your privacy and is committed to handling
         personal information responsibly. This notice explains how personal
-        information is processed when you use our website, seller account and
-        price-checking services. It is intended to be read in accordance with
+        information is processed when you use our website, accounts, Ekhaya Hub, Ekhaya POS,
+        Ekhaya Price Checker, Ekhaya Elevate and other digital services. It is intended to be read in accordance with
         the Protection of Personal Information Act 4 of 2013 (POPIA) and other
         applicable South African law.
       </p>
 
       <h2>1. Who is responsible?</h2>
       <p>
-        Ekhaya Technologies is the operating name of the technology business
-        operated by Ekhaya Scents (Pty) Ltd, a company registered in South
-        Africa. For processing activities where it determines the purpose and
-        means of processing, Ekhaya Scents (Pty) Ltd is the responsible party
-        under POPIA.
+        Ekhaya Technologies renders the digital services described in this notice. For personal information processed in providing those services, Ekhaya Technologies is the service provider and the point of contact for privacy requests. Where Ekhaya Technologies determines the purpose and means of processing, it will fulfil the responsible-party obligations that apply under POPIA.
       </p>
       <p>
         Where Ekhaya Technologies processes personal information on behalf of
@@ -50,7 +46,9 @@ export default function PrivacyPage() {
       <ul>
         <li>Names and contact details, such as email address and telephone number.</li>
         <li>Account details, authentication information and account identifiers.</li>
-        <li>Seller, business and marketplace account information that you provide.</li>
+        <li>Seller, merchant, business and marketplace account information that you provide.</li>
+        <li>Store, product, order, sales, inventory, staff and service information that you submit when using relevant business platforms.</li>
+        <li>Subscription details and payment transaction references. Payment card and banking credentials are handled by the relevant payment provider.</li>
         <li>Product searches, search terms and related service activity.</li>
         <li>Support requests and communications you send to us.</li>
         <li>Technical information such as browser, device, security and access logs.</li>
@@ -181,8 +179,6 @@ export default function PrivacyPage() {
       </p>
       <p>
         <strong>Ekhaya Technologies</strong>
-        <br />
-        Operated by Ekhaya Scents (Pty) Ltd
         <br />
         Email: <a href="mailto:hello@ekhayatech.co.za">hello@ekhayatech.co.za</a>
         <br />
