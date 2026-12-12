@@ -70,3 +70,40 @@ The Hub schema contains store membership and role checks. The initial migration 
 **BLOCKED — security remediation and verification remain outstanding.**
 
 This snapshot is not evidence that all four services are secure or POPIA-compliant. It is a record of findings from the two connected Supabase projects available for inspection on 12 December 2026.
+
+
+## Follow-up verification: RLS grants and policy review
+
+A second read-only SQL pass checked the actual table privileges, not just the linter warnings.
+
+### Price Checker project — no-policy tables
+
+The 22 public tables flagged as RLS-enabled with no policies have **no direct SELECT, INSERT, UPDATE or DELETE grants to either `anon` or `authenticated`** in the inspected privilege snapshot. This is a positive deny-by-default result; the original warning should not be treated as evidence of public table exposure. Continue to verify any server-side/service-role code paths and RPC functions that access these tables.
+
+The inspected RLS policies also show:
+- Billing plans are readable by anonymous and authenticated users only where `is_active` is true.
+- Marketplace connections, payment transactions, subscriptions, usage, profiles and notifications have user-scoped policies.
+- Partner programme and commission records use partner ownership or owner-access checks.
+- Privileged partner records have an additional restrictive `private.email_otp_gate_passed()` policy.
+- Service desk records have organisation-role and conversation/ticket-scoped policies. Authenticated table grants are present, but row access is constrained by these RLS policies; role and tenant-boundary tests remain required.
+
+### Hub project — public storefront policy boundaries
+
+The inspected policies explicitly limit anonymous reads to published storefront content: published stores, published products, published collections, their collection-product links, product images belonging to published products, and active plans. Merchant customers, orders, enquiries, payment transactions, SMTP settings and payment secrets do not have anonymous SELECT policies in the inspected public schema.
+
+### SECURITY DEFINER function review
+
+The Price Checker project has one SECURITY DEFINER function executable by anonymous/authenticated users: `get_active_referral_partners()`. It returns partner names, slugs and referral codes for active partners. Confirm that referral codes are deliberately public and safe to publish; otherwise remove anonymous execution in a reviewed migration.
+
+For the Hub project, the function body review confirmed several sensitive operations explicitly call `private.is_store_manager(...)` or validate `auth.uid()` and membership roles. Examples include retrieving/saving payment credentials, retrieving/saving SMTP settings, creating a store and updating order fulfilment. This is a positive code-level check, not a substitute for negative authorization tests.
+
+Public storefront functions that expose limited public data still need specific abuse/privacy review:
+- `get_storefront_order_confirmation(slug, order_id)` returns an order number, total, currency, payment status and order status to callers who know the published store slug and order UUID. Confirm the order UUID is sufficiently unguessable, avoid returning unnecessary personal data, and test enumeration/rate-limiting.
+- `record_website_analytics_event(event)` is publicly executable and accepts caller-supplied visitor/session identifiers. Its current per-visitor rate limit is useful but can be bypassed by generating new visitor identifiers. Add server-side abuse controls and validate event provenance before using these events for business-critical metrics.
+- `submit_storefront_enquiry(...)` is intentionally public for published free-plan stores and validates the customer, product ownership and quantities. Its five-per-email rolling window can be bypassed with new email addresses; add layered IP/device/store-level throttling or edge protection without exposing customer data.
+
+These are review items and design risks, not findings that an exploit has been demonstrated.
+
+## Corrected assessment
+
+The earlier "22 tables" note is now clarified: these tables are RLS-enabled and no-policy, but the inspected direct anon/authenticated table grants are absent. The primary remaining database risks are function-level exposure, abuse controls on public RPCs, and uncompleted tenant-isolation tests — not evidence of anonymous direct table access in those 22 tables.
