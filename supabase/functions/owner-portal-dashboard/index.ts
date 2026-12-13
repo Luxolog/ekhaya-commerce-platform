@@ -72,7 +72,7 @@ Deno.serve(async (req: Request) => {
     ]);
     for (const task of tasks) if (task.error) throw task.error;
     const [summary, merchantPage, storesResult, productsResult, subscriptionsResult, ordersResult, enquiriesResult, activityResult, domainsResult, plansResult, actionsResult] = tasks;
-    const merchants = merchantPage.data?.merchants ?? [];
+    const merchants = (merchantPage.data?.merchants ?? []) as Array<{ id: string; name?: string | null; email?: string | null; status?: string | null; plan_code?: string | null }>;
     const stores = storesResult.data ?? [];
     const products = productsResult.data ?? [];
     const subscriptions = subscriptionsResult.data ?? [];
