@@ -5,7 +5,7 @@ import SiteFooter from "@/components/SiteFooter";
 const platforms = [
   { number: "01", name: "Ekhaya Hub", tag: "Online stores", description: "Launch and manage your online store, products and customer orders from one workspace.", href: "https://hub.ekhayatech.co.za/", action: "Explore Ekhaya Hub", mark: "H" },
   { number: "02", name: "Ekhaya POS", tag: "Sales & stock", description: "Record in-person sales, manage stock and keep clear, organised business records.", href: "/pos/", action: "Explore Ekhaya POS", mark: "P" },
-  { number: "03", name: "Ekhaya Elevate", tag: "Marketing & visibility", description: "Strengthen your brand presence with connected marketing tools, AI-assisted content and campaign planning.", href: "/elevate/", action: "Explore Ekhaya Elevate", mark: "E" },
+  { number: "03", name: "Ekhaya Elevate", tag: "Marketing & visibility", description: "Grow your brand and digital visibility with marketing tools, website intelligence and campaign planning.", href: "/elevate/", action: "Explore Ekhaya Elevate", mark: "E" },
   { number: "04", name: "Ekhaya Price Checker", tag: "Marketplace intelligence", description: "Compare marketplace prices, estimate selling costs and understand product profitability.", href: "/price-checker/", action: "Explore Price Checker", mark: "PC" },
 ];
 
