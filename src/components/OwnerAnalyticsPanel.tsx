@@ -43,7 +43,7 @@ const card: React.CSSProperties = { background: "#F5F8FB", border: "1px solid #E
 const muted: React.CSSProperties = { color: "#64778A", fontSize: 12 };
 export default function OwnerAnalyticsPanel() {
   const [range, setRange] = useState<(typeof ranges)[number]["key"]>("7d");
-  const [propertyId, setPropertyId] = useState("");
+  const [propertyId, setPropertyId] = useState("all");
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,8 +55,8 @@ export default function OwnerAnalyticsPanel() {
     try {
       const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
       if (!session?.access_token) throw new Error("Owner sign-in is required.");
-      const query = new URLSearchParams({ range });
-      if (propertyId) query.set("propertyId", propertyId);
+      const query = new URLSearchParams({ range, scope: propertyId === "legacy" ? "legacy" : "all" });
+      if (propertyId && propertyId !== "all" && propertyId !== "legacy") query.set("propertyId", propertyId);
       const response = await fetch("/api/owner/analytics?" + query.toString(), {
         headers: { Authorization: "Bearer " + session.access_token },
         cache: "no-store",
@@ -75,7 +75,7 @@ export default function OwnerAnalyticsPanel() {
   useEffect(() => { void load(); }, [load]);
 
   const properties = report?.properties ?? [];
-  const selectedProperty = useMemo(() => properties.find(property => property.id === propertyId) ?? null, [properties, propertyId]);
+  const selectedProperty = useMemo(() => propertyId === "all" || propertyId === "legacy" ? null : properties.find(property => property.id === propertyId) ?? null, [properties, propertyId]);
   const trackingSnippet = selectedProperty ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${selectedProperty.public_key}" defer></script>` : "";
   const maxViews = Math.max(1, ...(report?.daily_trend ?? []).map(day => day.views));
   const metrics = [
@@ -101,7 +101,8 @@ export default function OwnerAnalyticsPanel() {
       <label style={{ display: "grid", gap: 6, color: "#334A60", fontSize: 12, fontWeight: 700 }}>
         Analytics property
         <select value={propertyId} onChange={event => setPropertyId(event.target.value)} style={{ minHeight: 40, padding: "8px 10px", border: "1px solid #DDE6EF", borderRadius: 7, background: "#fff", color: "#10243A" }}>
-          <option value="">Ekhaya Technologies website · legacy events</option>
+          <option value="all">All Ekhaya websites & stores · combined</option>
+          <option value="legacy">Main website · legacy events only</option>
           {properties.map(property => <option key={property.id} value={property.id}>{property.display_name} · {property.property_kind.replaceAll("_", " ")}</option>)}
         </select>
       </label>
