@@ -27,50 +27,46 @@ export async function GET(request: NextRequest) {
     if (!(meta.role === "owner" || meta.is_owner === true)) return fail("Owner permission is required.", 403);
 
     const sql = elevateDb();
-    const [prospects, subscriptions, plans, modules] = await Promise.all([
+    const [customers, subscriptions, billing, plans] = await Promise.all([
       sql`
         SELECT
-          count(*) FILTER (WHERE archived_at IS NULL)::int AS total,
-          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_today,
-          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= now() - interval '7 days')::int AS new_7d,
-          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= (date_trunc('month', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_month,
-          count(*) FILTER (WHERE archived_at IS NULL AND stage = 'converted')::int AS converted
-        FROM elevate_prospects
+          count(*)::int AS total,
+          count(*) FILTER (WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_today,
+          count(*) FILTER (WHERE created_at >= now() - interval '7 days')::int AS new_7d,
+          count(*) FILTER (WHERE created_at >= (date_trunc('month', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_month
+        FROM businesses
       `,
       sql`
         SELECT
           count(*)::int AS total,
           count(*) FILTER (WHERE status = 'active')::int AS active,
+          count(DISTINCT business_id) FILTER (WHERE status = 'active')::int AS active_customers,
           count(*) FILTER (WHERE status = 'pending')::int AS pending,
           count(*) FILTER (WHERE status = 'past_due')::int AS past_due,
           count(*) FILTER (WHERE status IN ('cancelled','expired'))::int AS inactive,
-          COALESCE(sum(monthly_amount_zar) FILTER (WHERE status = 'active'), 0)::numeric AS active_monthly_revenue_zar
-        FROM elevate_subscriptions
+          COALESCE(sum(monthly_fee) FILTER (WHERE status = 'active'), 0)::numeric AS active_monthly_revenue_zar
+        FROM subscriptions
       `,
       sql`
-        SELECT package_type, status, count(*)::int AS subscriptions,
-               COALESCE(sum(monthly_amount_zar), 0)::numeric AS monthly_amount_zar
-        FROM elevate_subscriptions
-        GROUP BY package_type, status
-        ORDER BY package_type, status
+        SELECT count(*) FILTER (WHERE verified = true AND upper(currency) = 'ZAR')::int AS verified_payments,
+               COALESCE(sum(amount) FILTER (WHERE verified = true AND upper(currency) = 'ZAR'), 0)::numeric AS verified_revenue_zar
+        FROM billing_events
       `,
       sql`
-        SELECT c.module_code, c.display_name, c.monthly_price_zar,
-               count(DISTINCT s.id) FILTER (WHERE s.status = 'active')::int AS active_subscriptions
-        FROM elevate_module_catalog c
-        LEFT JOIN elevate_subscription_modules sm ON sm.module_code = c.module_code
-        LEFT JOIN elevate_subscriptions s ON s.id = sm.subscription_id
-        WHERE c.is_available = true
-        GROUP BY c.module_code, c.display_name, c.monthly_price_zar, c.sort_order
-        ORDER BY c.sort_order
+        SELECT 'Elevate'::text AS package_type, status, count(*)::int AS subscriptions,
+               COALESCE(sum(monthly_fee), 0)::numeric AS monthly_amount_zar
+        FROM subscriptions
+        GROUP BY status
+        ORDER BY status
       `,
     ]);
 
     return NextResponse.json({
-      prospects: prospects[0] ?? {},
+      customers: customers[0] ?? {},
       subscriptions: subscriptions[0] ?? {},
+      billing: billing[0] ?? {},
       plans,
-      modules,
+      modules: [],
       generatedAt: new Date().toISOString(),
     }, { headers });
   } catch (error) {
