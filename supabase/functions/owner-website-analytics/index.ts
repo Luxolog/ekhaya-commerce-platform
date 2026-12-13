@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
     }
 
     let query = db.from("website_analytics_events")
-      .select("visitor_id,session_id,event_type,service_key,source,referrer_host,page_path,page_title,device_class,created_at")
+      .select("visitor_id,session_id,event_type,service_key,source,medium,campaign,utm_content,utm_term,referrer_host,page_path,page_title,device_class,country_code,region,city,created_at")
       .gte("created_at", start.toISOString())
       .order("created_at", { ascending: false })
       .limit(10000);
@@ -91,12 +91,27 @@ Deno.serve(async (req: Request) => {
       services[key] = (services[key] ?? 0) + 1;
     }
     const sources: Record<string, number> = {};
+    const campaigns = new Map<string, { source: string; medium: string; campaign: string; visits: number }>();
+    const referrers: Record<string, number> = {};
+    const countries: Record<string, number> = {};
+    const regions: Record<string, number> = {};
+    const cities: Record<string, number> = {};
     const pages = new Map<string, { title: string | null; views: number }>();
     const devices: Record<string, number> = { mobile: 0, desktop: 0, tablet: 0, unknown: 0 };
     const daily = new Map<string, number>();
     for (const event of pageViews) {
       const source = event.source || (event.referrer_host ? "referral" : "direct");
       sources[source] = (sources[source] ?? 0) + 1;
+      if (event.referrer_host) referrers[event.referrer_host] = (referrers[event.referrer_host] ?? 0) + 1;
+      if (event.country_code) countries[event.country_code] = (countries[event.country_code] ?? 0) + 1;
+      if (event.region) regions[event.region] = (regions[event.region] ?? 0) + 1;
+      if (event.city) cities[event.city] = (cities[event.city] ?? 0) + 1;
+      if (event.campaign || event.medium || event.source) {
+        const campaignKey = [event.source || "unknown", event.medium || "unspecified", event.campaign || "uncampaign-tagged"].join(" · ");
+        const existingCampaign = campaigns.get(campaignKey) ?? { source: event.source || "unknown", medium: event.medium || "unspecified", campaign: event.campaign || "—", visits: 0 };
+        existingCampaign.visits += 1;
+        campaigns.set(campaignKey, existingCampaign);
+      }
       const existing = pages.get(event.page_path) ?? { title: event.page_title ?? null, views: 0 };
       existing.views += 1;
       if (!existing.title && event.page_title) existing.title = event.page_title;
@@ -114,6 +129,13 @@ Deno.serve(async (req: Request) => {
       returning_visitors: returningVisitors, page_views: pageViews.length, sessions: sessions.size,
       service_clicks: serviceClicks.length, registrations: null, merchant_activations: null, paying_customers: null,
       services, sources, devices,
+      geography: {
+        countries: Object.entries(countries).sort((a,b) => b[1]-a[1]).slice(0,20).map(([name,visits]) => ({ name, visits })),
+        regions: Object.entries(regions).sort((a,b) => b[1]-a[1]).slice(0,20).map(([name,visits]) => ({ name, visits })),
+        cities: Object.entries(cities).sort((a,b) => b[1]-a[1]).slice(0,20).map(([name,visits]) => ({ name, visits })),
+      },
+      campaigns: [...campaigns.values()].sort((a,b) => b.visits-a.visits).slice(0,30),
+      referrers: Object.entries(referrers).sort((a,b) => b[1]-a[1]).slice(0,20).map(([host,visits]) => ({ host, visits })),
       top_pages: [...pages.entries()].map(([path, value]) => ({ path, title: value.title, views: value.views })).sort((a,b) => b.views - a.views).slice(0, 10),
       daily_trend: [...daily.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(([date, views]) => ({ date, views })),
       tracking_status: selectedProperty?.tracking_status ?? "legacy_or_unscoped",

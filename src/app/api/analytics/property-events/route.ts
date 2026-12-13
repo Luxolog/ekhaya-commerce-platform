@@ -10,6 +10,16 @@ const uuid = (value: unknown): value is string =>
 const clean = (value: unknown, limit: number) =>
   typeof value === "string" ? value.trim().replace(/[<>\u0000-\u001F]/g, "").slice(0, limit) || null : null;
 
+// Vercel's city header may be percent-encoded. Treat malformed encoding as plain text.
+function decodeURIComponentSafe(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function validatedOrigin(request: NextRequest): string | null {
   const supplied = request.headers.get("origin");
   if (!supplied) return null;
@@ -66,6 +76,12 @@ export async function POST(request: NextRequest) {
           medium: clean(body.medium, 100),
           campaign: clean(body.campaign, 120),
           referrer_host: clean(body.referrer_host, 160),
+          utm_content: clean(body.utm_content, 120),
+          utm_term: clean(body.utm_term, 120),
+          // Vercel supplies coarse edge geolocation. The request IP is never read or stored.
+          country_code: clean(request.headers.get("x-vercel-ip-country"), 2),
+          region: clean(request.headers.get("x-vercel-ip-country-region"), 100),
+          city: clean(decodeURIComponentSafe(request.headers.get("x-vercel-ip-city")), 100),
         },
       }),
       cache: "no-store",

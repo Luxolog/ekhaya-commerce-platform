@@ -25,6 +25,9 @@ type Report = {
   services: Record<string, number>;
   sources: Record<string, number>;
   devices: Record<string, number>;
+  geography?: { countries: { name: string; visits: number }[]; regions: { name: string; visits: number }[]; cities: { name: string; visits: number }[] };
+  campaigns?: { source: string; medium: string; campaign: string; visits: number }[];
+  referrers?: { host: string; visits: number }[];
   top_pages: { path: string; title: string | null; views: number }[];
   daily_trend: { date: string; views: number }[];
   tracking_status: string;
@@ -157,6 +160,31 @@ export default function OwnerAnalyticsPanel() {
         <h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Device types</h4>
         {Object.entries(report?.devices ?? {}).map(([key,value]) => <div key={key} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderTop: "1px solid #EDF1F5", fontSize: 13 }}><span style={{ textTransform: "capitalize" }}>{key}</span><b>{number(value)}</b></div>)}
         {!loading && !Object.keys(report?.devices ?? {}).length && <p style={muted}>No device data yet.</p>}
+      </div>
+    </div>
+
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 12 }}>
+      <div style={{ border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}>
+        <h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Visitor locations</h4>
+        {(["countries","regions","cities"] as const).map((kind) => <div key={kind} style={{ marginTop: 10 }}>
+          <b style={{ fontSize: 12, textTransform: "capitalize" }}>{kind}</b>
+          {((report?.geography?.[kind] ?? [])).slice(0,8).map(item => <div key={item.name} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: "1px solid #EDF1F5", fontSize: 12 }}><span>{item.name}</span><b>{number(item.visits)}</b></div>)}
+          {!loading && !(report?.geography?.[kind]?.length) && <p style={muted}>No location data recorded yet.</p>}
+        </div>)}
+        <p style={{ ...muted, marginBottom: 0 }}>Approximate hosting-edge location only. No IP addresses are stored.</p>
+      </div>
+      <div style={{ border: "1px solid #DDE6EF", borderRadius: 10, padding: 15 }}>
+        <h4 style={{ margin: "0 0 10px", fontSize: 14 }}>Social & campaign performance</h4>
+        {(report?.campaigns ?? []).map((item, index) => <div key={item.source + item.medium + item.campaign + index} style={{ padding: "8px 0", borderTop: "1px solid #EDF1F5", fontSize: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><b>{item.source}</b><b>{number(item.visits)} visits</b></div>
+          <div style={muted}>{item.medium} · {item.campaign}</div>
+        </div>)}
+        {!loading && !(report?.campaigns?.length) && <p style={muted}>No tagged campaigns yet. Use UTM links on social posts and WhatsApp campaigns.</p>}
+        <h4 style={{ margin: "14px 0 8px", fontSize: 13 }}>Referring websites</h4>
+        {(report?.referrers ?? []).slice(0,8).map(item => <div key={item.host} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 12 }}><span>{item.host}</span><b>{number(item.visits)}</b></div>)}
+        <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: "#FFF7E8", color: "#80551B", fontSize: 11 }}>
+          Age groups are not inferred from browsing data. They require an optional, clearly disclosed visitor survey and will remain unavailable until that is implemented.
+        </div>
       </div>
     </div>
 
