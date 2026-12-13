@@ -28,16 +28,17 @@ export async function GET(request: NextRequest) {
     const meta = user.app_metadata ?? {};
     if (!(meta.role === "owner" || meta.is_owner === true)) return error("Owner permission is required.", 403);
 
-    const range = request.nextUrl.searchParams.get("range") ?? "7d";
     const now = new Date();
-    const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-    const start = new Date(localDate + "T00:00:00+02:00");
-    if (range === "7d") start.setTime(start.getTime() - 6 * 24 * 60 * 60 * 1000);
-    else if (range === "30d") start.setTime(start.getTime() - 29 * 24 * 60 * 60 * 1000);
-    else if (range === "mtd") { const [year, month] = localDate.split("-"); start.setTime(new Date(year + "-" + month + "-01T00:00:00+02:00").getTime()); }
-    else if (range !== "today") return error("Unsupported date range.", 400);
+    const range = request.nextUrl.searchParams.get("range") ?? "7d";
+    if (!["today", "7d", "30d", "mtd"].includes(range)) return error("Unsupported date range.", 400);
+    const propertyId = request.nextUrl.searchParams.get("propertyId");
+    if (propertyId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(propertyId)) {
+      return error("Invalid analytics property.", 400);
+    }
+    const analyticsQuery = new URLSearchParams({ range });
+    if (propertyId) analyticsQuery.set("propertyId", propertyId);
 
-    const response = await fetch(new URL("/functions/v1/owner-website-analytics?range=" + encodeURIComponent(range), hubUrl), {
+    const response = await fetch(new URL("/functions/v1/owner-website-analytics?" + analyticsQuery.toString(), hubUrl), {
       headers: {
         apikey: hubKey,
         Authorization: "Bearer " + token,

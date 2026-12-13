@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/ekhaya-elevate-ai-marketing
+      - integration/harden-shared-analytics-config
   pull_request:
     branches:
       - main
+      - integration/owner-dashboard-restoration
 
 permissions:
   contents: read
@@ -34,6 +36,14 @@ jobs:
         run: npm run lint
       - name: Production build
         run: npm run build
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check --node-modules-dir=auto supabase/functions/owner-website-analytics/index.ts
+          deno check --node-modules-dir=auto supabase/functions/elevate-prospect-sites/index.ts
         env:
           SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
