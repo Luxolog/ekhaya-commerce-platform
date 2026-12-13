@@ -32,10 +32,12 @@ export async function requireElevateUser(request: NextRequest): Promise<ElevateU
     throw new Error("UNAUTHORIZED");
   }
 
-  const user = (await response.json()) as { id?: string; email?: string };
+  const user = (await response.json()) as { id?: string; email?: string; email_confirmed_at?: string | null };
   if (!user.id) {
     throw new Error("UNAUTHORIZED");
   }
+
+  if (!user.email_confirmed_at) throw new Error("EMAIL_NOT_VERIFIED");
 
   return { id: user.id, email: user.email };
 }
