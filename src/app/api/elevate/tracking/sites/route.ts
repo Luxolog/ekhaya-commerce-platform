@@ -42,14 +42,21 @@ export async function GET(request: NextRequest) {
       FROM elevate_tracking_sites WHERE owner_user_id=${user.id} AND store_id IS NULL
       ORDER BY created_at DESC LIMIT 200`;
     const shared = storeIds.length
-      ? await sql`SELECT id,name,domain,status,store_id,public_key,created_at
+      ? await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
           FROM elevate_tracking_sites WHERE store_id = ANY(${storeIds}::uuid[])
           ORDER BY created_at DESC LIMIT 500`
       : [];
-    const sites = [...own, ...shared].filter((site, index, all) =>
+    const memberships = await getElevateStoreMemberships(request, user);
+    const managerStoreIds = new Set(memberships
+      .filter(membership => membership.role === "owner" || membership.role === "admin")
+      .map(membership => membership.store_id));
+    const safeShared = shared.map(site => {
+      const { verification_token, ...publicSite } = site as Record<string, unknown> & { store_id: string; verification_token?: string };
+      return managerStoreIds.has(site.store_id) ? { ...publicSite, verification_token } : publicSite;
+    });
+    const sites = [...own, ...safeShared].filter((site, index, all) =>
       all.findIndex(candidate => candidate.id === site.id) === index
     );
-    const memberships = await import("@/lib/elevate/store-access").then(module => module.getElevateStoreMemberships(request, user));
     return NextResponse.json({ sites, stores: memberships.map(({ store_id, store_name, role }) => ({ id: store_id, name: store_name || "Your store", role })) });
   } catch (error) {
     return fail(error);
