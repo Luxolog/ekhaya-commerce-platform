@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import HubOwnerDashboard from "./hub-dashboard";
 import OwnerAnalyticsPanel from "@/components/OwnerAnalyticsPanel";
+import OwnerPosAnalyticsPanel from "@/components/OwnerPosAnalyticsPanel";
 
 const API = "https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/marketplace-search";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -188,6 +189,7 @@ export default function EkhayaOwnerDashboard() {
           </section>
 
           <OwnerAnalyticsPanel />
+          <OwnerPosAnalyticsPanel />
 
           <section style={{ ...panel, display: "grid", gap: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
