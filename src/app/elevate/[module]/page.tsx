@@ -11,7 +11,6 @@ const config: Record<string, {title:string; fields:string[]; readOnly?:boolean; 
  automations:{title:"Automations",description:"New rules start paused. You can enable or pause a rule for draft-only internal workflows; no messages are sent and no content is published.",fields:["rule_name","trigger_config","action_config","status"]},
  intelligence:{title:"Market Intelligence",description:"Analyse a question using your business profile and any research notes you supply. AI findings are labelled and are not presented as verified external research.",fields:["query","report_type","source_notes","findings","sources"]},
  analytics:{title:"Analytics",description:"Ekhaya first-party recorded activity only; not external platform reach or engagement.",fields:[],readOnly:true},
- usage:{title:"AI Usage",description:"Monthly AI request allowance and token accounting.",fields:[],readOnly:true}
 };
 const label=(key:string)=>key.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 export default function ElevateModulePage(){
