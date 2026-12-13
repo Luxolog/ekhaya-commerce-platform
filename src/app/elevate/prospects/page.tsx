@@ -122,7 +122,7 @@ export default function ProspectWebsites() {
             <p>Domain ownership is verified. Install this script on the registered website origin. It records no page views until a visitor explicitly grants analytics consent.</p>
             <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#fff", border: "1px solid #D6E8F0", borderRadius: 7, padding: 12, fontSize: 12 }}>{trackingSnippet}</pre>
             <button type="button" onClick={() => void copySnippet()} style={{ border: 0, borderRadius: 7, padding: "10px 14px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{copied ? "Copied" : "Copy tracking script"}</button>
-            <p>Connect your consent manager to <code>window.EkhayaAnalyticsConsent.grant()</code> after consent, and call <code>window.EkhayaAnalyticsConsent.revoke()</code> if consent is withdrawn. Mark tracked service links with <code>data-ekhaya-service="ekhaya_hub"</code>, <code>ekhaya_pos</code>, <code>price_checker</code> or <code>digital_solutions</code>.</p>
+            <p>Connect your consent manager to <code>window.EkhayaAnalyticsConsent.grant()</code> after consent, and call <code>window.EkhayaAnalyticsConsent.revoke()</code> if consent is withdrawn. Mark tracked service links with <code>data-ekhaya-service=&quot;ekhaya_hub&quot;</code>, <code>ekhaya_pos</code>, <code>price_checker</code> or <code>digital_solutions</code>.</p>
           </div>}
         </section>}
         <section style={{ marginTop: 22, borderTop: "1px solid #D9E4ED", paddingTop: 18, color: "#60758A", fontSize: 13, lineHeight: 1.8 }}>
