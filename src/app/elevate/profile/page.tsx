@@ -148,6 +148,11 @@ export default function ElevateProfilePage() {
         <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>← Ekhaya Elevate</Link>
         <p style={{ margin: "26px 0 8px", color: "#087FAE", fontSize: 10, fontWeight: 900, letterSpacing: ".18em" }}>BUILD YOUR FOUNDATION</p><h1 style={{ fontSize: "clamp(32px,5vw,44px)", letterSpacing: "-.045em", margin: "8px 0" }}>Your business profile</h1>
         <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 26px" }}>Add the details that make your business unique. Elevate uses the information you approve to keep your marketing and business insights relevant and accurate.</p>
+        <section aria-label="Business profile guidance" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10,margin:"0 0 22px"}}>
+          <article style={{background:"#F2F8FB",border:"1px solid #DCE8F1",borderRadius:12,padding:15}}><strong style={{fontSize:13,color:"#102E47"}}>1. Tell us about your business</strong><p style={{fontSize:12,lineHeight:1.6,color:"#60758A",margin:"6px 0 0"}}>Use the name and details customers recognise.</p></article>
+          <article style={{background:"#F2F8FB",border:"1px solid #DCE8F1",borderRadius:12,padding:15}}><strong style={{fontSize:13,color:"#102E47"}}>2. Describe your customers</strong><p style={{fontSize:12,lineHeight:1.6,color:"#60758A",margin:"6px 0 0"}}>Explain who you serve and what they need.</p></article>
+          <article style={{background:"#F2F8FB",border:"1px solid #DCE8F1",borderRadius:12,padding:15}}><strong style={{fontSize:13,color:"#102E47"}}>3. Keep it accurate</strong><p style={{fontSize:12,lineHeight:1.6,color:"#60758A",margin:"6px 0 0"}}>Only add facts, claims and offers you can confirm.</p></article>
+        </section>
         {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 13, borderRadius: 7 }}>{error}</p>}
         {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 13, borderRadius: 7 }}>{notice}</p>}
         {loading ? <p>Loading your profile…</p> : !token ? <Link href="/account/" style={{ display: "inline-block", marginTop: 10, background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontWeight: 800 }}>Sign in</Link> : (
