@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import {
   ELEVATE_MODULES,
   ELEVATE_SETUP_FEE_ZAR,
@@ -76,7 +77,7 @@ const utilityLinks = [
   { name: "Plans & Pricing", detail: "Compare subscriptions", href: "#pricing" },
 ];
 
-const cardStyle: React.CSSProperties = {
+const cardStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   background: "#fff",
