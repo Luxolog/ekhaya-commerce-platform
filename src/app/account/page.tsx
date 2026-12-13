@@ -22,7 +22,7 @@ export default function AccountPage() {
   const [partnerInvitationId,setPartnerInvitationId] = useState("");
   const [partnerLinkCode,setPartnerLinkCode] = useState("SAECHAMBER");
   const [accountType,setAccountType] = useState<"merchant"|"seller"|"partner"|"owner"|"elevate">("seller");
-  const [roleChosen,setRoleChosen] = useState(false);
+  const [roleChosen,setRoleChosen] = useState(true);
   const [signedIn,setSignedIn] = useState(false);
   const [availableRoles,setAvailableRoles] = useState<string[]>([]);
   const [checkingAccess,setCheckingAccess] = useState(false);
@@ -45,8 +45,8 @@ export default function AccountPage() {
   }
   useEffect(()=>{
     const requestedRole = new URLSearchParams(window.location.search).get("role");
-    if (requestedRole === "merchant") { window.location.replace("/hub/login"); return; }
-    if (requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner" || requestedRole === "elevate") { setAccountType(requestedRole); setRoleChosen(true); if (requestedRole === "owner") setEmail("luxolog@ekhayatech.co.za"); }
+    if (requestedRole === "merchant") { window.location.replace("https://hub.ekhayatech.co.za/login"); return; }
+    if (requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner" || requestedRole === "elevate") { setAccountType(requestedRole); setRoleChosen(true); if (requestedRole === "owner") setEmail("luxolog@ekhayatech.co.za"); } else { setAccountType("seller"); setRoleChosen(true); }
     const referral = new URLSearchParams(window.location.search).get("ref");
     if(referral) setReferralCode(referral.toUpperCase().replace(/[^A-Z0-9_-]/g,""));
     const params = new URLSearchParams(window.location.hash.replace(/^#/,""));
@@ -94,7 +94,7 @@ export default function AccountPage() {
       if(!anonKey) throw new Error("Account services are not configured. Please contact Ekhaya support.");
       if(mode==="signup" && !privacyAccepted) throw new Error("Please read and acknowledge the Privacy Notice before creating an account.");
       if(mode==="reset"){
-        const response=await fetch(supabaseUrl+"/auth/v1/recover?redirect_to="+encodeURIComponent(window.location.origin+"/account/"),{method:"POST",headers:{"Content-Type":"application/json","apikey":anonKey},body:JSON.stringify({email})});
+        const response=await fetch(supabaseUrl+"/auth/v1/recover?redirect_to="+encodeURIComponent(window.location.origin+"/account/?role="+accountType),{method:"POST",headers:{"Content-Type":"application/json","apikey":anonKey},body:JSON.stringify({email})});
         const data=await response.json().catch(()=>({}));
         if(!response.ok)throw new Error(data.msg??data.message??data.error_description??"Unable to send password reset email.");
         setMessage("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");
@@ -157,12 +157,8 @@ export default function AccountPage() {
       <p style={{color:"#079BD3",fontSize:10,fontWeight:800,letterSpacing:2}}>EKHAYA ACCOUNT ACCESS</p>
       <h1 style={{fontSize:30,fontWeight:700,margin:"8px 0 10px"}}>{signedIn?"Your Ekhaya accounts":mode==="signup"?"Create your seller account":mode==="reset"?"Reset your password":mode==="new-password"?"Choose a new password":mode==="accept-partner"?"Accept partner invitation":roleChosen?`Sign in to your ${accountType==="merchant"?"Hub merchant":accountType} account`:"Choose your account"}</h1>
       <p style={{color:"#60758A",fontSize:13,lineHeight:1.6}}>{signedIn?"Select an authorised workspace to continue.":roleChosen?(accountType==="merchant"?"Hub merchant access is not yet connected to this account page.":accountType==="seller"?"Access your Price Checker seller workspace.":accountType==="partner"?"Access your Ekhaya partner workspace.":accountType==="elevate"?"Access your Ekhaya Elevate marketing workspace.":"Restricted Ekhaya platform owner access."):"Select the account type you want to access."}</p>
-      {!signedIn&&!roleChosen&&mode!=="accept-partner"&&mode!=="reset"&&mode!=="new-password"&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(115px,1fr))",gap:9,margin:"18px 0"}}>
-        {([{id:"merchant",title:"Hub merchant",desc:"Online store workspace",icon:"🏪"},{id:"seller",title:"Seller",desc:"Marketplace searches",icon:"🛍️"},{id:"partner",title:"Partner",desc:"Referrals & commissions",icon:"🤝"},{id:"elevate",title:"Ekhaya Elevate",desc:"Marketing workspace",icon:"📈"},{id:"owner",title:"Owner",desc:"Platform administration",icon:"🔐"}] as const).map(item=><button key={item.id} type="button" onClick={()=>{if(item.id==="merchant"){window.location.href="/hub/login";return;}setAccountType(item.id);setRoleChosen(true);setMessage("");if(item.id!=="seller"&&mode==="signup")setMode("signin");}} style={{textAlign:"left",padding:12,borderRadius:10,border:accountType===item.id?"2px solid #079BD3":"1px solid #DCE8F1",background:accountType===item.id?"#EFF9FE":"#fff",color:"#071B31",cursor:"pointer"}}>
-          <span style={{fontSize:21}}>{item.icon}</span><strong style={{display:"block",fontSize:13,marginTop:6}}>{item.title}</strong><span style={{display:"block",fontSize:10,color:"#60758A",lineHeight:1.4,marginTop:4}}>{item.desc}</span>
-        </button>)}
-      </div>}
-      {!signedIn&&roleChosen&&mode==="signin"&&<button type="button" onClick={()=>{setRoleChosen(false);setMessage("");setMode("signin");}} style={{padding:"7px 0",margin:"0 0 8px",background:"transparent",border:0,color:"#079BD3",fontSize:12,fontWeight:700,cursor:"pointer"}}>← Back to account selection</button>}
+      {!signedIn&&mode!=="accept-partner"&&mode!=="reset"&&mode!=="new-password"&&<p style={{fontSize:11,color:"#60758A",margin:"12px 0 18px"}}>{accountType==="seller"?"Price Checker seller access":accountType==="owner"?"Private platform owner access":accountType==="partner"?"Partner workspace access":"Ekhaya Elevate access"} · This sign-in is only for this service.</p>}
+
       {signedIn&&<div style={{background:"#F4F8FC",border:"1px solid #DCE8F1",borderRadius:10,padding:14,marginBottom:14}}>
         <strong style={{fontSize:13}}>Your available accounts</strong>
         {checkingAccess?<p style={{fontSize:12,color:"#60758A",marginBottom:0}}>Checking your account permissions…</p>:<div style={{display:"grid",gap:8,marginTop:10}}>
