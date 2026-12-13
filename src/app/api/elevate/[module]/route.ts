@@ -336,10 +336,10 @@ export async function DELETE(request: NextRequest, context: Context) {
     const user = await requireElevateUser(request);
     const { module } = await context.params;
     if (!modules.has(module)) return NextResponse.json({ error: "Unknown Elevate module." }, { status: 404 });
-    if (module !== "usage") {
-      const denied = await requireElevateModuleAccess(user.id, module);
-      if (denied) return denied;
-    }
+    const denied = module === "usage"
+      ? await requireElevateSubscriptionAccess(user.id)
+      : await requireElevateModuleAccess(user.id, module);
+    if (denied) return denied;
     const id = request.nextUrl.searchParams.get("id") || "";
     if (!id) return NextResponse.json({ error: "Record ID is required." }, { status: 400 });
     const sql = elevateDb();
