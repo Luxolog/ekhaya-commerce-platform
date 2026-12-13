@@ -22,6 +22,7 @@ export default function ElevateProspectsPage() {
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const [shareReports,setShareReports]=useState<Record<string,{id:string;created_at:string;expires_at:string}[]>>({});
 
   const load=useCallback(async(t:string)=>{
     const response=await fetch("/api/elevate/prospects",{headers:{Authorization:"Bearer "+t},cache:"no-store"});
@@ -57,6 +58,22 @@ export default function ElevateProspectsPage() {
     }catch(e){setError(e instanceof Error?e.message:"Could not delete prospect.");}
   }
 
+  async function manageShares(item:Prospect){
+    try{
+      const response=await fetch("/api/elevate/prospects/"+item.id+"/share",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not load report links.");
+      setShareReports(v=>({...v,[item.id]:Array.isArray(data.reports)?data.reports:[]}));
+    }catch(e){setError(e instanceof Error?e.message:"Could not load report links.");}
+  }
+  async function revokeShare(item:Prospect,reportId:string){
+    if(!window.confirm("Revoke this public report link immediately?"))return;
+    try{
+      const response=await fetch("/api/elevate/prospects/"+item.id+"/share?report_id="+encodeURIComponent(reportId),{method:"DELETE",headers:{Authorization:"Bearer "+token}});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not revoke report link.");
+      await manageShares(item);setNotice("Share link revoked.");
+    }catch(e){setError(e instanceof Error?e.message:"Could not revoke report link.");}
+  }
+
   function edit(item:Prospect){
     setForm({name:item.name,website_url:item.website_url||"",email:item.email||"",phone:item.phone||"",industry:item.industry||"",location:item.location||"",stage:item.stage,lead_source:item.lead_source||"",estimated_value:item.estimated_value||"",notes:item.notes||"",next_follow_up_at:item.next_follow_up_at?new Date(item.next_follow_up_at).toISOString().slice(0,16):""});
     setEditing(item.id);window.scrollTo({top:0,behavior:"smooth"});
@@ -86,6 +103,6 @@ export default function ElevateProspectsPage() {
       <div style={{gridColumn:"1 / -1",display:"flex",gap:8,flexWrap:"wrap"}}><button disabled={saving||!token} style={{background:"#071B31",color:"#fff",border:0,padding:"12px 18px",borderRadius:7,fontWeight:800}}>{saving?"Saving…":editing?"Update prospect":"Add prospect"}</button>{editing&&<button type="button" onClick={()=>{setForm(empty);setEditing("");}} style={{background:"#fff",border:"1px solid #C9D7E3",padding:"12px 18px",borderRadius:7}}>Cancel</button>}</div>
     </form>
     <h2 style={{marginTop:30}}>Prospects ({items.length})</h2>
-    {loading?<p>Loading prospects…</p>:items.length===0?<p style={{color:"#60758A"}}>No prospects added yet.</p>:items.map(item=><article key={item.id} style={{...card,marginTop:10,display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div style={{minWidth:220,flex:1}}><strong>{item.name}</strong><p style={{color:"#60758A",fontSize:12,margin:"6px 0"}}>{item.stage.replaceAll("_"," ")} · {[item.industry,item.location].filter(Boolean).join(" · ")}</p><p style={{fontSize:13,margin:"4px 0"}}>{item.website_url||item.email||item.phone||"No contact details yet"}</p>{item.next_follow_up_at&&<small>Follow-up: {new Date(item.next_follow_up_at).toLocaleString()}</small>}</div><div style={{display:"flex",gap:8,alignItems:"start"}}><button onClick={()=>edit(item)} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Edit</button><button onClick={()=>void (async()=>{try{const response=await fetch("/api/elevate/prospects/"+item.id+"/share",{method:"POST",headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not create report.");const url=window.location.origin+data.url;await navigator.clipboard.writeText(url);setNotice("Shareable report link copied. It expires in 30 days.");}catch(e){setError(e instanceof Error?e.message:"Could not create report.");}})()} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Share report</button><button onClick={()=>void remove(item.id)} style={{border:"1px solid #E8C8C5",background:"#fff",color:"#9B2822",padding:"8px 12px",borderRadius:6}}>Delete</button></div></article>)}
+    {loading?<p>Loading prospects…</p>:items.length===0?<p style={{color:"#60758A"}}>No prospects added yet.</p>:items.map(item=><article key={item.id} style={{...card,marginTop:10,display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div style={{minWidth:220,flex:1}}><strong>{item.name}</strong><p style={{color:"#60758A",fontSize:12,margin:"6px 0"}}>{item.stage.replaceAll("_"," ")} · {[item.industry,item.location].filter(Boolean).join(" · ")}</p><p style={{fontSize:13,margin:"4px 0"}}>{item.website_url||item.email||item.phone||"No contact details yet"}</p>{item.next_follow_up_at&&<small>Follow-up: {new Date(item.next_follow_up_at).toLocaleString()}</small>}</div><div style={{display:"flex",gap:8,alignItems:"start"}}><button onClick={()=>edit(item)} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Edit</button><button onClick={()=>void (async()=>{try{const response=await fetch("/api/elevate/prospects/"+item.id+"/share",{method:"POST",headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not create report.");const url=window.location.origin+data.url;await navigator.clipboard.writeText(url);setNotice("Shareable report link copied. It expires in 30 days.");}catch(e){setError(e instanceof Error?e.message:"Could not create report.");}})()} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Share report</button><button onClick={()=>void manageShares(item)} style={{border:"1px solid #C9D7E3",background:"#fff",color:"#087FAE",padding:"8px 12px",borderRadius:6}}>Manage links</button><button onClick={()=>void remove(item.id)} style={{border:"1px solid #E8C8C5",background:"#fff",color:"#9B2822",padding:"8px 12px",borderRadius:6}}>Delete</button></div>{shareReports[item.id]&&<div style={{width:"100%",borderTop:"1px solid #DCE6EF",paddingTop:10}}><strong>Share links</strong>{shareReports[item.id].length===0?<p>No active or historical links.</p>:shareReports[item.id].map(link=><div key={link.id} style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center",padding:"7px 0",fontSize:12}}><span>Created {new Date(link.created_at).toLocaleString()} · Expires {new Date(link.expires_at).toLocaleString()}</span><button onClick={()=>void revokeShare(item,link.id)} style={{border:"1px solid #E8C8C5",background:"#fff",color:"#9B2822",padding:"6px 9px",borderRadius:6}}>Revoke</button></div>)}</div>}</article>)}
   </div></main>;
 }
