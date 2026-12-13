@@ -23,14 +23,14 @@ export default function ElevatePage() {
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "0 clamp(18px, 5vw, 64px)" }}>
       <header style={{ maxWidth: 1180, margin: "0 auto", padding: "24px 0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
         <Link href="/" style={{ color: "#071B31", textDecoration: "none", fontWeight: 900, letterSpacing: ".08em" }}>EKHAYA TECHNOLOGIES</Link>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}><Link href="/elevate/pricing/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>View plans & pricing →</Link><Link href="/account/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Ekhaya account →</Link></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}><Link href="/elevate/pricing/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>View plans & pricing →</Link><Link href="/account/?role=elevate" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Elevate sign in →</Link></div>
       </header>
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(54px, 9vw, 104px) 0 64px" }}>
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".2em", margin: "0 0 18px" }}>EKHAYA ELEVATE</p>
         <h1 style={{ maxWidth: 850, fontSize: "clamp(42px, 7vw, 76px)", lineHeight: 1.02, letterSpacing: "-.06em", margin: 0 }}>Make Your Brand <span style={{ color: "#079BD3" }}>Impossible to Ignore.</span></h1>
         <p style={{ maxWidth: 700, color: "#60758A", fontSize: 18, lineHeight: 1.8, margin: "24px 0 0" }}>One connected marketing workspace for South African businesses — from brand foundations and product facts to content planning, campaigns and measurable activity.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 30 }}>
-          <Link href="/account/" style={{ background: "#071B31", color: "#fff", padding: "14px 20px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Sign in to your Ekhaya account</Link>
+          <Link href="/account/?role=elevate" style={{ background: "#071B31", color: "#fff", padding: "14px 20px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Sign in to Ekhaya Elevate</Link>
           <Link href="/elevate/profile/" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Set up business profile</Link>
           <Link href="/elevate/content/" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Open AI Marketing Studio</Link>
           <span style={{ border: "1px solid #C8D7E4", color: "#40566B", padding: "13px 18px", borderRadius: 7, fontSize: 13 }}>14-day free trial · No card to start</span>

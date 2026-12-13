@@ -10,6 +10,7 @@ const primaryLinks = [
   { href: "/price-checker/", label: "Price Checker", key: "price-checker" },
   { href: "/solutions/", label: "Our Services", key: "services" },
   { href: "/contact/", label: "Contact Us", key: "contact" },
+  { href: "/partners/", label: "Become a Partner", key: "partners" },
 ];
 
 export default function SiteHeader({ active = "" }: { active?: string }) {
@@ -29,14 +30,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
             {link.label}
           </Link>
         ))}
-        <details className="site-nav-menu">
-          <summary className="site-nav-cta site-account-cta"><span>My Account</span><span className="site-nav-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="site-mega-panel site-account-panel">
-            <div className="site-mega-intro"><span className="site-mega-eyebrow">YOUR EKHAYA WORKSPACE</span><strong>Welcome back.</strong><p>Choose your dashboard.</p></div>
-            <Link className="site-account-option" href="/account/?role=owner"><span className="site-account-symbol">O</span><span><strong>Owner Dashboard</strong><small>Platform administration</small></span><b>→</b></Link>
-            <Link className="site-account-option" href="/account/?role=partner"><span className="site-account-symbol">P</span><span><strong>Partner Dashboard</strong><small>Partner workspace</small></span><b>→</b></Link>
-          </div>
-        </details>
+
       </nav>
       <NavMenuBehavior />
     </header>
