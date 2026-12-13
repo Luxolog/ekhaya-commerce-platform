@@ -21,3 +21,14 @@
 @media(max-width:600px){.site-brand img{width:82px;max-height:78px}.site-nav{gap:12px 15px}.site-nav a{font-size:11px}.site-nav .site-nav-account{padding:9px 12px}.site-footer{grid-template-columns:1fr}.site-footer nav{flex-wrap:wrap}.site-footer small{grid-column:auto}}
 
 .site-product-brand{display:flex;align-items:center;margin-left:14px;padding-left:14px;border-left:1px solid #dce8f1}.site-product-brand img{display:block;width:clamp(112px,14vw,176px);height:auto;max-height:42px;object-fit:contain}@media(max-width:760px){.site-product-brand{margin-left:8px;padding-left:8px}.site-product-brand img{width:118px;max-height:34px}}
+
+/* Owner dashboard executive layout */
+.owner-dashboard-layout{display:grid;grid-template-columns:240px minmax(0,1fr)}
+.owner-dashboard-sidebar{position:sticky;top:0;height:100vh;min-width:0}
+@media(max-width:760px){
+ .owner-dashboard-layout{grid-template-columns:minmax(0,1fr)}
+ .owner-dashboard-sidebar{position:relative!important;top:auto!important;height:auto!important;min-height:0!important;padding:16px!important}
+ .owner-dashboard-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .owner-dashboard-sidebar>div:first-child{padding-bottom:14px!important;margin-bottom:12px!important}
+ .owner-dashboard-sidebar>div:last-child{display:flex!important;flex-wrap:wrap}
+}
