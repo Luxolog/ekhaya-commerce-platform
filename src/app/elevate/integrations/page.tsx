@@ -88,7 +88,7 @@ export default function ElevateIntegrationsPage() {
     }
   }
 
-  return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
+  return <main className="elevate-workspace" style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
     <div style={{ maxWidth: 1000, margin: "0 auto" }}>
       <Link href="/elevate/" style={{ color: "#087FAE", fontWeight: 800, textDecoration: "none" }}>← Ekhaya Elevate</Link>
       <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em", marginTop: 28 }}>CONNECTED SERVICES</p>
