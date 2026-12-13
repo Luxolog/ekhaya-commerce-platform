@@ -1,15 +1,29 @@
+export const ELEVATE_SETUP_FEE_ZAR = 99;
+export const ELEVATE_MODULE_MONTHLY_PRICE_ZAR = 49;
 export const ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR = 199;
 
 export const ELEVATE_MODULES = [
-  { code: "ai_marketing", name: "AI Marketing Studio", description: "Create social posts, captions and promotions for your business.", monthlyPrice: 79 },
-  { code: "products_services", name: "Products & Services", description: "Keep the business and product details Elevate uses in your marketing.", monthlyPrice: 29 },
-  { code: "campaign_manager", name: "Campaign Manager", description: "Plan promotions, audiences, budgets and campaign dates.", monthlyPrice: 49 },
-  { code: "content_calendar", name: "Content Calendar", description: "Organise and review your upcoming marketing content.", monthlyPrice: 39 },
-  { code: "customer_manager", name: "Customer Manager", description: "Keep customer and enquiry details organised with consent controls.", monthlyPrice: 39 },
-  { code: "market_intelligence", name: "Market Intelligence", description: "Research your market and explore competitor information.", monthlyPrice: 79 },
-  { code: "marketing_automations", name: "Marketing Automations", description: "Set up approved reminders and repeatable marketing tasks.", monthlyPrice: 69 },
-  { code: "business_analytics", name: "Business Analytics", description: "Understand recorded website and marketing activity.", monthlyPrice: 49 },
-  { code: "google_integrations", name: "Google Integrations", description: "Connect supported Google business and website services.", monthlyPrice: 49 },
+  {
+    code: "marketing_content",
+    name: "Marketing & Content",
+    description: "AI Marketing Studio, Products & Services, and Content Calendar.",
+    features: ["AI Marketing Studio", "Products & Services", "Content Calendar"],
+    monthlyPrice: ELEVATE_MODULE_MONTHLY_PRICE_ZAR,
+  },
+  {
+    code: "campaigns_customers",
+    name: "Campaigns & Customers",
+    description: "Campaign Manager, Customer Manager, and Marketing Automations.",
+    features: ["Campaign Manager", "Customer Manager", "Marketing Automations"],
+    monthlyPrice: ELEVATE_MODULE_MONTHLY_PRICE_ZAR,
+  },
+  {
+    code: "intelligence_insights",
+    name: "Intelligence & Insights",
+    description: "Market Intelligence, Business Analytics, and Google Integrations.",
+    features: ["Market Intelligence", "Business Analytics", "Google Integrations"],
+    monthlyPrice: ELEVATE_MODULE_MONTHLY_PRICE_ZAR,
+  },
 ] as const;
 
 export type ElevateModuleCode = typeof ELEVATE_MODULES[number]["code"];
