@@ -64,12 +64,25 @@ export default function ProspectWebsites() {
     setError("");
     setResult(null);
     try {
+      const enteredWebsite = website.trim();
+      const normalizedWebsite = /^[a-z][a-z0-9+.-]*:\/\//i.test(enteredWebsite)
+        ? enteredWebsite
+        : `https://${enteredWebsite}`;
+      let parsedWebsite: URL;
+      try {
+        parsedWebsite = new URL(normalizedWebsite);
+      } catch {
+        throw new Error("Enter a valid public website address, for example www.example.co.za.");
+      }
+      if (!["http:", "https:"].includes(parsedWebsite.protocol) || !parsedWebsite.hostname.includes(".") || parsedWebsite.username || parsedWebsite.password) {
+        throw new Error("Enter a valid public website address, for example www.example.co.za.");
+      }
       const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
       if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ website_url: website, display_name: name }),
+        body: JSON.stringify({ website_url: parsedWebsite.toString(), display_name: name }),
       });
       const body = await response.json() as ProspectResponse & { error?: string };
       if (!response.ok) throw new Error(body.error || "Website could not be added.");
@@ -97,7 +110,7 @@ export default function ProspectWebsites() {
           </label>
           <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 800 }}>
             Public website URL
-            <input type="url" required value={website} onChange={event => setWebsite(event.target.value)} placeholder="https://example.co.za" style={{ border: "1px solid #C8D7E4", borderRadius: 7, padding: 12, font: "inherit" }} />
+            <input type="text" inputMode="url" autoComplete="url" required value={website} onChange={event => setWebsite(event.target.value)} placeholder="www.example.co.za or https://example.co.za" style={{ border: "1px solid #C8D7E4", borderRadius: 7, padding: 12, font: "inherit" }} />
           </label>
           <button disabled={busy} style={{ justifySelf: "start", border: 0, borderRadius: 7, padding: "12px 18px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{busy ? "Adding website…" : "Add prospect website"}</button>
           {error && <p role="alert" style={{ color: "#A12B2B" }}>{error}</p>}
