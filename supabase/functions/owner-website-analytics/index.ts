@@ -5,8 +5,8 @@ const headers = { "Content-Type": "application/json", "Cache-Control": "no-store
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
 type OwnerAuthConfig = { url: URL; key: string };
 function ownerAuthConfig(): OwnerAuthConfig | null {
-  const rawUrl = Deno.env.get("OWNER_AUTH_SUPABASE_URL");
-  const key = Deno.env.get("OWNER_AUTH_SUPABASE_PUBLISHABLE_KEY");
+  const rawUrl = Deno.env.get("OWNER_AUTH_SUPABASE_URL") ?? "https://itxxnhcjjiynrmivexcb.supabase.co";
+  const key = Deno.env.get("OWNER_AUTH_SUPABASE_PUBLISHABLE_KEY") ?? "sb_publishable_FnosMonQeHC4jso8Jv5tcA_AU_59M7t";
   if (!rawUrl || !key) return null;
   try {
     const url = new URL(rawUrl);
