@@ -10,7 +10,8 @@
     "cap:sync": "cap sync android",
     "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",
     "test:elevate:preview": "node scripts/elevate-preview-smoke.mjs",
-    "test:elevate:tracking-authz": "node scripts/elevate-tracking-authz-smoke.mjs"
+    "test:elevate:tracking-authz": "node scripts/elevate-tracking-authz-smoke.mjs",
+    "test:elevate:migrations": "node scripts/validate-elevate-migrations.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
