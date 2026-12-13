@@ -31,7 +31,7 @@ export async function getElevateStoreMemberships(
 
   const response = await fetch(
     url + "/rest/v1/store_memberships?select=store_id,role,store:stores(name,slug)&user_id=eq." +
-      encodeURIComponent(user.id) + "&store.status=neq.archived",
+      encodeURIComponent(user.id),
     {
       headers: { apikey: key, Authorization: "Bearer " + token, Accept: "application/json" },
       cache: "no-store",
