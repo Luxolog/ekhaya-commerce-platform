@@ -31,9 +31,9 @@ export async function GET(request: NextRequest) {
       sql\`
         SELECT
           count(*) FILTER (WHERE archived_at IS NULL)::int AS total,
-          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= date_trunc('day', now()))::int AS new_today,
+          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_today,
           count(*) FILTER (WHERE archived_at IS NULL AND created_at >= now() - interval '7 days')::int AS new_7d,
-          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= date_trunc('month', now()))::int AS new_month,
+          count(*) FILTER (WHERE archived_at IS NULL AND created_at >= (date_trunc('month', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_month,
           count(*) FILTER (WHERE archived_at IS NULL AND stage = 'converted')::int AS converted
         FROM elevate_prospects
       \`,
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       \`,
       sql\`
         SELECT c.module_code, c.display_name, c.monthly_price_zar,
-               count(s.id) FILTER (WHERE s.status = 'active')::int AS active_subscriptions
+               count(DISTINCT s.id) FILTER (WHERE s.status = 'active')::int AS active_subscriptions
         FROM elevate_module_catalog c
         LEFT JOIN elevate_subscription_modules sm ON sm.module_code = c.module_code
         LEFT JOIN elevate_subscriptions s ON s.id = sm.subscription_id
