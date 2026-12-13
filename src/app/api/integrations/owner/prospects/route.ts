@@ -1,0 +1,50 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { elevateDb } from "@/lib/elevate/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function GET(request: NextRequest) {
+  const secret = process.env.EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET;
+  if (!secret) return NextResponse.json({ error: "Owner integration is not configured." }, { status: 503 });
+
+  const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
+  const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
+  const signature = request.headers.get("x-ekhaya-signature") ?? "";
+  const seconds = Number(timestamp);
+  if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
+      Math.abs(Math.floor(Date.now() / 1000) - seconds) > 300 ||
+      !/^[0-9a-f-]{36}$/i.test(nonce)) {
+    return NextResponse.json({ error: "Invalid or expired integration signature." }, { status: 401 });
+  }
+
+  const pathnameAndSearch = request.nextUrl.pathname + request.nextUrl.search;
+  const expected = createHmac("sha256", secret)
+    .update(`${timestamp}.${nonce}.GET.${pathnameAndSearch}`)
+    .digest("hex");
+  if (!/^[a-f0-9]{64}$/i.test(signature) || signature.length !== expected.length ||
+      !Buffer.from(signature, "hex").equals(Buffer.from(expected, "hex"))) {
+    return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
+  }
+
+  const id = request.nextUrl.searchParams.get("id") ?? "";
+  if (!uuid.test(id)) return NextResponse.json({ error: "A valid prospect ID is required." }, { status: 400 });
+
+  try {
+    const sql = elevateDb();
+    const rows = await sql`
+      SELECT id, owner_user_id, name, website_url, email, phone, contact_person,
+             industry, location, notes, stage
+      FROM elevate_prospects
+      WHERE id = ${id} AND archived_at IS NULL
+      LIMIT 1
+    `;
+    if (!rows.length) return NextResponse.json({ error: "Prospect not found." }, { status: 404 });
+    return NextResponse.json({ success: true, prospect: rows[0] }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Unable to verify the Elevate prospect." }, { status: 503 });
+  }
+}
