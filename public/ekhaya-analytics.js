@@ -37,11 +37,11 @@
     var source = (utmSource || "").toLowerCase();
     if (source) return source.slice(0, 100);
     var h = (host || "").toLowerCase();
-    if (/facebook|fb\\.com|l\\.facebook/.test(h)) return "facebook";
+    if (/facebook|fb\.com|l\.facebook/.test(h)) return "facebook";
     if (/instagram/.test(h)) return "instagram";
     if (/tiktok/.test(h)) return "tiktok";
-    if (/whatsapp|wa\\.me/.test(h)) return "whatsapp";
-    if (/youtube|youtu\\.be/.test(h)) return "youtube";
+    if (/whatsapp|wa\.me/.test(h)) return "whatsapp";
+    if (/youtube|youtu\.be/.test(h)) return "youtube";
     if (/google|bing|yahoo|duckduckgo/.test(h)) return "organic_search";
     return h ? "referral" : "direct";
   }
