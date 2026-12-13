@@ -71,6 +71,11 @@ export async function GET(request: NextRequest) {
   if (!summaryUrl || !businessesUrl || !activityUrl || !secret) {
     return fail("The signed Ekhaya POS reporting connection is not configured.", 503);
   }
+  if (summaryUrl.pathname !== "/api/platform/owner-summary/v1" ||
+      businessesUrl.pathname !== "/api/platform/owner-businesses/v1" ||
+      activityUrl.pathname !== "/api/platform/owner-activity/v1") {
+    return fail("The Ekhaya POS reporting endpoint paths are invalid.", 503);
+  }
   if (new Set([summaryUrl.origin, businessesUrl.origin, activityUrl.origin]).size !== 1) {
     return fail("The Ekhaya POS reporting endpoints must use one trusted origin.", 503);
   }
