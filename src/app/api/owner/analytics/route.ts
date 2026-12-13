@@ -32,10 +32,12 @@ export async function GET(request: NextRequest) {
     const range = request.nextUrl.searchParams.get("range") ?? "7d";
     if (!["today", "7d", "30d", "mtd"].includes(range)) return error("Unsupported date range.", 400);
     const propertyId = request.nextUrl.searchParams.get("propertyId");
+    const scope = request.nextUrl.searchParams.get("scope") ?? "all";
+    if (scope !== "all" && scope !== "legacy") return error("Unsupported analytics scope.", 400);
     if (propertyId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(propertyId)) {
       return error("Invalid analytics property.", 400);
     }
-    const analyticsQuery = new URLSearchParams({ range });
+    const analyticsQuery = new URLSearchParams({ range, scope });
     if (propertyId) analyticsQuery.set("propertyId", propertyId);
 
     const response = await fetch(new URL("/functions/v1/owner-website-analytics?" + analyticsQuery.toString(), hubUrl), {
