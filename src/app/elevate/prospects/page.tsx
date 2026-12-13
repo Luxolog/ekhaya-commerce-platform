@@ -96,7 +96,7 @@ export default function ProspectWebsites() {
       if (!accessToken) throw new Error("Sign in to Ekhaya Elevate first.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
         body: JSON.stringify({ website_url: parsedWebsite.toString(), display_name: name }),
       });
       const body = await response.json() as ProspectResponse & { error?: string };
@@ -110,8 +110,6 @@ export default function ProspectWebsites() {
       setBusy(false);
     }
   }
-
-  if (!authReady) return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", display: "grid", placeItems: "center" }}>Checking your Ekhaya Elevate access…</main>;
 
   if (!authReady) return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", display: "grid", placeItems: "center" }}>Checking your Ekhaya Elevate access…</main>;
 
