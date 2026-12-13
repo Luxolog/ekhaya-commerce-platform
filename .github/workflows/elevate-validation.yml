@@ -3,15 +3,15 @@ name: Ekhaya Elevate Integration Validation
 on:
   push:
     branches:
-      - feature/ekhaya-elevate-ai-marketing
-      - integration/harden-owner-portal-auth-config
-      - integration/harden-shared-analytics-config
-      - integration/elevate-unified
-      - feat/elevate-modular-subscriptions
+      - '**'
   pull_request:
     branches:
       - main
-      - integration/elevate-unified
+  workflow_dispatch:
+
+concurrency:
+  group: elevate-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -19,16 +19,25 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout exact commit
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Record release identity
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch/ref: $GITHUB_REF"
+          echo "Commit: $GITHUB_SHA"
+          echo "Event: $GITHUB_EVENT_NAME"
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Validate Elevate migration identifiers and source integrity
         run: npm run test:elevate:migrations
       - name: Dependency audit summary
