@@ -28,9 +28,10 @@ export type ElevateAccessDecision = {
 };
 
 /**
- * Server-side subscription decision. A scheduled cancellation remains active
- * through its paid period. Missing subscription rows are grandfathered for
- * legacy customers until their existing billing records are reconciled.
+ * Server-side subscription decision. Cancellation is immediate: once a
+ * subscription is marked cancelled, all Elevate services and public business
+ * visibility are disabled. Missing subscription rows remain grandfathered
+ * only while legacy billing records are reconciled.
  */
 export async function getElevateAccessDecision(ownerUserId: string, feature?: string): Promise<ElevateAccessDecision> {
   const sql = elevateDb();
@@ -50,11 +51,7 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
   }
 
   const status = String(subscription.status ?? "pending");
-  const periodEnd = subscription.current_period_end ? new Date(String(subscription.current_period_end)) : null;
-  const cancellationEffective = Boolean(subscription.cancel_at_period_end) &&
-    (!periodEnd || periodEnd.getTime() <= Date.now());
-
-  if (status === "cancelled" || status === "expired" || cancellationEffective) {
+  if (status === "cancelled" || status === "expired") {
     return { allowed: false, reason: status === "expired" ? "expired" : "cancelled", subscriptionStatus: status, publicBusinessVisible: false };
   }
 
@@ -62,6 +59,7 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
     const graceDays = Number.isInteger(Number(process.env.ELEVATE_PAYMENT_GRACE_DAYS))
       ? Math.max(0, Math.min(30, Number(process.env.ELEVATE_PAYMENT_GRACE_DAYS)))
       : 7;
+    const periodEnd = subscription.current_period_end ? new Date(String(subscription.current_period_end)) : null;
     const graceEnd = periodEnd ? periodEnd.getTime() + graceDays * 86400000 : 0;
     const inGrace = graceEnd > Date.now();
     return { allowed: inGrace, reason: inGrace ? "past_due" : "expired", subscriptionStatus: status, publicBusinessVisible: inGrace };
