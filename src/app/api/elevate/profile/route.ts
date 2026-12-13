@@ -71,7 +71,7 @@ export async function PUT(request: NextRequest) {
     const selectedStore = memberships.find(store => store.store_id === storeId);
     if (!selectedStore) return NextResponse.json({ error: "You do not have access to the selected Ekhaya Hub business." }, { status: 403 });
     if (!["owner", "admin"].includes(selectedStore.role)) {
-      return NextResponse.json({ error: "Only a business owner or manager can connect this business to Elevate." }, { status: 403 });
+      return NextResponse.json({ error: "Only a business owner or admin can connect this business to Elevate." }, { status: 403 });
     }
     if (!selectedStore.store_name) {
       return NextResponse.json({ error: "The selected Hub business is missing its business name. Update it in Ekhaya Hub first." }, { status: 409 });
