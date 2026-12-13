@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
     const meta = user.app_metadata ?? {};
     if (!(meta.role === "owner" || meta.is_owner === true)) return error("Owner permission is required.", 403);
 
+    const now = new Date();
     const range = request.nextUrl.searchParams.get("range") ?? "7d";
     if (!["today", "7d", "30d", "mtd"].includes(range)) return error("Unsupported date range.", 400);
     const propertyId = request.nextUrl.searchParams.get("propertyId");
