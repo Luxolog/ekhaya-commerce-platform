@@ -28,10 +28,10 @@ export type ElevateAccessDecision = {
 };
 
 /**
- * Server-side subscription decision. Cancellation is immediate: once a
- * subscription is marked cancelled, all Elevate services and public business
- * visibility are disabled. Missing subscription rows remain grandfathered
- * only while legacy billing records are reconciled.
+ * Subscription access is independent of Hub and Price Checker.
+ * A scheduled cancellation retains access until the paid period ends.
+ * Missing subscription rows remain temporarily grandfathered for legacy
+ * customers until their historical billing commitments are reconciled.
  */
 export async function getElevateAccessDecision(ownerUserId: string, feature?: string): Promise<ElevateAccessDecision> {
   const sql = elevateDb();
@@ -51,6 +51,9 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
   }
 
   const status = String(subscription.status ?? "pending");
+  const periodEnd = subscription.current_period_end ? new Date(String(subscription.current_period_end)) : null;
+  const now = Date.now();
+
   if (status === "cancelled" || status === "expired") {
     return { allowed: false, reason: status === "expired" ? "expired" : "cancelled", subscriptionStatus: status, publicBusinessVisible: false };
   }
@@ -59,13 +62,20 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
     const graceDays = Number.isInteger(Number(process.env.ELEVATE_PAYMENT_GRACE_DAYS))
       ? Math.max(0, Math.min(30, Number(process.env.ELEVATE_PAYMENT_GRACE_DAYS)))
       : 7;
-    const periodEnd = subscription.current_period_end ? new Date(String(subscription.current_period_end)) : null;
-    const graceEnd = periodEnd ? periodEnd.getTime() + graceDays * 86400000 : 0;
-    const inGrace = graceEnd > Date.now();
+    const graceEnd = periodEnd && Number.isFinite(periodEnd.getTime())
+      ? periodEnd.getTime() + graceDays * 86400000
+      : 0;
+    const inGrace = graceEnd > now;
     return { allowed: inGrace, reason: inGrace ? "past_due" : "expired", subscriptionStatus: status, publicBusinessVisible: inGrace };
   }
 
   if (status !== "active") {
+    return { allowed: false, reason: "expired", subscriptionStatus: status, publicBusinessVisible: false };
+  }
+
+  // A cancellation scheduled for period end does not remove paid access early.
+  // An active record whose paid period has elapsed must no longer grant access.
+  if (periodEnd && Number.isFinite(periodEnd.getTime()) && periodEnd.getTime() <= now) {
     return { allowed: false, reason: "expired", subscriptionStatus: status, publicBusinessVisible: false };
   }
 
