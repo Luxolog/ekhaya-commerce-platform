@@ -97,6 +97,21 @@ export default function SAeChamberPartnerPage() {
     pending: commissions.filter(x => x.status === "pending" || x.status === "approved").reduce((n, x) => n + Number(x.commission_amount), 0),
     paid: commissions.filter(x => x.status === "paid").reduce((n, x) => n + Number(x.commission_amount), 0),
   }), [referrals, commissions]);
+  const partnerAnalytics = useMemo(() => {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const registeredThisMonth = referrals.filter(x => new Date(x.registered_at) >= monthStart).length;
+    const registeredLast30Days = referrals.filter(x => new Date(x.registered_at) >= thirtyDaysAgo).length;
+    const paidConversions = referrals.filter(x => x.first_paid_at).length;
+    const conversionRate = referrals.length ? Math.round((paidConversions / referrals.length) * 100) : 0;
+    const weekly = Array.from({ length: 8 }, (_, index) => {
+      const start = new Date(now); start.setDate(now.getDate() - (7 - index) * 7); start.setHours(0,0,0,0);
+      const end = new Date(start); end.setDate(start.getDate() + 7);
+      return { label: start.toLocaleDateString("en-ZA", { day: "numeric", month: "short" }), count: referrals.filter(x => { const d = new Date(x.registered_at); return d >= start && d < end; }).length };
+    });
+    return { registeredThisMonth, registeredLast30Days, paidConversions, conversionRate, weekly, peak: Math.max(1, ...weekly.map(x => x.count)) };
+  }, [referrals]);
 
   async function sendInvitation() {
     if (!session?.access_token || !inviteEmail.trim()) return;
@@ -122,7 +137,7 @@ export default function SAeChamberPartnerPage() {
 
   return <main style={{ minHeight: "100vh", background: "#F4F8FC", color: "#071B31", padding: "28px clamp(16px,4vw,56px) 60px" }}>
     <header style={{ maxWidth: 1240, margin: "0 auto 34px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", borderBottom: "1px solid #DCE8F1", paddingBottom: 18 }}>
-      <div><Link href="/" style={{ color: "#079BD3", fontWeight: 800, fontSize: 12, letterSpacing: 1 }}>EKHAYA TECHNOLOGIES</Link><div style={{ fontSize: 25, fontWeight: 800, marginTop: 7 }}>SA eChamber Partner Portal</div><div style={muted}>Referral performance · Commission transparency</div></div>
+      <div><Link href="/" style={{ color: "#079BD3", fontWeight: 800, fontSize: 12, letterSpacing: 1 }}>EKHAYA TECHNOLOGIES</Link><div style={{ fontSize: 25, fontWeight: 800, marginTop: 7 }}>SA eChamber Partner Portal</div><div style={muted}>Partner performance · Referral analytics</div></div>
       <div style={{ display: "flex", gap: 16, alignItems: "center" }}><Link href="/partners/" style={{ color: "#079BD3", fontWeight: 700, fontSize: 13 }}>Partner information</Link><button onClick={() => { localStorage.removeItem("ekhaya_session"); window.location.href = "/account/?role=partner"; }} style={{ border: "1px solid #DCE8F1", background: "#fff", borderRadius: 8, padding: "10px 14px", cursor: "pointer" }}>Sign out</button></div>
     </header>
     <section style={{ maxWidth: 1240, margin: "0 auto" }}>
@@ -137,8 +152,15 @@ export default function SAeChamberPartnerPage() {
         </div>
         <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>{(["overview","referrals","commissions","statements"] as const).map(x => <button key={x} onClick={() => setTab(x)} style={{ padding: "10px 15px", borderRadius: 8, border: "1px solid #DCE8F1", background: tab === x ? "#071B31" : "#fff", color: tab === x ? "#fff" : "#40566B", textTransform: "capitalize", fontWeight: 700, cursor: "pointer" }}>{x}</button>)}</nav>
         {tab === "overview" && <>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14, marginBottom: 18 }}>
+            {[["Total referred registrations", totals.registered],["First-payment conversions", partnerAnalytics.paidConversions],["Conversion rate", partnerAnalytics.conversionRate + "%"],["Registrations this month", partnerAnalytics.registeredThisMonth],["Registrations · last 30 days", partnerAnalytics.registeredLast30Days]].map(([label,value])=><article key={String(label)} style={card}><div style={muted}>{label}</div><div style={{ fontSize: 25, fontWeight: 800, marginTop: 12 }}>{value}</div></article>)}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.5fr) minmax(260px,1fr)", gap: 14, marginBottom: 18 }}>
+            <div style={card}><h2 style={{ fontSize: 18, marginTop: 0 }}>Referral registrations · 8-week trend</h2><p style={muted}>Weekly registrations attributed to your partner referral code.</p><div style={{ display: "grid", gridTemplateColumns: "repeat(8,minmax(0,1fr))", gap: 8, alignItems: "end", minHeight: 150 }}>{partnerAnalytics.weekly.map((w,i)=><div key={i} style={{ display: "flex", flexDirection: "column", justifyContent: "end", alignItems: "center", gap: 6, minWidth: 0 }}><strong style={{ fontSize: 11 }}>{w.count}</strong><div title={String(w.count)} style={{ width: "100%", maxWidth: 34, height: Math.max(5, Math.round((w.count / partnerAnalytics.peak) * 100)), background: "#079BD3", borderRadius: "5px 5px 0 0" }} /><span style={{ fontSize: 10, color: "#60758A", whiteSpace: "nowrap" }}>{w.label}</span></div>)}</div></div>
+            <div style={card}><h2 style={{ fontSize: 18, marginTop: 0 }}>Referral conversion</h2><p style={muted}>Progress from registration to first successful payment.</p><div style={{ fontSize: 34, fontWeight: 800, margin: "18px 0 8px" }}>{partnerAnalytics.conversionRate}%</div><div style={{ height: 10, borderRadius: 10, background: "#E8F0F6", overflow: "hidden" }}><div style={{ height: "100%", width: partnerAnalytics.conversionRate + "%", background: "#079BD3" }} /></div><p style={{ ...muted, marginTop: 10 }}>{partnerAnalytics.paidConversions} of {totals.registered} referred registrations have a first successful payment recorded.</p></div>
+          </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14, marginBottom: 18 }}>
-            {[["Registered sellers", totals.registered],["Active paying referred sellers",totals.paying],["Commission earned",money(totals.earned)],["Pending / approved",money(totals.pending)],["Commission paid",money(totals.paid)]].map(([label,value])=><article key={String(label)} style={card}><div style={muted}>{label}</div><div style={{ fontSize: 25, fontWeight: 800, marginTop: 12 }}>{value}</div></article>)}
+            {[["Commission earned",money(totals.earned)],["Pending / approved",money(totals.pending)],["Commission paid",money(totals.paid)]].map(([label,value])=><article key={String(label)} style={card}><div style={muted}>{label}</div><div style={{ fontSize: 23, fontWeight: 800, marginTop: 12 }}>{value}</div></article>)}
           </div>
           <div style={{ ...card, marginBottom: 18 }}><h2 style={{ fontSize: 18, marginTop: 0 }}>Commission schedule</h2><p style={muted}>First 3 months: launch accelerator. Thereafter: month-end active paying referred-seller band.</p><div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Active paying sellers","Beginner R49","Starter R99","Growth R149","Pro R199"].map(x=><th key={x} style={{ textAlign: "left", padding: 11, background: "#071B31", color: "#fff" }}>{x}</th>)}</tr></thead><tbody>{[["1–100","10%","12%","15%","15%"],["101–250","15%","15%","18%","18%"],["251–500","18%","18%","20%","20%"],["501+","20%","20%","20%","20%"]].map(row=><tr key={row[0]}>{row.map((v,i)=><td key={i} style={{ padding: 11, borderBottom: "1px solid #DCE8F1", fontWeight: i===0?700:500 }}>{v}</td>)}</tr>)}</tbody></table></div><p style={muted}>Launch accelerator: Beginner 13% · Starter 15% · Growth 18% · Pro 18%. Commission is based on qualifying amounts actually received, excluding refunds, reversals, chargebacks and failed payments.</p></div>
           <div style={card}><h2 style={{ fontSize: 18, marginTop: 0 }}>Latest commission activity</h2><CommissionTable rows={commissions.slice(0,6)} /></div>
