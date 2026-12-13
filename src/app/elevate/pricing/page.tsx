@@ -22,7 +22,7 @@ export default function ElevatePricingPage() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
+    <main className="elevate-workspace" style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
       <div style={{ maxWidth: 1040, margin: "0 auto" }}>
         <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontWeight: 800 }}>← Ekhaya Elevate</Link>
         <header style={{ padding: "48px 0 28px" }}>
