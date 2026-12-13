@@ -27,7 +27,7 @@ function publicHttps(value: unknown): URL | null {
 }
 async function authenticatedOwner(request: Request) {
   const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return { error: json({ error: "Owner sign-in is required." }, 401) };
+  if (!token) return { error: json({ error: "Ekhaya Elevate sign-in is required." }, 401) };
   const authConfig = ownerAuthConfig();
   if (!authConfig) return { error: json({ error: "Owner authentication is not configured." }, 503) };
   const response = await fetch(new URL("/auth/v1/user", authConfig.url), {
@@ -37,7 +37,7 @@ async function authenticatedOwner(request: Request) {
   if (!response.ok) return { error: json({ error: "Owner session is invalid or expired." }, 401) };
   const user = await response.json();
   const meta = user.app_metadata ?? {};
-  if (!(meta.role === "owner" || meta.is_owner === true)) return { error: json({ error: "Owner permission is required." }, 403) };
+  if (!user.email_confirmed_at) return { error: json({ error: "Verify your email address before using Ekhaya Elevate." }, 403) };
   return { user };
 }
 
