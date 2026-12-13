@@ -73,3 +73,81 @@
   .elevate-workspace{padding-left:14px !important;padding-right:14px !important}
   .elevate-workspace h1{font-size:clamp(28px,8vw,36px) !important}
 }
+
+
+/* Elevate module polish: consistent page rhythm, cards, forms and feedback */
+.elevate-workspace>div{width:100%}
+.elevate-workspace>div> a:first-child{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 12px;border:1px solid #D7E7F0;border-radius:999px;
+  background:rgba(255,255,255,.82);font-size:12px;font-weight:800;
+  text-decoration:none;color:#087FAE;
+}
+.elevate-workspace form{
+  gap:16px;
+}
+.elevate-workspace form[style*="background"]{
+  border:1px solid #DCE8F1 !important;
+  border-radius:16px !important;
+  box-shadow:0 12px 34px rgba(7,27,49,.055);
+}
+.elevate-workspace label{
+  color:#29445B;
+  line-height:1.5;
+}
+.elevate-workspace label>small{
+  color:#718397;
+}
+.elevate-workspace input:not([type=checkbox]):not([type=radio]),
+.elevate-workspace textarea,
+.elevate-workspace select{
+  min-height:44px;
+  padding:11px 13px !important;
+  background:#fff !important;
+  color:#071B31 !important;
+  font-size:14px;
+}
+.elevate-workspace textarea{min-height:104px;line-height:1.65}
+.elevate-workspace button{
+  min-height:42px;
+  border-radius:9px !important;
+  font-size:13px;
+}
+.elevate-workspace section[style*="border: 1px solid"],
+.elevate-workspace section[style*="border:\"1px solid"],
+.elevate-workspace article[style*="border: 1px solid"]{
+  border-color:#DCE8F1 !important;
+  border-radius:15px !important;
+}
+.elevate-workspace details{
+  background:#F8FBFD;
+  border-color:#DCE8F1 !important;
+  border-radius:12px !important;
+}
+.elevate-workspace summary{
+  color:#173A56;
+  padding:3px 0;
+}
+.elevate-workspace [role=alert]{
+  border:1px solid #F0CBC8;
+  background:#FFF5F4 !important;
+  color:#922F2A !important;
+}
+.elevate-workspace [role=status]{
+  border:1px solid #BFE6D2;
+  background:#F0FBF5 !important;
+  color:#17643C !important;
+}
+.elevate-workspace table{width:100%;border-collapse:separate;border-spacing:0}
+.elevate-workspace th{
+  background:#F1F7FA;color:#40566B;font-size:11px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.elevate-workspace td,.elevate-workspace th{padding:12px 14px;border-bottom:1px solid #E7EEF3}
+.elevate-workspace a:focus-visible,.elevate-workspace button:focus-visible{
+  outline:3px solid rgba(0,169,232,.35);outline-offset:3px;
+}
+@media(max-width:640px){
+  .elevate-workspace form[style*="background"]{padding:17px !important}
+  .elevate-workspace button{max-width:100%}
+}
