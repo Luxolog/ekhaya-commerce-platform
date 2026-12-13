@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     const audit = audits[0] as { website_url: string; final_url: string };
     const normalizeDomain = (value: string) => {
-      const host = new URL(value).hostname.toLowerCase().replace(/^www\\./, "");
+      const host = new URL(value).hostname.toLowerCase().replace(/^www\./, "");
       return host;
     };
     const requestedDomain = normalizeDomain(audit.website_url);
@@ -63,9 +63,9 @@ export async function POST(req: NextRequest) {
     // Google PageSpeed fetches the submitted URL from Google's infrastructure.
     // Require DNS TXT ownership verification before sending a prospect URL to
     // this remote crawler. A normal public audit remains available without it.
-    const verifiedSites = await sql\`SELECT id FROM elevate_tracking_sites
+    const verifiedSites = await sql`SELECT id FROM elevate_tracking_sites
       WHERE owner_user_id=${user.id} AND domain=${finalDomain} AND status IN ('active','paused')
-      LIMIT 1\`;
+      LIMIT 1`;
     if (!verifiedSites.length) {
       return NextResponse.json({
         error: "Verify domain ownership in Elevate Tracking before running Google PageSpeed. Public website audits remain available without domain verification.",
