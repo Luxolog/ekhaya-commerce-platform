@@ -3,14 +3,23 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
-const priceCheckerUrl = "https://itxxnhcjjiynrmivexcb.supabase.co";
-const priceCheckerKey = "sb_publishable_FnosMonQeHC4jso8Jv5tcA_AU_59M7t";
+type OwnerAuthConfig = { url: URL; key: string };
+function ownerAuthConfig(): OwnerAuthConfig | null {
+  const rawUrl = Deno.env.get("OWNER_AUTH_SUPABASE_URL");
+  const key = Deno.env.get("OWNER_AUTH_SUPABASE_PUBLISHABLE_KEY");
+  if (!rawUrl || !key) return null;
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return { url, key };
+  } catch { return null; }
+}
 
-async function owner(req: Request) {
+async function owner(req: Request, config: OwnerAuthConfig) {
   const token = (req.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return null;
-  const response = await fetch(new URL("/auth/v1/user", priceCheckerUrl), {
-    headers: { apikey: priceCheckerKey, Authorization: "Bearer " + token },
+  const response = await fetch(new URL("/auth/v1/user", config.url), {
+    headers: { apikey: config.key, Authorization: "Bearer " + token },
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) return null;
@@ -21,7 +30,9 @@ async function owner(req: Request) {
 }
 
 Deno.serve(async (req: Request) => {
-  const user = await owner(req);
+  const authConfig = ownerAuthConfig();
+  if (!authConfig) return json({ error: "Owner authentication service is not configured." }, 503);
+  const user = await owner(req, authConfig);
   if (!user) return json({ error: "Owner sign-in is required." }, 401);
   const url = Deno.env.get("SUPABASE_URL");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
