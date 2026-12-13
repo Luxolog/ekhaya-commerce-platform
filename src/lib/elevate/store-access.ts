@@ -3,7 +3,7 @@ import { ElevateUser } from "@/lib/elevate/auth";
 
 export type ElevateStoreMembership = {
   store_id: string;
-  role: "owner" | "admin" | "staff";
+  role: "owner" | "admin" | "manager" | "staff";
   store_name: string | null;
   store_description: string | null;
   store_slug: string | null;
@@ -30,7 +30,7 @@ export async function getElevateStoreMemberships(
   if (!token || !url || !key || !UUID.test(user.id)) throw new Error("STORE_MEMBERSHIP_LOOKUP_FAILED");
 
   const response = await fetch(
-    url + "/rest/v1/store_memberships?select=store_id,role,store:stores(name,slug)&user_id=eq." +
+    url + "/rest/v1/store_members?select=store_id,role,store:stores(name,slug,description,logo_url,support_email,support_phone)&user_id=eq." +
       encodeURIComponent(user.id),
     {
       headers: { apikey: key, Authorization: "Bearer " + token, Accept: "application/json" },
@@ -43,24 +43,24 @@ export async function getElevateStoreMemberships(
   const rows = await response.json() as {
     store_id?: string;
     role?: string;
-    store?: { name?: string; slug?: string } | null;
+    store?: { name?: string; slug?: string; description?: string | null; logo_url?: string | null; support_email?: string | null; support_phone?: string | null } | null;
   }[];
   if (!Array.isArray(rows)) throw new Error("STORE_MEMBERSHIP_LOOKUP_FAILED");
 
   const byStore = new Map<string, ElevateStoreMembership>();
   for (const row of rows) {
     if (!row.store_id || !UUID.test(row.store_id) ||
-      !["owner", "admin", "staff"].includes(row.role || "") ||
+      !["owner", "admin", "manager", "staff"].includes(row.role || "") ||
       !row.store) continue;
     byStore.set(row.store_id, {
       store_id: row.store_id,
       role: row.role as ElevateStoreMembership["role"],
       store_name: typeof row.store.name === "string" ? row.store.name : null,
-      store_description: null,
+      store_description: typeof row.store.description === "string" ? row.store.description : null,
       store_slug: typeof row.store.slug === "string" ? row.store.slug : null,
-      logo_url: null,
-      support_email: null,
-      support_phone: null,
+      logo_url: typeof row.store.logo_url === "string" ? row.store.logo_url : null,
+      support_email: typeof row.store.support_email === "string" ? row.store.support_email : null,
+      support_phone: typeof row.store.support_phone === "string" ? row.store.support_phone : null,
     });
   }
   return [...byStore.values()];
