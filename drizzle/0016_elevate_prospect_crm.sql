@@ -74,3 +74,27 @@ DROP TRIGGER IF EXISTS elevate_prospect_reports_immutable_update ON elevate_pros
 CREATE TRIGGER elevate_prospect_reports_immutable_update
 BEFORE UPDATE ON elevate_prospect_reports
 FOR EACH ROW EXECUTE FUNCTION prevent_elevate_prospect_report_snapshot_update();
+
+CREATE OR REPLACE FUNCTION create_elevate_prospect_report(
+  p_prospect_id uuid,
+  p_owner_user_id text,
+  p_audit_id uuid,
+  p_title varchar,
+  p_snapshot jsonb
+)
+RETURNS TABLE(id uuid,version integer,title varchar,created_at timestamptz,audit_id uuid,snapshot jsonb)
+LANGUAGE plpgsql
+AS $$
+DECLARE next_version integer;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_owner_user_id || ':' || p_prospect_id::text, 0));
+  SELECT COALESCE(MAX(r.version),0)+1 INTO next_version
+    FROM elevate_prospect_reports r
+    WHERE r.prospect_id=p_prospect_id AND r.owner_user_id=p_owner_user_id;
+  RETURN QUERY
+    INSERT INTO elevate_prospect_reports(prospect_id,owner_user_id,audit_id,version,title,snapshot)
+    VALUES(p_prospect_id,p_owner_user_id,p_audit_id,next_version,p_title,p_snapshot)
+    RETURNING elevate_prospect_reports.id,elevate_prospect_reports.version,elevate_prospect_reports.title,
+      elevate_prospect_reports.created_at,elevate_prospect_reports.audit_id,elevate_prospect_reports.snapshot;
+END;
+$$;
