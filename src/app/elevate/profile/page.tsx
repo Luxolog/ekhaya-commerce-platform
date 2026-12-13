@@ -146,8 +146,8 @@ export default function ElevateProfilePage() {
     <main className="elevate-workspace" style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
       <div style={{ maxWidth: 900, margin: "0 auto" }}>
         <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>← Ekhaya Elevate</Link>
-        <h1 style={{ fontSize: 36, letterSpacing: "-.04em", margin: "24px 0 8px" }}>Your business profile</h1>
-        <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 26px" }}>Give Elevate accurate information about your business. Elevate-created marketing must use these facts and must not invent product claims, prices or credentials.</p>
+        <p style={{ margin: "26px 0 8px", color: "#087FAE", fontSize: 10, fontWeight: 900, letterSpacing: ".18em" }}>BUILD YOUR FOUNDATION</p><h1 style={{ fontSize: "clamp(32px,5vw,44px)", letterSpacing: "-.045em", margin: "8px 0" }}>Your business profile</h1>
+        <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 26px" }}>Add the details that make your business unique. Elevate uses the information you approve to keep your marketing and business insights relevant and accurate.</p>
         {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 13, borderRadius: 7 }}>{error}</p>}
         {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 13, borderRadius: 7 }}>{notice}</p>}
         {loading ? <p>Loading your profile…</p> : !token ? <Link href="/account/" style={{ display: "inline-block", marginTop: 10, background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontWeight: 800 }}>Sign in</Link> : (
@@ -173,8 +173,8 @@ export default function ElevateProfilePage() {
             </div>
             <label style={label}>Brand positioning<textarea rows={2} maxLength={1500} style={field} value={profile.brand_positioning} onChange={e => update("brand_positioning", e.target.value)} placeholder="What should customers remember about your brand?" /></label>
             <label style={label}>Brand guidelines<textarea rows={3} maxLength={3000} style={field} value={profile.brand_guidelines} onChange={e => update("brand_guidelines", e.target.value)} placeholder="Visual, language and messaging rules for your brand." /></label>
-            <label style={label}>Social links (JSON object)<textarea rows={3} style={field} value={profile.social_links} onChange={e => update("social_links", e.target.value)} placeholder='{"facebook":"https://...","instagram":"https://..."}' /></label>
-            <label style={label}>Marketing preferences (JSON object)<textarea rows={3} style={field} value={profile.marketing_preferences} onChange={e => update("marketing_preferences", e.target.value)} placeholder='{"channels":["facebook","whatsapp"],"cadence":"3 posts per week"}' /></label>
+            <label style={label}>Social media links (enter as a JSON object)<textarea rows={3} style={field} value={profile.social_links} onChange={e => update("social_links", e.target.value)} placeholder='{"facebook":"https://...","instagram":"https://..."}' /></label>
+            <label style={label}>Marketing preferences (enter as a JSON object)<textarea rows={3} style={field} value={profile.marketing_preferences} onChange={e => update("marketing_preferences", e.target.value)} placeholder='{"channels":["facebook","whatsapp"],"cadence":"3 posts per week"}' /></label>
             <label style={label}>Who are your target customers?<textarea rows={2} maxLength={1000} style={field} value={profile.target_customers} onChange={e => update("target_customers", e.target.value)} /></label>
             <label style={label}>Target markets (comma separated)<input style={field} value={profile.target_markets.join(", ")} onChange={e => update("target_markets", e.target.value.split(",").map(x => x.trim()).filter(Boolean).slice(0,30))} /></label>
             <label style={label}>Brand voice and personality<textarea rows={2} maxLength={1000} style={field} value={profile.brand_voice} onChange={e => update("brand_voice", e.target.value)} placeholder="e.g. confident, friendly, professional, proudly South African" /></label>
