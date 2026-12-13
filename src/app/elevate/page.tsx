@@ -1,4 +1,9 @@
 import Link from "next/link";
+import {
+  ELEVATE_MODULES,
+  ELEVATE_SETUP_FEE_ZAR,
+  ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR,
+} from "@/lib/elevate/subscriptions";
 
 const modules = [
   { number: "01", name: "Business Profile", detail: "Your brand, business details, positioning and approved facts.", href: "/elevate/profile/", status: "Profile setup" },
@@ -23,7 +28,7 @@ export default function ElevatePage() {
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "0 clamp(18px, 5vw, 64px)" }}>
       <header style={{ maxWidth: 1180, margin: "0 auto", padding: "24px 0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
         <Link href="/" style={{ color: "#071B31", textDecoration: "none", fontWeight: 900, letterSpacing: ".08em" }}>EKHAYA TECHNOLOGIES</Link>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}><Link href="/elevate/pricing/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>View plans & pricing →</Link><Link href="/account/?role=elevate" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Elevate sign in →</Link></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}><a href="#pricing" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Plans & pricing ↓</a><Link href="/account/?role=elevate" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Elevate sign in →</Link></div>
       </header>
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(54px, 9vw, 104px) 0 64px" }}>
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".2em", margin: "0 0 18px" }}>EKHAYA ELEVATE</p>
@@ -49,13 +54,32 @@ export default function ElevatePage() {
           </Link>)}
         </div>
       </section>
-      <section style={{ maxWidth: 1180, margin: "0 auto", padding: "34px 0 72px", borderTop: "1px solid #D9E4ED", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 24 }}>
-        <div><p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>SIMPLE PRICING</p><h2 style={{ fontSize: 34, margin: "8px 0" }}>One plan. All the tools.</h2><p style={{ color: "#60758A", lineHeight: 1.7, fontSize: 14 }}>Start with a 14-day trial. Activate when you are ready. Recurring billing requires your explicit authorisation.</p></div>
-        <div style={{ background: "#071B31", color: "#fff", borderRadius: 12, padding: 26 }}>
-          <p style={{ color: "#00A9E8", fontSize: 11, fontWeight: 900, letterSpacing: ".16em" }}>EKHAYA ELEVATE</p>
-          <div style={{ fontSize: 42, fontWeight: 900, letterSpacing: "-.05em" }}>R99 <span style={{ fontSize: 14, fontWeight: 600, color: "#C5D7E5" }}>/ month</span></div>
-          <p style={{ color: "#C5D7E5", fontSize: 14, lineHeight: 1.7 }}>R199 once-off activation after your free trial. No payment details required to begin the 14-day trial.</p>
+
+      <section id="pricing" style={{ maxWidth: 1180, margin: "0 auto", padding: "42px 0 76px", borderTop: "1px solid #D9E4ED", scrollMarginTop: 24 }}>
+        <div style={{ maxWidth: 760, marginBottom: 28 }}>
+          <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em" }}>CLEAR, FLEXIBLE PRICING</p>
+          <h2 style={{ fontSize: "clamp(32px, 4.5vw, 48px)", letterSpacing: "-.05em", margin: "8px 0 12px" }}>Choose the tools your business needs.</h2>
+          <p style={{ color: "#60758A", lineHeight: 1.8, fontSize: 15, margin: 0 }}>Start with one module at R49 per month, combine modules as you grow, or choose all three for one complete subscription.</p>
         </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 245px), 1fr))", gap: 16, alignItems: "stretch" }}>
+          {ELEVATE_MODULES.map(module => <article key={module.code} style={{ display: "flex", flexDirection: "column", background: "#fff", border: "1px solid #DCE6EF", borderRadius: 13, padding: 24 }}>
+            <h3 style={{ fontSize: 21, margin: 0 }}>{module.name}</h3>
+            <p style={{ color: "#60758A", lineHeight: 1.7, fontSize: 13, minHeight: 66, margin: "10px 0 14px" }}>{module.description}</p>
+            <ul style={{ color: "#344B60", fontSize: 13, lineHeight: 1.9, paddingLeft: 20, margin: "0 0 22px" }}>{module.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+            <div style={{ marginTop: "auto", fontSize: 30, fontWeight: 900 }}>R{module.monthlyPrice}<span style={{ fontSize: 13, fontWeight: 600, color: "#60758A" }}> / month</span></div>
+          </article>)}
+          <article style={{ display: "flex", flexDirection: "column", background: "#071B31", color: "#fff", borderRadius: 13, padding: 24 }}>
+            <p style={{ color: "#00A9E8", fontSize: 11, fontWeight: 900, letterSpacing: ".15em", margin: 0 }}>ALL THREE MODULES</p>
+            <h3 style={{ fontSize: 26, margin: "12px 0 6px" }}>Elevate Complete</h3>
+            <div style={{ fontSize: 42, fontWeight: 900 }}>R{ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR}<span style={{ fontSize: 14, color: "#C5D7E5" }}> / month</span></div>
+            <p style={{ color: "#C5D7E5", lineHeight: 1.7, fontSize: 13 }}>All nine tools across Marketing & Content, Campaigns & Customers, and Intelligence & Insights — in one complete subscription.</p>
+            <Link href="/account/?role=elevate" style={{ display: "block", textAlign: "center", marginTop: "auto", border: "1px solid #6BCBF0", color: "#fff", textDecoration: "none", padding: 13, borderRadius: 7, fontWeight: 800 }}>Get started →</Link>
+          </article>
+        </div>
+        <div style={{ background: "#E8F4FA", border: "1px solid #D3E7F1", borderRadius: 10, padding: "18px 20px", marginTop: 18 }}>
+          <p style={{ color: "#071B31", fontSize: 13, lineHeight: 1.7, margin: 0 }}><strong>Once-off setup fee: R{ELEVATE_SETUP_FEE_ZAR}.</strong> This is charged once, separately from your monthly subscription. Business Profile and basic business setup remain free. AI usage is included within plan quotas.</p>
+        </div>
+        <p style={{ color: "#60758A", fontSize: 11, lineHeight: 1.7, marginTop: 14 }}>A 14-day free trial is available. Subscription checkout and recurring billing will only be enabled when payment setup is ready and you explicitly authorise a payment.</p>
       </section>
       <footer style={{ maxWidth: 1180, margin: "0 auto", borderTop: "1px solid #D9E4ED", padding: "24px 0 36px", color: "#60758A", fontSize: 12 }}>Ekhaya Technologies · Practical digital tools for growing businesses.</footer>
     </main>
