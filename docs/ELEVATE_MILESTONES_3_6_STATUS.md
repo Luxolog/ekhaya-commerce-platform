@@ -65,3 +65,6 @@ Required before acceptance:
 ## Current release status
 
 Not release-ready. The implementation is committed to `integration/elevate-unified`; migrations are files only and have not been applied. No deployment or production data change has been performed. CI runs on earlier commits are not evidence for the latest branch head; final acceptance requires green checks on one identical final commit.
+
+
+Prospect tracking remains disabled until DNS TXT ownership is verified. After verification, the property is activated only for consent-gated events; the same verified property authorizes PageSpeed remote scans.
