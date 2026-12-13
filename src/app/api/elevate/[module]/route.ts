@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { elevateDb } from "@/lib/elevate/db";
 import { elevateMonthlyRequestLimit, elevatePerMinuteRequestLimit } from "@/lib/elevate/usage";
 
@@ -29,6 +30,10 @@ export async function GET(request: NextRequest, context: Context) {
     const user = await requireElevateUser(request);
     const { module } = await context.params;
     if (!modules.has(module)) return NextResponse.json({ error: "Unknown Elevate module." }, { status: 404 });
+    if (module !== "usage") {
+      const denied = await requireElevateModuleAccess(user.id, module);
+      if (denied) return denied;
+    }
     const sql = elevateDb();
 
     if (module === "products") {
@@ -98,6 +103,8 @@ export async function POST(request: NextRequest, context: Context) {
     const user = await requireElevateUser(request);
     const { module } = await context.params;
     if (!modules.has(module) || ["analytics", "usage"].includes(module)) return NextResponse.json({ error: "This module does not accept new records." }, { status: 405 });
+    const denied = await requireElevateModuleAccess(user.id, module);
+    if (denied) return denied;
     const body = await readBody(request);
     const sql = elevateDb();
 
@@ -203,6 +210,11 @@ export async function PATCH(request: NextRequest, context: Context) {
   try {
     const user = await requireElevateUser(request);
     const { module } = await context.params;
+    if (!modules.has(module)) return NextResponse.json({ error: "Unknown Elevate module." }, { status: 404 });
+    if (module !== "usage") {
+      const denied = await requireElevateModuleAccess(user.id, module);
+      if (denied) return denied;
+    }
     const body = await readBody(request);
     const id = text(body.id, 80);
     if (!id) return NextResponse.json({ error: "Record ID is required." }, { status: 400 });
@@ -323,6 +335,11 @@ export async function DELETE(request: NextRequest, context: Context) {
   try {
     const user = await requireElevateUser(request);
     const { module } = await context.params;
+    if (!modules.has(module)) return NextResponse.json({ error: "Unknown Elevate module." }, { status: 404 });
+    if (module !== "usage") {
+      const denied = await requireElevateModuleAccess(user.id, module);
+      if (denied) return denied;
+    }
     const id = request.nextUrl.searchParams.get("id") || "";
     if (!id) return NextResponse.json({ error: "Record ID is required." }, { status: 400 });
     const sql = elevateDb();
