@@ -12,14 +12,8 @@ export async function POST(request: NextRequest) {
     const sql = elevateDb();
     const rows = await sql`
       UPDATE elevate_subscriptions
-      SET cancel_at_period_end = CASE
-            WHEN current_period_end IS NOT NULL AND current_period_end > now() THEN true
-            ELSE false
-          END,
-          status = CASE
-            WHEN current_period_end IS NOT NULL AND current_period_end > now() THEN status
-            ELSE 'cancelled'
-          END,
+      SET cancel_at_period_end = false,
+          status = 'cancelled',
           updated_at = now()
       WHERE owner_user_id = ${user.id}
         AND status IN ('active', 'past_due')
@@ -29,24 +23,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No active Elevate subscription was found to cancel." }, { status: 404 });
     }
     const subscription = rows[0];
+    const effectiveAt = new Date().toISOString();
     await sql`
       INSERT INTO elevate_subscription_events (subscription_id, owner_user_id, event_type, details)
       VALUES (
         ${subscription.id}::uuid,
         ${user.id},
-        ${subscription.cancel_at_period_end ? "cancellation_scheduled" : "subscription_cancelled"},
-        ${JSON.stringify({ effectiveAt: subscription.current_period_end ?? new Date().toISOString() })}::jsonb
+        "subscription_cancelled",
+        ${JSON.stringify({ effectiveAt, previousPeriodEnd: subscription.current_period_end ?? null })}::jsonb
       )
     `;
     const access = await getElevateAccessDecision(user.id);
     return NextResponse.json({
       success: true,
-      cancellation: subscription.cancel_at_period_end ? "scheduled" : "effective",
-      effectiveAt: subscription.current_period_end ?? null,
+      cancellation: "effective",
+      effectiveAt,
       access,
-      message: subscription.cancel_at_period_end
-        ? "Your subscription will remain active until the end of the paid period."
-        : "Your subscription is cancelled and Elevate access is now suspended.",
+      message: "Your subscription is cancelled immediately. Your business profile is no longer publicly visible and all Elevate services are suspended.",
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
