@@ -60,8 +60,8 @@ export async function POST(request: NextRequest) {
     if (followUp && (!followUpDate || Number.isNaN(followUpDate.getTime()))) return NextResponse.json({error:"Enter a valid follow-up date."},{status:400});
     const sql = elevateDb();
     const rows = await sql`
-      INSERT INTO elevate_prospects (owner_user_id,name,website_url,normalized_domain,email,phone,industry,location,stage,lead_source,estimated_value,notes,next_follow_up_at)
-      VALUES (${user.id},${name},${website},${domain},${nullable(body.email,254)},${nullable(body.phone,40)},${nullable(body.industry,120)},${nullable(body.location,180)},${stage},${nullable(body.lead_source,80)},${estimated},${nullable(body.notes,10000)},${followUpDate?.toISOString() ?? null})
+      INSERT INTO elevate_prospects (owner_user_id,name,website_url,normalized_domain,email,phone,whatsapp,contact_person,industry,location,stage,lead_source,estimated_value,notes,next_follow_up_at)
+      VALUES (${user.id},${name},${website},${domain},${nullable(body.email,254)},${nullable(body.phone,40)},${nullable(body.whatsapp,40)},${nullable(body.contact_person,160)},${nullable(body.industry,120)},${nullable(body.location,180)},${stage},${nullable(body.lead_source,80)},${estimated},${nullable(body.notes,10000)},${followUpDate?.toISOString() ?? null})
       RETURNING *
     `;
     return NextResponse.json({item:rows[0]},{status:201});
@@ -87,7 +87,7 @@ export async function PATCH(request: NextRequest) {
     if (followUp && (!followUpDate || Number.isNaN(followUpDate.getTime()))) return NextResponse.json({error:"Enter a valid follow-up date."},{status:400});
     const sql = elevateDb();
     const rows = await sql`
-      UPDATE elevate_prospects SET name=${name},website_url=${website},normalized_domain=${domain},email=${nullable(body.email,254)},phone=${nullable(body.phone,40)},industry=${nullable(body.industry,120)},location=${nullable(body.location,180)},stage=${stage},lead_source=${nullable(body.lead_source,80)},estimated_value=${estimated},notes=${nullable(body.notes,10000)},next_follow_up_at=${followUpDate?.toISOString() ?? null},updated_at=now()
+      UPDATE elevate_prospects SET name=${name},website_url=${website},normalized_domain=${domain},email=${nullable(body.email,254)},phone=${nullable(body.phone,40)},whatsapp=${nullable(body.whatsapp,40)},contact_person=${nullable(body.contact_person,160)},industry=${nullable(body.industry,120)},location=${nullable(body.location,180)},stage=${stage},lead_source=${nullable(body.lead_source,80)},estimated_value=${estimated},notes=${nullable(body.notes,10000)},next_follow_up_at=${followUpDate?.toISOString() ?? null},updated_at=now()
       WHERE id=${id} AND owner_user_id=${user.id} RETURNING *
     `;
     if (!rows.length) return NextResponse.json({error:"Prospect not found."},{status:404});
