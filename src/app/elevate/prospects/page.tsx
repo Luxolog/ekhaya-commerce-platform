@@ -7,6 +7,7 @@ type ProspectProperty = {
   display_name: string;
   canonical_url: string;
   tracking_status: string;
+  public_key: string;
 };
 type ProspectResponse = {
   property?: ProspectProperty;
@@ -19,6 +20,15 @@ export default function ProspectWebsites() {
   const [result, setResult] = useState<ProspectResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const trackingSnippet = result?.property ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${result.property.public_key}" defer></script>` : "";
+
+  async function copySnippet() {
+    if (!trackingSnippet || !navigator.clipboard) return;
+    await navigator.clipboard.writeText(trackingSnippet);
+    setCopied(true);
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
