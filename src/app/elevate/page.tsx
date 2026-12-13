@@ -73,7 +73,6 @@ const workspaces = [
 
 const utilityLinks = [
   { name: "Google Integrations", detail: "Connect optional Google services", href: "/elevate/integrations/" },
-  { name: "AI Usage & Limits", detail: "View monthly allowance and usage", href: "/elevate/usage/" },
   { name: "Plans & Pricing", detail: "Compare subscriptions", href: "#pricing" },
 ];
 
