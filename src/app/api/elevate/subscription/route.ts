@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { elevateDb } from "@/lib/elevate/db";
 import { ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR, ELEVATE_SETUP_FEE_ZAR } from "@/lib/elevate/subscriptions";
+import { getElevateAccessDecision } from "@/lib/elevate/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,12 +23,14 @@ export async function GET(request: NextRequest) {
           GROUP BY s.id
           LIMIT 1`
     ]);
+    const access = await getElevateAccessDecision(user.id);
     return NextResponse.json({
       currency: "ZAR",
       completeMonthlyPrice: ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR,
       setupFee: ELEVATE_SETUP_FEE_ZAR,
       modules,
       subscription: subscriptions[0] ?? null,
+      access,
       checkoutAvailable: false,
       message: "You can review the available modules and prices. Subscription checkout will be enabled after payment approval and testing."
     }, { headers: { "Cache-Control": "private, no-store" } });
