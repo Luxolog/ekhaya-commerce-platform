@@ -7,7 +7,15 @@ type EventInput = { event_type: "page_view" | "service_click"; service_key?: str
 const CONSENT_KEY = "ekhaya_analytics_consent";
 const VISITOR_KEY = "ekhaya_analytics_visitor";
 const SESSION_KEY = "ekhaya_analytics_session";
-const uuid = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+function uuid(): string | null {
+  if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") return null;
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+  return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+}
 
 function serviceFromLink(anchor: HTMLAnchorElement): string {
   const href = (anchor.getAttribute("href") || "").toLowerCase();
@@ -32,8 +40,13 @@ export default function AnalyticsTracker() {
     if (consent !== "accepted") return;
     let visitor = localStorage.getItem(VISITOR_KEY);
     if (!visitor) { visitor = uuid(); localStorage.setItem(VISITOR_KEY, visitor); }
+    if (!visitor) return;
     let session = sessionStorage.getItem(SESSION_KEY);
-    if (!session) { session = uuid(); sessionStorage.setItem(SESSION_KEY, session); }
+    if (!session) {
+      session = uuid() ?? undefined;
+      if (!session) return;
+      sessionStorage.setItem(SESSION_KEY, session);
+    }
     const params = new URLSearchParams(window.location.search);
     const attributionKey = "ekhaya_analytics_attribution";
     const savedAttribution = localStorage.getItem(attributionKey);
@@ -48,13 +61,15 @@ export default function AnalyticsTracker() {
     }
     const send = async (event: EventInput) => {
       try {
+        const eventId = uuid();
+        if (!eventId) return;
         await fetch("/api/analytics/events", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           keepalive: true,
           body: JSON.stringify({
             ...event,
-            event_id: uuid(),
+            event_id: eventId,
             visitor_id: visitor,
             session_id: session,
             page_path: window.location.pathname,
