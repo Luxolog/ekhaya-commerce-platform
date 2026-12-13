@@ -180,6 +180,7 @@ as $verify$
      where p.property_kind = 'elevate_prospect'
        and p.owner_user_id = p_owner_user_id
        and p.verified_at is not null
+       and p.tracking_status in ('pending_consent','active','paused')
        and regexp_replace(lower(split_part(p.canonical_url, '/', 3)), '^www\.', '') =
            regexp_replace(lower(p_domain), '^www\.', '')
   );
