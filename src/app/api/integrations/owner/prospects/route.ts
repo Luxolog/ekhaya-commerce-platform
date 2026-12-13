@@ -31,10 +31,22 @@ export async function GET(request: NextRequest) {
   }
 
   const id = request.nextUrl.searchParams.get("id") ?? "";
-  if (!uuid.test(id)) return NextResponse.json({ error: "A valid prospect ID is required." }, { status: 400 });
+  const list = request.nextUrl.searchParams.get("list") === "1";
 
   try {
     const sql = elevateDb();
+    if (list) {
+      const rows = await sql`
+        SELECT id, owner_user_id, name, website_url, email, phone, contact_person,
+               industry, location, notes, stage, created_at
+        FROM elevate_prospects
+        WHERE archived_at IS NULL
+        ORDER BY created_at DESC
+        LIMIT 100
+      `;
+      return NextResponse.json({ success: true, prospects: rows }, { headers: { "Cache-Control": "no-store" } });
+    }
+    if (!uuid.test(id)) return NextResponse.json({ error: "A valid prospect ID is required." }, { status: 400 });
     const rows = await sql`
       SELECT id, owner_user_id, name, website_url, email, phone, contact_person,
              industry, location, notes, stage
