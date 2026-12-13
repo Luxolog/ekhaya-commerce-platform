@@ -32,15 +32,23 @@ export default function AccountPage() {
     const userResponse=await fetch(supabaseUrl+"/auth/v1/user",{headers,cache:"no-store"});
     if(!userResponse.ok) throw new Error("Your sign-in session has expired. Please sign in again.");
     const user=await userResponse.json();
-    const partnerResponse=await fetch(supabaseUrl+"/rest/v1/partner_programs?select=id&partner_user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers,cache:"no-store"});
+    const [profileResponse,partnerResponse]=await Promise.all([
+      fetch(supabaseUrl+"/rest/v1/profiles?select=id&id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers,cache:"no-store"}),
+      fetch(supabaseUrl+"/rest/v1/partner_programs?select=id,status,login_blocked_at&partner_user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers,cache:"no-store"})
+    ]);
+    if(!profileResponse.ok) throw new Error("Could not verify your Price Checker seller permissions.");
     if(!partnerResponse.ok) throw new Error("Could not verify your partner permissions. Please contact Ekhaya support.");
+    const profiles=await profileResponse.json();
     const partners=await partnerResponse.json();
-    const roles=["seller"];
-    if(Array.isArray(partners)&&partners.length) roles.push("partner");
+    const roles:string[]=[];
+    // A Price Checker role exists only when this user has a seller profile.
+    if(Array.isArray(profiles)&&profiles.length) roles.push("seller");
+    // Partner access requires an active, unblocked partner assignment.
+    if(Array.isArray(partners)&&partners.some((p:{status?:string;login_blocked_at?:string|null})=>p.status==="active"&&!p.login_blocked_at)) roles.push("partner");
     const app=user.app_metadata??{};
-    if(app.role==="owner"||app.is_owner===true) roles.push("owner");
-    // Any authenticated Ekhaya account may enter its Elevate workspace; this does not grant owner administration rights.
-    roles.push("elevate");
+    // Owner and Elevate access are explicit server-managed grants, never inferred from authentication alone.
+    if(app.role==="owner"||app.is_owner===true||Array.isArray(app.roles)&&app.roles.includes("owner")) roles.push("owner");
+    if(app.role==="elevate"||Array.isArray(app.roles)&&app.roles.includes("elevate")) roles.push("elevate");
     return roles;
   }
   useEffect(()=>{
