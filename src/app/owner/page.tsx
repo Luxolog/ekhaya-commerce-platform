@@ -187,7 +187,16 @@ export default function EkhayaOwnerDashboard() {
 
   const total = data?.totals;
 
-  return <main style={shell}>
+  return <main style={{minHeight:"100vh",background:"#F4F7FB",color:"#101B31",fontFamily:"Arial,sans-serif",display:"grid",gridTemplateColumns:"240px minmax(0,1fr)"}}>
+    <aside style={{background:"linear-gradient(180deg,#0D1B33 0%,#142344 100%)",color:"#fff",padding:"24px 14px",minHeight:"100vh",position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,padding:"0 8px 28px",borderBottom:"1px solid #30415D",marginBottom:22}}><span style={{fontSize:28}}>🏠</span><div><div style={{fontSize:20,fontWeight:900,letterSpacing:"-.6px"}}>Ekhaya</div><div style={{fontSize:11,color:"#B9C7D9"}}>Technologies</div></div></div>
+      <div style={{fontSize:9,fontWeight:900,letterSpacing:2,color:"#8295B1",padding:"0 10px 10px"}}>OWNER WORKSPACE</div>
+      <nav aria-label="Owner dashboard sections" style={{display:"grid",gap:5}}>
+        {OWNER_TABS.map(x=><button key={x} aria-current={tab===x?"page":undefined} onClick={()=>navigateToTab(x)} style={{display:"flex",alignItems:"center",gap:10,textAlign:"left",padding:"11px 12px",borderRadius:9,border:0,background:tab===x?"#23477E":"transparent",color:tab===x?"#fff":"#D6DFEB",fontWeight:750,fontSize:12,cursor:"pointer",textTransform:"capitalize"}}><span style={{width:18,fontSize:15,textAlign:"center"}}>{x==="overview"?"⌂":x==="customer activity"?"♧":x==="api usage"?"▥":x==="website analytics"?"⌁":x==="commissions"?"▤":x==="partners"?"♧":"◈"}</span>{x==="activity"?"Partner activity":x}</button>)}
+      </nav>
+      <div style={{borderTop:"1px solid #30415D",marginTop:22,paddingTop:16,display:"grid",gap:10}}><Link href="/owner/users/" style={{color:"#D6DFEB",fontSize:12,fontWeight:700,textDecoration:"none",padding:"7px 10px"}}>Users</Link><Link href="/owner/cache/" style={{color:"#D6DFEB",fontSize:12,fontWeight:700,textDecoration:"none",padding:"7px 10px"}}>Cache controls</Link><Link href="/price-checker/" style={{color:"#D6DFEB",fontSize:12,fontWeight:700,textDecoration:"none",padding:"7px 10px"}}>Price Checker</Link></div>
+    </aside>
+    <div style={{padding:"24px clamp(16px,3vw,42px) 48px",minWidth:0}}>
     <header style={{ maxWidth: 1440, margin: "0 auto 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", borderBottom: "1px solid #DDE6EF", paddingBottom: 18 }}>
       <div><div style={{ color: "#078FC4", fontWeight: 800, fontSize: 11, letterSpacing: 2 }}>EKHAYA TECHNOLOGIES</div><h1 style={{ fontSize: 30, margin: "7px 0 4px" }}>Owner Dashboard</h1><div style={small}>Live business analytics · Customers · Revenue · Website traffic</div></div>
       <nav style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
@@ -207,10 +216,7 @@ export default function EkhayaOwnerDashboard() {
           <div style={small}>Live service data · Last refreshed {when(data.generated_at)}</div>
           <div style={{ ...small, color: "#16835D", fontWeight: 700 }}>Owner-only data access</div>
         </div>
-        <nav aria-label="Owner dashboard sections" style={{ position: "sticky", top: 0, zIndex: 30, display: "flex", flexWrap: "wrap", gap: 8, margin: "0 0 18px", padding: "12px 0", background: "#F3F6FA", borderBottom: "1px solid #DDE6EF" }}>
-          {OWNER_TABS.map(x => <button key={x} aria-current={tab === x ? "page" : undefined} onClick={() => navigateToTab(x)} style={{ padding: "10px 15px", borderRadius: 8, border: tab === x ? "1px solid #10243A" : "1px solid #DDE6EF", background: tab === x ? "#10243A" : "#fff", color: tab === x ? "#fff" : "#3C5368", textTransform: "capitalize", fontWeight: 700, cursor: "pointer" }}>{x === "activity" ? "Partner activity" : x}</button>)}
-        </nav>
-        {tab === "overview" && <OwnerOverviewPanel partners={total.partners} priceCheckerSellers={total.sellers} priceCheckerRevenue={total.price_checker_revenue_zar} />}
+       {tab === "overview" && <OwnerOverviewPanel partners={total.partners} priceCheckerSellers={total.sellers} priceCheckerRevenue={total.price_checker_revenue_zar} />}
 
         {tab === "sellers" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All registered sellers and accounts</h2><p style={small}>Private owner view of every registered account, subscription, referral attribution and seller usage.</p><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Seller","Email","Plan","Subscription","Account","Partner","Searches","Failures","Last search","Payments","Joined","Last sign-in"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.sellers.filter(s=>s.role!=="owner").map(s=><tr key={s.id}><td style={td}><b>{s.display_name || "Seller"}</b><div style={small}>{s.id}</div></td><td style={td}>{s.email || "—"}</td><td style={td}>{s.plan_code}</td><td style={td}>{s.subscription_status}</td><td style={td}>{s.account_status}</td><td style={td}>{s.partner_name || "Direct"}</td><td style={td}>{s.searches}</td><td style={td}>{s.search_failures}</td><td style={td}>{when(s.last_search)}</td><td style={td}>{s.payments_count} · {money(s.payments_total)}</td><td style={td}>{when(s.created_at)}</td><td style={td}>{when(s.last_sign_in_at)}</td></tr>)}</tbody></table>{!data.sellers.some(s=>s.role!=="owner") && <p style={small}>No seller accounts found.</p>}</div>}
 
@@ -343,5 +349,6 @@ export default function EkhayaOwnerDashboard() {
       </>}
       <footer style={{ ...small, marginTop: 24, textAlign: "center" }}>Ekhaya Owner Dashboard · Permanent administration portal · Data is restricted to authorised owner accounts</footer>
     </section>
+    </div>
   </main>;
 }
