@@ -9,8 +9,19 @@ const corsHeaders = (origin: string) => ({ ...noStore, "Access-Control-Allow-Ori
 const allowedEvents = new Set(["page_view", "service_click"]);
 const allowedServices = new Set(["ekhaya_hub", "ekhaya_pos", "price_checker", "digital_solutions", "other"]);
 
-function fail(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status, headers: noStore });
+function fail(message: string, status: number, headers: Record<string, string> = noStore) {
+  return NextResponse.json({ error: message }, { status, headers });
+}
+function requestOrigin(request: NextRequest): string | null {
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+  try { const parsed = new URL(origin); return parsed.protocol === "https:" ? parsed.origin : null; }
+  catch { return null; }
+}
+export function OPTIONS(request: NextRequest) {
+  const origin = requestOrigin(request);
+  if (!origin || !allowedOrigins.has(origin)) return fail("Analytics origin is not allowed.", 403);
+  return new NextResponse(null, { status: 204, headers: corsHeaders(origin) });
 }
 function clean(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
@@ -28,7 +39,7 @@ export async function POST(request: NextRequest) {
   if (origin && host && new URL(origin).host !== host && !allowedOrigins.has(origin)) return fail("Origin not allowed.", 403);
   const responseHeaders = origin && allowedOrigins.has(origin) ? corsHeaders(origin) : noStore;
   const length = Number(request.headers.get("content-length") || 0);
-  if (length > 4096) return fail("Event payload is too large.", 413);
+  if (length > 4096) return fail("Event payload is too large.", 413, responseHeaders);
 
   const baseUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const anonKey = process.env.HUB_SUPABASE_ANON_KEY;
