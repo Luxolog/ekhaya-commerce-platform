@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
                count(DISTINCT s.id) FILTER (WHERE s.status = 'active')::int AS active_subscriptions,
                count(DISTINCT s.id) FILTER (WHERE s.status IN ('past_due','pending'))::int AS attention_subscriptions,
                count(DISTINCT s.id) FILTER (WHERE s.status IN ('cancelled','expired'))::int AS inactive_subscriptions,
-               COALESCE(sum(DISTINCT s.monthly_amount_zar) FILTER (WHERE s.status = 'active'), 0)::numeric AS active_monthly_revenue
+               COALESCE(sum(s.monthly_amount_zar) FILTER (WHERE s.status = 'active'), 0)::numeric AS active_monthly_revenue
         FROM users u LEFT JOIN elevate_subscriptions s ON s.owner_user_id = u.id::text
       `
     ]);
