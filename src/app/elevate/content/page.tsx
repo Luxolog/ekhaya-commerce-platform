@@ -1,4 +1,5 @@
 "use client";
+import ElevateWorkspaceNav from "@/components/ElevateWorkspaceNav";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
@@ -95,6 +96,7 @@ export default function ElevateContentPage() {
   return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
     <div style={{ maxWidth: 1000, margin: "0 auto" }}>
       <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>← Ekhaya Elevate</Link>
+      <ElevateWorkspaceNav />
       <h1 style={{ fontSize: 36, letterSpacing: "-.04em", margin: "24px 0 8px" }}>AI Marketing Studio</h1>
       <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 24px" }}>Create marketing drafts using your saved brand profile. Nothing is automatically published or sent.</p>
       {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 13, borderRadius: 7 }}>{error}</p>}
