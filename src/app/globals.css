@@ -32,3 +32,6 @@
  .owner-dashboard-sidebar>div:first-child{padding-bottom:14px!important;margin-bottom:12px!important}
  .owner-dashboard-sidebar>div:last-child{display:flex!important;flex-wrap:wrap}
 }
+
+
+.site-footer-bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.site-footer-owner-link{color:#91A1AF;font-size:9px;font-weight:500;text-decoration:none;opacity:.72}.site-footer-owner-link:hover{color:#079BD3;opacity:1;text-decoration:underline}
