@@ -61,31 +61,6 @@ export async function POST(req: NextRequest) {
         error: "This website redirects to a different domain. Verify the destination domain in Elevate Tracking before running PageSpeed.",
       }, { status: 403 });
     }
-    // Google PageSpeed fetches the submitted URL from Google's infrastructure.
-    // Require DNS TXT ownership verification before sending a prospect URL to
-    // this remote crawler. A normal public audit remains available without it.
-    const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
-    const hubKey = process.env.HUB_SUPABASE_SERVICE_ROLE_KEY;
-    if (!hubUrl || !hubKey) {
-      return NextResponse.json({ error: "Hub domain verification service is not configured." }, { status: 503 });
-    }
-    const verificationResponse = await fetch(new URL("/rest/v1/rpc/is_elevate_prospect_domain_verified", hubUrl), {
-      method: "POST",
-      headers: { apikey: hubKey, Authorization: "Bearer " + hubKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_owner_user_id: user.id, p_domain: finalDomain }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!verificationResponse.ok) {
-      return NextResponse.json({ error: "Domain verification could not be checked." }, { status: 503 });
-    }
-    const domainVerified = await verificationResponse.json();
-    if (domainVerified !== true) {
-      return NextResponse.json({
-        error: "Verify domain ownership in the Elevate prospect workspace before running Google PageSpeed. Public website audits remain available without domain verification.",
-      }, { status: 403 });
-    }
-
     // Atomic hourly quota: concurrent requests cannot all pass a count-then-call check.
     const quota = await sql`INSERT INTO elevate_performance_limits(owner_user_id,window_start,request_count)
       VALUES(${user.id},date_trunc('hour',now()),1)
