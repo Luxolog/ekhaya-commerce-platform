@@ -76,7 +76,7 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
   // A cancellation scheduled for period end does not remove paid access early.
   // An active record whose paid period has elapsed must no longer grant access.
   if (periodEnd && Number.isFinite(periodEnd.getTime()) && periodEnd.getTime() <= now) {
-    return { allowed: false, reason: "expired", subscriptionStatus: status, publicBusinessVisible: false };
+    return { allowed: false, reason: "expired", subscriptionStatus: status, publicBusinessVisible: true };
   }
 
   if (feature) {
