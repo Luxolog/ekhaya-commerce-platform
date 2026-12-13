@@ -7,7 +7,7 @@ const fail = (message: string, status: number) => NextResponse.json({ error: mes
 
 async function forward(request: NextRequest, method: "POST" | "PATCH") {
   const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token) return fail("Owner sign-in is required.", 401);
+  if (!token) return fail("Ekhaya Elevate sign-in is required.", 401);
   const url = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const key = process.env.HUB_SUPABASE_ANON_KEY;
   if (!url || !key) return fail("Elevate analytics service is not configured.", 503);

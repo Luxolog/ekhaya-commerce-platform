@@ -1,6 +1,7 @@
 "use client";
+import ElevateWorkspaceNav from "@/components/ElevateWorkspaceNav";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type ProspectProperty = {
@@ -21,12 +22,28 @@ type ProspectResponse = {
 
 export default function ProspectWebsites() {
   const [website, setWebsite] = useState("");
+  const [authReady, setAuthReady] = useState(false);
+  const [accessToken, setAccessToken] = useState("");
   const [name, setName] = useState("");
   const [result, setResult] = useState<ProspectResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [verifying, setVerifying] = useState(false);
+
+  useEffect(() => {
+    try {
+      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      if (!session?.access_token) {
+        window.location.replace("/account/?role=elevate");
+        return;
+      }
+      setAccessToken(session.access_token);
+      setAuthReady(true);
+    } catch {
+      window.location.replace("/account/?role=elevate");
+    }
+  }, []);
 
   const trackingSnippet = result?.property && result.property.tracking_status !== "not_installed" ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${result.property.public_key}" defer></script>` : "";
 
@@ -35,11 +52,10 @@ export default function ProspectWebsites() {
     setVerifying(true);
     setError("");
     try {
-      const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
-      if (!session?.access_token) throw new Error("Owner sign-in is required.");
+      if (!accessToken) throw new Error("Ekhaya Elevate sign-in is required.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
         body: JSON.stringify({ property_id: result.property.id }),
       });
       const body = await response.json() as ProspectResponse & { error?: string };
@@ -64,12 +80,24 @@ export default function ProspectWebsites() {
     setError("");
     setResult(null);
     try {
-      const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
-      if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
+      const enteredWebsite = website.trim();
+      const normalizedWebsite = /^[a-z][a-z0-9+.-]*:\/\//i.test(enteredWebsite)
+        ? enteredWebsite
+        : `https://${enteredWebsite}`;
+      let parsedWebsite: URL;
+      try {
+        parsedWebsite = new URL(normalizedWebsite);
+      } catch {
+        throw new Error("Enter a valid public website address, for example www.example.co.za.");
+      }
+      if (!["http:", "https:"].includes(parsedWebsite.protocol) || !parsedWebsite.hostname.includes(".") || parsedWebsite.username || parsedWebsite.password) {
+        throw new Error("Enter a valid public website address, for example www.example.co.za.");
+      }
+      if (!accessToken) throw new Error("Sign in to Ekhaya Elevate first.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ website_url: website, display_name: name }),
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ website_url: parsedWebsite.toString(), display_name: name }),
       });
       const body = await response.json() as ProspectResponse & { error?: string };
       if (!response.ok) throw new Error(body.error || "Website could not be added.");
@@ -83,10 +111,13 @@ export default function ProspectWebsites() {
     }
   }
 
+  if (!authReady) return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", display: "grid", placeItems: "center" }}>Checking your Ekhaya Elevate access…</main>;
+
   return (
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px clamp(18px,5vw,64px)" }}>
       <div style={{ maxWidth: 900, margin: "0 auto" }}>
         <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontWeight: 800 }}>← Ekhaya Elevate</Link>
+      <ElevateWorkspaceNav />
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em", marginTop: 42 }}>ELEVATE · PROSPECT INTELLIGENCE</p>
         <h1 style={{ fontSize: "clamp(34px,6vw,56px)", letterSpacing: "-.05em", margin: "8px 0" }}>Assess a business website.</h1>
         <p style={{ maxWidth: 680, color: "#60758A", lineHeight: 1.8 }}>Add a public website as a prospect. This creates a separate analytics property; it does not grant access to private visitor statistics.</p>
@@ -97,7 +128,7 @@ export default function ProspectWebsites() {
           </label>
           <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 800 }}>
             Public website URL
-            <input type="url" required value={website} onChange={event => setWebsite(event.target.value)} placeholder="https://example.co.za" style={{ border: "1px solid #C8D7E4", borderRadius: 7, padding: 12, font: "inherit" }} />
+            <input type="text" inputMode="url" autoComplete="url" required value={website} onChange={event => setWebsite(event.target.value)} placeholder="www.example.co.za or https://example.co.za" style={{ border: "1px solid #C8D7E4", borderRadius: 7, padding: 12, font: "inherit" }} />
           </label>
           <button disabled={busy} style={{ justifySelf: "start", border: 0, borderRadius: 7, padding: "12px 18px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{busy ? "Adding website…" : "Add prospect website"}</button>
           {error && <p role="alert" style={{ color: "#A12B2B" }}>{error}</p>}
