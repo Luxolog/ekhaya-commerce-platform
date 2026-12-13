@@ -48,7 +48,7 @@ export default function AccountPage() {
     const app=user.app_metadata??{};
     // Owner and Elevate access are explicit server-managed grants, never inferred from authentication alone.
     if(app.role==="owner"||app.is_owner===true||Array.isArray(app.roles)&&app.roles.includes("owner")) roles.push("owner");
-    if(app.role==="elevate"||Array.isArray(app.roles)&&app.roles.includes("elevate")||user.email_confirmed_at) roles.push("elevate");
+    if((app.role==="elevate"||Array.isArray(app.roles)&&app.roles.includes("elevate"))||(user.user_metadata?.product==="elevate"&&Boolean(user.email_confirmed_at))) roles.push("elevate");
     return roles;
   }
   useEffect(()=>{
