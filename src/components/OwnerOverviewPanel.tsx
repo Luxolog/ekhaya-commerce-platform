@@ -24,14 +24,16 @@ export default function OwnerOverviewPanel({partners,priceCheckerSellers,priceCh
   const session=JSON.parse(sessionStorage.getItem("ekhaya_owner_session")??"null");
   const token=session?.access_token as string|undefined;
   if(!token){const error="Owner sign-in is required.";setHub({data:null,error});setPos({data:null,error});setElevate({data:null,error});setTraffic({data:null,error});setLoading(false);setRefreshing(false);return;}
-  const results=await Promise.allSettled([
+  const [hubResult,posResult,elevateResult,trafficResult]=await Promise.allSettled([
    getJson<Hub>("/api/owner/hub",token),
    getJson<Pos>("/api/owner/pos",token),
    getJson<Elevate>("/api/owner/elevate",token),
    getJson<Traffic>("/api/owner/analytics?range="+encodeURIComponent(range)+"&scope=all",token)
   ]);
-  const apply=<T,>(r:PromiseSettledResult<T>,setter:(v:Source<T>)=>void)=>setter(r.status==="fulfilled"?{data:r.value,error:""}:{data:null,error:r.reason instanceof Error?r.reason.message:"Reporting source unavailable."});
-  apply(results[0],setHub);apply(results[1],setPos);apply(results[2],setElevate);apply(results[3],setTraffic);
+  setHub(hubResult.status==="fulfilled"?{data:hubResult.value,error:""}:{data:null,error:hubResult.reason instanceof Error?hubResult.reason.message:"Hub report unavailable."});
+  setPos(posResult.status==="fulfilled"?{data:posResult.value,error:""}:{data:null,error:posResult.reason instanceof Error?posResult.reason.message:"POS report unavailable."});
+  setElevate(elevateResult.status==="fulfilled"?{data:elevateResult.value,error:""}:{data:null,error:elevateResult.reason instanceof Error?elevateResult.reason.message:"Elevate report unavailable."});
+  setTraffic(trafficResult.status==="fulfilled"?{data:trafficResult.value,error:""}:{data:null,error:trafficResult.reason instanceof Error?trafficResult.reason.message:"Website analytics unavailable."});
   setLoading(false);setRefreshing(false);
  },[range]);
  useEffect(()=>{void load();},[load]);
