@@ -16,13 +16,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     }
 
     const sql = elevateDb();
-    const rows = await sql`SELECT id,domain,verification_token,store_id
+    const rows = await sql`SELECT id,domain,verification_token,store_id,owner_user_id
       FROM elevate_tracking_sites
       WHERE id=${id} AND (owner_user_id=${user.id} OR store_id IS NOT NULL)
       LIMIT 1`;
     if (!rows.length) return NextResponse.json({ error: "Tracking site not found." }, { status: 404 });
 
-    const site = rows[0] as { id: string; domain: string; verification_token: string; store_id: string | null };
+    const site = rows[0] as { id: string; domain: string; verification_token: string; store_id: string | null; owner_user_id: string };
     if (site.store_id) {
       if (!await canManageElevateStore(request, user, site.store_id)) {
         return NextResponse.json({ error: "Only store owners and admins can verify this tracking domain." }, { status: 403 });
