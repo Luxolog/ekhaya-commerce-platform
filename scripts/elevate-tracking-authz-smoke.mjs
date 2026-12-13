@@ -74,5 +74,6 @@ if (prospectId && foreignProspectId) {
 } else {
   console.log("SKIP prospect CRM isolation checks — set ELEVATE_TEST_PROSPECT_ID and ELEVATE_TEST_FOREIGN_PROSPECT_ID.");
 }
-\nconsole.log("\nTracking authorization smoke tests: " + (failed ? "FAILED (" + failed + ")" : "PASSED") + ".");
+
+console.log("\nTracking authorization smoke tests: " + (failed ? "FAILED (" + failed + ")" : "PASSED") + ".");
 if (failed) process.exit(1);
