@@ -8,6 +8,7 @@ on:
       - integration/harden-shared-analytics-config
       - integration/elevate-unified
       - feat/elevate-modular-subscriptions
+      - feat/elevate-prospect-analytics-no-dns
   pull_request:
     branches:
       - main
