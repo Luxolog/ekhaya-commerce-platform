@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { elevateDb } from "@/lib/elevate/db";
 
 const FEATURE_MODULE: Record<string, string> = {
+  marketing_content: "marketing_content",
+  campaigns_customers: "campaigns_customers",
+  intelligence_insights: "intelligence_insights",
   products: "marketing_content",
   content: "marketing_content",
   calendar: "marketing_content",
