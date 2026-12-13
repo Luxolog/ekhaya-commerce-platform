@@ -19,7 +19,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
+    const user = await requireElevateUser(req); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const id = req.nextUrl.searchParams.get("auditId");
     if (!id || !uuid.test(id)) return NextResponse.json({ error: "Select a valid saved website audit." }, { status: 400 });
     const rows = await elevateDb()`SELECT id,website_audit_id,website_url,result,created_at
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
+    const user = await requireElevateUser(req); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     let body: unknown;
     try { body = await req.json(); }
     catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
