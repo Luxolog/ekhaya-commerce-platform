@@ -4,13 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 
 type ProspectProperty = {
+  id: string;
   display_name: string;
   canonical_url: string;
   tracking_status: string;
   public_key: string;
+  verification_token?: string | null;
+  verification_expires_at?: string | null;
 };
+type DnsRecord = { type: "TXT"; name: string; value: string };
 type ProspectResponse = {
   property?: ProspectProperty;
+  dns_record?: DnsRecord;
   notice?: string;
 };
 
@@ -21,8 +26,31 @@ export default function ProspectWebsites() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
-  const trackingSnippet = result?.property ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${result.property.public_key}" defer></script>` : "";
+  const trackingSnippet = result?.property && result.property.tracking_status !== "not_installed" ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${result.property.public_key}" defer></script>` : "";
+
+  async function verifyDomain() {
+    if (!result?.property) return;
+    setVerifying(true);
+    setError("");
+    try {
+      const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
+      if (!session?.access_token) throw new Error("Owner sign-in is required.");
+      const response = await fetch("/api/elevate/prospect-sites", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ property_id: result.property.id }),
+      });
+      const body = await response.json() as ProspectResponse & { error?: string };
+      if (!response.ok) throw new Error(body.error || "DNS ownership could not be verified.");
+      setResult({ ...result, property: body.property, notice: body.notice, dns_record: undefined });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "DNS ownership could not be verified.");
+    } finally {
+      setVerifying(false);
+    }
+  }
 
   async function copySnippet() {
     if (!trackingSnippet || !navigator.clipboard) return;
