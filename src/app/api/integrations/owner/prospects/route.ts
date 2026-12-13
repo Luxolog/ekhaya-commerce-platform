@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { elevateDb } from "@/lib/elevate/db";
 
@@ -7,27 +7,42 @@ export const dynamic = "force-dynamic";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function GET(request: NextRequest) {
+async function verifyIntegrationSignature(request: NextRequest, method: "GET" | "POST", rawBody = ""): Promise<boolean> {
   const secret = process.env.EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET;
-  if (!secret) return NextResponse.json({ error: "Owner integration is not configured." }, { status: 503 });
+  if (!secret) return false;
 
   const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
   const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
   const signature = request.headers.get("x-ekhaya-signature") ?? "";
   const seconds = Number(timestamp);
-  if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
-      Math.abs(Math.floor(Date.now() / 1000) - seconds) > 300 ||
-      !/^[0-9a-f-]{36}$/i.test(nonce)) {
-    return NextResponse.json({ error: "Invalid or expired integration signature." }, { status: 401 });
-  }
+  if (!/^\\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
+      Math.abs(Math.floor(Date.now() / 1000) - seconds) > 300 || !uuid.test(nonce)) return false;
 
-  const pathnameAndSearch = request.nextUrl.pathname + request.nextUrl.search;
-  const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.${nonce}.GET.${pathnameAndSearch}`)
-    .digest("hex");
-  if (!/^[a-f0-9]{64}$/i.test(signature) || signature.length !== expected.length ||
-      !Buffer.from(signature, "hex").equals(Buffer.from(expected, "hex"))) {
-    return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
+  const canonical = method === "GET"
+    ? `${timestamp}.${nonce}.GET.${request.nextUrl.pathname}${request.nextUrl.search}`
+    : `${timestamp}.${nonce}.POST.${request.nextUrl.pathname}.${createHash("sha256").update(rawBody).digest("hex")}`;
+  const expected = createHmac("sha256", secret).update(canonical).digest("hex");
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+  const supplied = Buffer.from(signature, "hex");
+  const wanted = Buffer.from(expected, "hex");
+  if (supplied.length !== wanted.length || !timingSafeEqual(supplied, wanted)) return false;
+
+  // Nonces are single-use across both GET and POST integration operations.
+  // The primary key makes concurrent replay attempts atomic.
+  try {
+    const sql = elevateDb();
+    await sql`DELETE FROM elevate_owner_integration_nonces WHERE created_at < now() - interval '1 day'`;
+    const consumed = await sql`INSERT INTO elevate_owner_integration_nonces (nonce) VALUES (${nonce})
+      ON CONFLICT DO NOTHING RETURNING nonce`;
+    return consumed.length === 1;
+  } catch {
+    return false;
+  }
+}
+
+export async function GET(request: NextRequest) {
+  if (!(await verifyIntegrationSignature(request, "GET"))) {
+    return NextResponse.json({ error: "Invalid, expired or replayed integration signature." }, { status: 401 });
   }
 
   const id = request.nextUrl.searchParams.get("id") ?? "";
@@ -62,26 +77,11 @@ export async function GET(request: NextRequest) {
 }
 
 
-export async function POST(request: Request) {
-  const secret = process.env.EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET;
-  if (!secret) return NextResponse.json({ error: "Owner integration is not configured." }, { status: 503 });
-  const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
-  const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
-  const supplied = request.headers.get("x-ekhaya-signature") ?? "";
-  const seconds = Number(timestamp);
-  if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
-      Math.abs(Math.floor(Date.now()/1000)-seconds)>300 || !uuid.test(nonce)) {
-    return NextResponse.json({ error: "Invalid or expired integration signature." }, { status: 401 });
-  }
+export async function POST(request: NextRequest) {
   const rawBody = await request.text();
   if (rawBody.length > 4000) return NextResponse.json({ error: "Request is too large." }, { status: 413 });
-  const digest = createHash("sha256").update(rawBody).digest("hex");
-  const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.${nonce}.POST.${request.url.split("?")[0].replace(new URL(request.url).origin,"")}.${digest}`)
-    .digest("hex");
-  if (!/^[a-f0-9]{64}$/i.test(supplied) ||
-      !timingSafeEqual(Buffer.from(expected,"hex"),Buffer.from(supplied,"hex"))) {
-    return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
+  if (!(await verifyIntegrationSignature(request, "POST", rawBody))) {
+    return NextResponse.json({ error: "Invalid, expired or replayed integration signature." }, { status: 401 });
   }
   let body: { prospectId?: string; ownerUserId?: string; hubStoreId?: string };
   try { body = JSON.parse(rawBody) as typeof body; }
