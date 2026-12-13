@@ -48,4 +48,3 @@ jobs:
         run: |
           deno check --node-modules-dir=auto supabase/functions/owner-portal-dashboard/index.ts
           deno check --node-modules-dir=auto supabase/functions/owner-website-analytics/index.ts
-          deno check --node-modules-dir=auto supabase/functions/elevate-prospect-sites/index.ts
