@@ -5,7 +5,7 @@ import path from "node:path";
 const migrationDir = path.resolve("drizzle");
 const entries = (await readdir(migrationDir)).filter((name) => /^\d{4}_elevate_[a-z0-9_]+\.sql$/.test(name)).sort();
 const errors = [];
-const expected = Array.from({ length: 20 }, (_, index) => String(index + 1).padStart(4, "0"));
+const expected = Array.from({ length: 21 }, (_, index) => String(index + 1).padStart(4, "0"));
 const seen = new Map();
 const checksums = new Map();
 
@@ -34,5 +34,5 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`PASS: ${entries.length} Elevate migrations have unique, complete ids 0001–0020 and distinct contents.`);
+console.log(`PASS: ${entries.length} Elevate migrations have unique, complete ids 0001–0021 and distinct contents.`);
 console.log("NOTE: This is a source-file integrity check only; it does not prove database migration history or apply SQL.");
