@@ -116,10 +116,12 @@ export default function OwnerAnalyticsPanel() {
       <p style={{ ...muted, margin: "4px 0" }}>{selectedProperty.canonical_url}</p>
       <span style={{ ...muted, textTransform: "capitalize" }}>Tracking: {selectedProperty.tracking_status.replaceAll("_", " ")} · Consent required: {selectedProperty.consent_required ? "Yes" : "No"}</span>
       <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #EDF1F5" }}>
-        <b style={{ fontSize: 12 }}>Tracking installation snippet</b>
-        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#F5F8FB", borderRadius: 7, padding: 10, fontSize: 11 }}>{trackingSnippet}</pre>
-        <button type="button" onClick={() => { void navigator.clipboard.writeText(trackingSnippet).then(() => setCopied(true)); }} style={{ border: "1px solid #DDE6EF", background: "#fff", borderRadius: 7, padding: "8px 11px", fontSize: 12, fontWeight: 700 }}>{copied ? "Copied" : "Copy tracking script"}</button>
-        <p style={{ ...muted, marginBottom: 0 }}>Install on the registered website origin. Call window.EkhayaAnalyticsConsent.grant() only after visitor consent, and revoke() if consent is withdrawn.</p>
+        {selectedProperty.tracking_status === "not_installed" ? <p style={{ ...muted, marginBottom: 0 }}>Tracking is disabled until the website owner completes DNS ownership verification. The prospect workspace provides the verification record and installation instructions.</p> : <>
+          <b style={{ fontSize: 12 }}>Tracking installation snippet</b>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#F5F8FB", borderRadius: 7, padding: 10, fontSize: 11 }}>{trackingSnippet}</pre>
+          <button type="button" onClick={() => { void navigator.clipboard.writeText(trackingSnippet).then(() => setCopied(true)); }} style={{ border: "1px solid #DDE6EF", background: "#fff", borderRadius: 7, padding: "8px 11px", fontSize: 12, fontWeight: 700 }}>{copied ? "Copied" : "Copy tracking script"}</button>
+          <p style={{ ...muted, marginBottom: 0 }}>Install on the registered website origin. Call window.EkhayaAnalyticsConsent.grant() only after visitor consent, and revoke() if consent is withdrawn.</p>
+        </>}
       </div>
     </div>}
     {error && <div role="alert" style={{ background: "#FFF4E5", border: "1px solid #F2D5A8", color: "#85520D", padding: 12, borderRadius: 8, fontSize: 13 }}>{error}</div>}
