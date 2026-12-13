@@ -30,7 +30,7 @@ export async function getElevateStoreMemberships(
   if (!token || !url || !key || !UUID.test(user.id)) throw new Error("STORE_MEMBERSHIP_LOOKUP_FAILED");
 
   const response = await fetch(
-    url + "/rest/v1/store_memberships?select=store_id,role,store:stores(name,slug,status)&user_id=eq." +
+    url + "/rest/v1/store_memberships?select=store_id,role,store:stores(name,slug)&user_id=eq." +
       encodeURIComponent(user.id) + "&store.status=neq.archived",
     {
       headers: { apikey: key, Authorization: "Bearer " + token, Accept: "application/json" },
@@ -43,7 +43,7 @@ export async function getElevateStoreMemberships(
   const rows = await response.json() as {
     store_id?: string;
     role?: string;
-    store?: { name?: string; slug?: string; status?: string } | null;
+    store?: { name?: string; slug?: string } | null;
   }[];
   if (!Array.isArray(rows)) throw new Error("STORE_MEMBERSHIP_LOOKUP_FAILED");
 
@@ -51,7 +51,7 @@ export async function getElevateStoreMemberships(
   for (const row of rows) {
     if (!row.store_id || !UUID.test(row.store_id) ||
       !["owner", "admin", "staff"].includes(row.role || "") ||
-      !row.store || row.store.status === "archived") continue;
+      !row.store) continue;
     byStore.set(row.store_id, {
       store_id: row.store_id,
       role: row.role as ElevateStoreMembership["role"],
