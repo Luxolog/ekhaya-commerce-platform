@@ -5,7 +5,7 @@ import { elevateDb } from "@/lib/elevate/db";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function verify(request: NextRequest, method: "GET" | "POST", rawBody = "") {
+async function verify(request: NextRequest, method: "GET" | "POST", rawBody = ""): Promise<boolean> {
   const secret = process.env.EKHAYA_ELEVATE_OWNER_INTEGRATION_SECRET;
   if (!secret) return false;
   const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
@@ -22,14 +22,22 @@ function verify(request: NextRequest, method: "GET" | "POST", rawBody = "") {
   if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
   const supplied = Buffer.from(signature, "hex");
   const wanted = Buffer.from(expected, "hex");
-  return supplied.length === wanted.length && timingSafeEqual(supplied, wanted);
+  if (supplied.length !== wanted.length || !timingSafeEqual(supplied, wanted)) return false;
+  try {
+    const sql = elevateDb();
+    await sql`DELETE FROM elevate_owner_integration_nonces WHERE created_at < now() - interval '1 day'`;
+    const consumed = await sql`INSERT INTO elevate_owner_integration_nonces (nonce) VALUES (${nonce}) ON CONFLICT DO NOTHING RETURNING nonce`;
+    return consumed.length === 1;
+  } catch {
+    return false;
+  }
 }
 function awaitDigest(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
 export async function GET(request: NextRequest) {
-  if (!verify(request, "GET")) return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
+  if (!(await verify(request, "GET"))) return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
   try {
     const sql = elevateDb();
     const [customers, summary] = await Promise.all([
@@ -73,7 +81,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
-  if (rawBody.length > 4000 || !verify(request, "POST", rawBody)) {
+  if (rawBody.length > 4000 || !(await verify(request, "POST", rawBody))) {
     return NextResponse.json({ error: "Invalid integration signature or request size." }, { status: 401 });
   }
   let body: { ownerUserId?: string; actorUserId?: string; action?: string; reason?: string };
