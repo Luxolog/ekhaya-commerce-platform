@@ -30,7 +30,7 @@ Implemented:
 - Empty periods return zero counts/no activity rather than estimated traffic.
 
 Still required:
-- The existing Price Checker Owner Dashboard now has dedicated Hub Merchants, Website Analytics and POS Oversight tabs; the existing Sellers and Partners sections remain in place.
+- The existing Price Checker Owner Dashboard now has dedicated Hub Merchants, Website Analytics, POS Oversight and Elevate Oversight tabs; the existing Sellers and Partners sections remain in place.
 - Website analytics includes owner-wide property selection and selectable Today, 7-day, 30-day and month-to-date ranges.
 - Browser-level tests proving cross-store and cross-owner access is denied.
 - Merchant-facing navigation entry point in the store workspace.
@@ -65,7 +65,7 @@ Required before acceptance:
 
 ## Current release status
 
-Not release-ready. The implementation is committed to `integration/elevate-unified`; migrations are files only and have not been applied to production. The latest owner-dashboard integration commit is undergoing CI validation. No deployment or production data change was performed as part of this work. Final acceptance requires green checks on one identical final commit, authenticated cross-tenant browser tests and verified runtime configuration.
+Not release-ready. The implementation is committed to `integration/elevate-unified`; migrations are files only and have not been applied to production. The latest owner-dashboard integration commit adds read-only Elevate prospect and subscription oversight; CI validation is pending on the final combined commit. No deployment or production data change was performed as part of this work. Final acceptance requires green checks on one identical final commit, authenticated cross-tenant browser tests and verified runtime configuration.
 
 Production configuration inspection found that the platform has the Hub and POS upstream origins configured, and the Hub and POS production projects have ready deployments. The signed POS owner-reporting connection is not configured: `EKHAYA_POS_INTEGRATION_SECRET` is absent from the platform production environment and `EKHAYA_OWNER_PORTAL_API_SECRET` is absent from the POS production environment. These are owner-controlled secrets and must be configured before live POS reporting can work; they were not changed.
 
