@@ -98,24 +98,26 @@ async function requestPinned(url: URL): Promise<{ status: number; headers: Recor
   const chosen = addresses[0];
   return new Promise((resolve, reject) => {
     const transport = url.protocol === "https:" ? httpsRequest : httpRequest;
-    const req = transport(url, {
+    // Connect to the already-validated IP address, never to the user-controlled
+    // hostname. Preserve the original hostname only for HTTP Host and TLS SNI.
+    const requestOptions = {
+      protocol: url.protocol,
+      hostname: chosen.address,
+      family: chosen.family,
+      port: url.port ? Number(url.port) : (url.protocol === "https:" ? 443 : 80),
+      path: url.pathname + url.search,
       method: "GET",
-      headers: { "user-agent": "EkhayaElevateAudit/1.0 (+https://ekhayatech.co.za/elevate)", accept: "text/html,application/xhtml+xml,application/xml,text/plain;q=0.8,*/*;q=0.1" },
+      headers: {
+        host: url.host,
+        "user-agent": "EkhayaElevateAudit/1.0 (+https://ekhayatech.co.za/elevate)",
+        accept: "text/html,application/xhtml+xml,application/xml,text/plain;q=0.8,*/*;q=0.1",
+      },
       timeout: TIMEOUT_MS,
       maxHeaderSize: 16 * 1024,
       agent: false,
-      lookup: (_hostname, options, callback) => {
-        // Node's dns.lookup callback contract changes when the request asks
-        // for all addresses: with all:true it must receive an address array.
-        // Supplying a scalar in that mode makes Node treat the address as
-        // undefined and fail with ERR_INVALID_IP_ADDRESS.
-        if (options && typeof options === "object" && "all" in options && options.all) {
-          callback(null, addresses);
-        } else {
-          callback(null, chosen.address, chosen.family);
-        }
-      },
-    }, (res) => {
+      ...(url.protocol === "https:" && !isIP(url.hostname) ? { servername: url.hostname } : {}),
+    };
+    const req = transport(requestOptions, (res) => {
       const chunks: Buffer[] = [];
       let size = 0;
       res.on("data", (chunk: Buffer) => {
@@ -167,11 +169,7 @@ async function safeGet(input: string, requiredOrigin?: string) {
   throw new Error("The website exceeded the redirect limit.");
 }
 
-function decode(value: string) {
-  return value.replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
-    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)));
-}
+
 function readAttribute(tag: string, attribute: string): string | null {
   const match = tag.match(new RegExp("\\b" + attribute + "\\s*=\\s*([\"'])(.*?)\\1", "i"));
   return match?.[2] ?? null;
@@ -185,7 +183,7 @@ function meta(html: string, key: string, attribute: "name" | "property" = "name"
   for (const tag of tags) {
     if (readAttribute(tag, attribute)?.toLowerCase() === key.toLowerCase()) {
       const content = readAttribute(tag, "content");
-      return content === null ? null : decode(content.trim());
+      return content === null ? null : content.trim();
     }
   }
   return null;
@@ -237,7 +235,7 @@ export async function auditPublicWebsite(input: string): Promise<WebsiteAuditRes
   }
   const html = response.body;
   const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-  const title = titleMatch ? decode(titleMatch[1].replace(/<[^>]+>/g, "").trim()) : null;
+  const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : null;
   const description = meta(html, "description");
   const canonicalTag = (html.match(/<link\b[^>]*>/gi) || []).find((tag) => (readAttribute(tag, "rel") || "").toLowerCase().split(/\s+/).includes("canonical"));
   const canonicalHref = canonicalTag ? readAttribute(canonicalTag, "href") : null;
@@ -267,7 +265,7 @@ export async function auditPublicWebsite(input: string): Promise<WebsiteAuditRes
       const type = String(page.headers["content-type"] || "").toLowerCase();
       if (!type.includes("text/html") && !type.includes("application/xhtml")) continue;
       const pageTitleMatch = page.body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-      const pageTitle = pageTitleMatch ? decode(pageTitleMatch[1].replace(/<[^>]+>/g, "").trim()) : null;
+      const pageTitle = pageTitleMatch ? pageTitleMatch[1].replace(/<[^>]+>/g, "").trim() : null;
       const pageImages = page.body.match(/<img\b[^>]*>/gi) || [];
       const pageLinks = (page.body.match(/<a\b[^>]*href=["'][^"']+["'][^>]*>/gi) || [])
         .map((tag) => tag.match(/href=["']([^"']+)["']/i)?.[1]).filter((v): v is string => !!v);
