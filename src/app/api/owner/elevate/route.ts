@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     const sql = elevateDb();
     const [prospects, subscriptions, plans, modules] = await Promise.all([
-      sql\`
+      sql`
         SELECT
           count(*) FILTER (WHERE archived_at IS NULL)::int AS total,
           count(*) FILTER (WHERE archived_at IS NULL AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_today,
@@ -36,8 +36,8 @@ export async function GET(request: NextRequest) {
           count(*) FILTER (WHERE archived_at IS NULL AND created_at >= (date_trunc('month', now() AT TIME ZONE 'Africa/Johannesburg') AT TIME ZONE 'Africa/Johannesburg'))::int AS new_month,
           count(*) FILTER (WHERE archived_at IS NULL AND stage = 'converted')::int AS converted
         FROM elevate_prospects
-      \`,
-      sql\`
+      `,
+      sql`
         SELECT
           count(*)::int AS total,
           count(*) FILTER (WHERE status = 'active')::int AS active,
@@ -46,15 +46,15 @@ export async function GET(request: NextRequest) {
           count(*) FILTER (WHERE status IN ('cancelled','expired'))::int AS inactive,
           COALESCE(sum(monthly_amount_zar) FILTER (WHERE status = 'active'), 0)::numeric AS active_monthly_revenue_zar
         FROM elevate_subscriptions
-      \`,
-      sql\`
+      `,
+      sql`
         SELECT package_type, status, count(*)::int AS subscriptions,
                COALESCE(sum(monthly_amount_zar), 0)::numeric AS monthly_amount_zar
         FROM elevate_subscriptions
         GROUP BY package_type, status
         ORDER BY package_type, status
-      \`,
-      sql\`
+      `,
+      sql`
         SELECT c.module_code, c.display_name, c.monthly_price_zar,
                count(DISTINCT s.id) FILTER (WHERE s.status = 'active')::int AS active_subscriptions
         FROM elevate_module_catalog c
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
         WHERE c.is_available = true
         GROUP BY c.module_code, c.display_name, c.monthly_price_zar, c.sort_order
         ORDER BY c.sort_order
-      \`,
+      `,
     ]);
 
     return NextResponse.json({
