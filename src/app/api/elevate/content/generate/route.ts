@@ -19,7 +19,7 @@ function safeTokenCount(value: unknown): number | null {
 
 export async function POST(request: NextRequest) {
   let activeReservation: ElevateUsageReservation | null = null;
-  let activeModel = process.env.OPENAI_MARKETING_MODEL || "gpt-4.1-mini";
+  const activeModel = process.env.OPENAI_MARKETING_MODEL || "gpt-4.1-mini";
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "marketing_content"); if (denied) return denied;
     if (process.env.ELEVATE_AI_GENERATION_ENABLED !== "true" || !process.env.OPENAI_API_KEY) {
