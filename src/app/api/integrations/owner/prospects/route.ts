@@ -15,7 +15,7 @@ async function verifyIntegrationSignature(request: NextRequest, method: "GET" | 
   const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
   const signature = request.headers.get("x-ekhaya-signature") ?? "";
   const seconds = Number(timestamp);
-  if (!/^\\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
+  if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
       Math.abs(Math.floor(Date.now() / 1000) - seconds) > 300 || !uuid.test(nonce)) return false;
 
   const canonical = method === "GET"
