@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
   const supplied = request.headers.get("x-ekhaya-signature") ?? "";
   const seconds = Number(timestamp);
-  if (!/^\\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
+  if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) ||
       Math.abs(Math.floor(Date.now()/1000)-seconds)>300 || !uuid.test(nonce)) {
     return NextResponse.json({ error: "Invalid or expired integration signature." }, { status: 401 });
   }
