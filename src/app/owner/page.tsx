@@ -187,8 +187,8 @@ export default function EkhayaOwnerDashboard() {
 
   const total = data?.totals;
 
-  return <main style={{minHeight:"100vh",background:"#F4F7FB",color:"#101B31",fontFamily:"Arial,sans-serif",display:"grid",gridTemplateColumns:"240px minmax(0,1fr)"}}>
-    <aside style={{background:"linear-gradient(180deg,#0D1B33 0%,#142344 100%)",color:"#fff",padding:"24px 14px",minHeight:"100vh",position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
+  return <main className="owner-dashboard-layout" style={{minHeight:"100vh",background:"#F4F7FB",color:"#101B31",fontFamily:"Arial,sans-serif"}}>
+    <aside className="owner-dashboard-sidebar" style={{background:"linear-gradient(180deg,#0D1B33 0%,#142344 100%)",color:"#fff",padding:"24px 14px",minHeight:"100vh",position:"sticky",top:0,height:"100vh",overflowY:"auto"}}>
       <div style={{display:"flex",alignItems:"center",gap:10,padding:"0 8px 28px",borderBottom:"1px solid #30415D",marginBottom:22}}><span style={{fontSize:28}}>🏠</span><div><div style={{fontSize:20,fontWeight:900,letterSpacing:"-.6px"}}>Ekhaya</div><div style={{fontSize:11,color:"#B9C7D9"}}>Technologies</div></div></div>
       <div style={{fontSize:9,fontWeight:900,letterSpacing:2,color:"#8295B1",padding:"0 10px 10px"}}>OWNER WORKSPACE</div>
       <nav aria-label="Owner dashboard sections" style={{display:"grid",gap:5}}>
