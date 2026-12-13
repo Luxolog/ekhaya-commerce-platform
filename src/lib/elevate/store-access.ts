@@ -3,7 +3,7 @@ import { ElevateUser } from "@/lib/elevate/auth";
 
 export type ElevateStoreMembership = {
   store_id: string;
-  role: "owner" | "admin" | "manager" | "staff";
+  role: "owner" | "admin" | "staff";
   store_name: string | null;
   store_description: string | null;
   store_slug: string | null;
@@ -15,9 +15,9 @@ export type ElevateStoreMembership = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
- * Hub's canonical schema uses public.store_memberships (not store_members).
- * Ownership is represented by a membership with role='owner'; stores does
- * not contain owner_user_id. Keep this query aligned with the Hub schema.
+ * Hub's canonical schema uses public.store_memberships. Store ownership is
+ * represented by a membership row with role='owner'; stores has no
+ * owner_user_id column. Keep this lookup aligned with the Hub core schema.
  */
 export async function getElevateStoreMemberships(
   request: NextRequest,
@@ -30,7 +30,7 @@ export async function getElevateStoreMemberships(
   if (!token || !url || !key || !UUID.test(user.id)) throw new Error("STORE_MEMBERSHIP_LOOKUP_FAILED");
 
   const response = await fetch(
-    url + "/rest/v1/store_members?select=store_id,role,store:stores(name,slug,description,logo_url,support_email,support_phone)&user_id=eq." +
+    url + "/rest/v1/store_memberships?select=store_id,role,store:stores(name,slug)&user_id=eq." +
       encodeURIComponent(user.id),
     {
       headers: { apikey: key, Authorization: "Bearer " + token, Accept: "application/json" },
@@ -43,24 +43,24 @@ export async function getElevateStoreMemberships(
   const rows = await response.json() as {
     store_id?: string;
     role?: string;
-    store?: { name?: string; slug?: string; description?: string | null; logo_url?: string | null; support_email?: string | null; support_phone?: string | null } | null;
+    store?: { name?: string; slug?: string } | null;
   }[];
   if (!Array.isArray(rows)) throw new Error("STORE_MEMBERSHIP_LOOKUP_FAILED");
 
   const byStore = new Map<string, ElevateStoreMembership>();
   for (const row of rows) {
     if (!row.store_id || !UUID.test(row.store_id) ||
-      !["owner", "admin", "manager", "staff"].includes(row.role || "") ||
+      !["owner", "admin", "staff"].includes(row.role || "") ||
       !row.store) continue;
     byStore.set(row.store_id, {
       store_id: row.store_id,
       role: row.role as ElevateStoreMembership["role"],
       store_name: typeof row.store.name === "string" ? row.store.name : null,
-      store_description: typeof row.store.description === "string" ? row.store.description : null,
+      store_description: null,
       store_slug: typeof row.store.slug === "string" ? row.store.slug : null,
-      logo_url: typeof row.store.logo_url === "string" ? row.store.logo_url : null,
-      support_email: typeof row.store.support_email === "string" ? row.store.support_email : null,
-      support_phone: typeof row.store.support_phone === "string" ? row.store.support_phone : null,
+      logo_url: null,
+      support_email: null,
+      support_phone: null,
     });
   }
   return [...byStore.values()];
