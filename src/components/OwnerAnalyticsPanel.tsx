@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Property = {
   id: string;
+  public_key: string;
   property_kind: string;
   display_name: string;
   canonical_url: string;
@@ -46,6 +47,7 @@ export default function OwnerAnalyticsPanel() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -74,6 +76,7 @@ export default function OwnerAnalyticsPanel() {
 
   const properties = report?.properties ?? [];
   const selectedProperty = useMemo(() => properties.find(property => property.id === propertyId) ?? null, [properties, propertyId]);
+  const trackingSnippet = selectedProperty ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${selectedProperty.public_key}" defer></script>` : "";
   const maxViews = Math.max(1, ...(report?.daily_trend ?? []).map(day => day.views));
   const metrics = [
     ["Website visitors", report?.visitors, "Unique opted-in visitors"],
@@ -112,6 +115,12 @@ export default function OwnerAnalyticsPanel() {
       <b style={{ fontSize: 13 }}>{selectedProperty.display_name}</b>
       <p style={{ ...muted, margin: "4px 0" }}>{selectedProperty.canonical_url}</p>
       <span style={{ ...muted, textTransform: "capitalize" }}>Tracking: {selectedProperty.tracking_status.replaceAll("_", " ")} · Consent required: {selectedProperty.consent_required ? "Yes" : "No"}</span>
+      <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #EDF1F5" }}>
+        <b style={{ fontSize: 12 }}>Tracking installation snippet</b>
+        <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#F5F8FB", borderRadius: 7, padding: 10, fontSize: 11 }}>{trackingSnippet}</pre>
+        <button type="button" onClick={() => { void navigator.clipboard.writeText(trackingSnippet).then(() => setCopied(true)); }} style={{ border: "1px solid #DDE6EF", background: "#fff", borderRadius: 7, padding: "8px 11px", fontSize: 12, fontWeight: 700 }}>{copied ? "Copied" : "Copy tracking script"}</button>
+        <p style={{ ...muted, marginBottom: 0 }}>Install on the registered website origin. Call window.EkhayaAnalyticsConsent.grant() only after visitor consent, and revoke() if consent is withdrawn.</p>
+      </div>
     </div>}
     {error && <div role="alert" style={{ background: "#FFF4E5", border: "1px solid #F2D5A8", color: "#85520D", padding: 12, borderRadius: 8, fontSize: 13 }}>{error}</div>}
 
