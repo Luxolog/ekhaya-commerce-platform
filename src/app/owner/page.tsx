@@ -217,7 +217,7 @@ export default function EkhayaOwnerDashboard() {
                   <td style={td}><b>{a.seller_display_name || a.seller_email || "System / unassigned"}</b></td>
                   <td style={td}>{a.seller_email || (a.user_id ? a.user_id.slice(0,12)+"…" : "—")}</td>
                   <td style={td}>{a.event_type === "seller_search" ? "Marketplace search" : "Provider usage"}</td>
-                  <td style={td}>{a.marketplace || "—"}</td>
+                  <td style={td}>{a.marketplace || a.provider || "—"}</td>
                   <td style={{ ...td, maxWidth: 260, overflowWrap: "anywhere" }}>{a.query || a.action || "—"}</td>
                   <td style={td}>{a.event_type === "seller_search" ? a.result_count : a.credits_charged ?? 0}</td>
                   <td style={td}>{a.result_status || "logged"}</td>
