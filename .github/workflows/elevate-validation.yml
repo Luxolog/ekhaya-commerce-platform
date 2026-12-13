@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - feature/ekhaya-elevate-ai-marketing
+      - integration/harden-owner-portal-auth-config
+      - integration/harden-shared-analytics-config
   pull_request:
     branches:
       - main
@@ -38,3 +40,12 @@ jobs:
           SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
           ELEVATE_DATABASE_URL: postgresql://test:test@localhost:5432/elevate
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/owner-portal-dashboard/index.ts
+          deno check supabase/functions/owner-website-analytics/index.ts
+          deno check supabase/functions/elevate-prospect-sites/index.ts
