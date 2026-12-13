@@ -71,7 +71,7 @@ export default function ElevatePricingPage() {
           </div>
         </section>
 
-        <p style={{ color: "#60758A", fontSize: 11, lineHeight: 1.7, marginTop: 18 }}>Business Profile and basic business setup remain free. AI usage is included within plan quotas. The R99 setup fee is charged once, separately from the monthly subscription. Existing customer commitments will not be changed by this pricing preview.</p>
+        <p style={{ color: "#60758A", fontSize: 11, lineHeight: 1.7, marginTop: 18 }}>Business Profile and basic business setup remain free. Elevate creation and research features are included within plan quotas. The R99 setup fee is charged once, separately from the monthly subscription. Existing customer commitments will not be changed by this pricing preview.</p>
       </div>
     </main>
   );
