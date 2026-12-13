@@ -38,9 +38,9 @@ async function verifyOwner(token: string): Promise<{ ok: true } | { ok: false; m
 async function signedGet(url: URL, secret: string) {
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const nonce = randomUUID();
+  // The public POS mount is /pos, while POS signs its internal Next.js basePath-stripped route.
+  const pathname = url.pathname.startsWith("/pos/") ? url.pathname.slice("/pos".length) : url.pathname;
   const signature = createHmac("sha256", secret)
-    // The public POS mount is /pos, while POS signs its internal Next.js basePath-stripped route.
-    const pathname = url.pathname.startsWith("/pos/") ? url.pathname.slice("/pos".length) : url.pathname;
     .update(timestamp + "." + nonce + ".GET." + pathname + url.search)
     .digest("hex");
   const response = await fetch(url, {
