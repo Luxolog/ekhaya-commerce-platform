@@ -27,7 +27,7 @@ export default function ElevateIntegrationsPage() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") || "null");
+      const session = JSON.parse(localStorage.getItem("ekhaya_elevate_session") || "null");
       if (!session?.access_token) {
         setError("Sign in with your Ekhaya account to manage integrations. Owner, merchant and seller workspaces use the same account identity.");
         setLoading(false);
