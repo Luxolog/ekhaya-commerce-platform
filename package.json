@@ -14,7 +14,7 @@
     "test:elevate:migrations": "node scripts/validate-elevate-migrations.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^7.4.3",
+    "@capacitor/android": "^9.1.1",
     "@capacitor/core": "^7.4.3",
     "@neondatabase/serverless": "^1.0.2",
     "@vercel/analytics": "^2.0.1",
