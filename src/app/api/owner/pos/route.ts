@@ -7,9 +7,8 @@ const headers = { "Cache-Control": "no-store, max-age=0" };
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status, headers });
 
 type OwnerUser = { app_metadata?: Record<string, unknown> };
-function endpoint(name: string): URL | null {
-  const value = process.env[name];
-  if (!value) return null;
+function endpoint(name: string, fallback: string): URL | null {
+  const value = process.env[name] || fallback;
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return null;
@@ -40,7 +39,9 @@ async function signedGet(url: URL, secret: string) {
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const nonce = randomUUID();
   const signature = createHmac("sha256", secret)
-    .update(timestamp + "." + nonce + ".GET." + url.pathname + url.search)
+    // The public POS mount is /pos, while POS signs its internal Next.js basePath-stripped route.
+    const pathname = url.pathname.startsWith("/pos/") ? url.pathname.slice("/pos".length) : url.pathname;
+    .update(timestamp + "." + nonce + ".GET." + pathname + url.search)
     .digest("hex");
   const response = await fetch(url, {
     method: "GET",
@@ -64,16 +65,27 @@ export async function GET(request: NextRequest) {
   const owner = await verifyOwner(token);
   if (!owner.ok) return fail(owner.message, owner.status);
 
-  const summaryUrl = endpoint("EKHAYA_POS_SUMMARY_URL");
-  const businessesUrl = endpoint("EKHAYA_POS_BUSINESSES_URL");
-  const activityUrl = endpoint("EKHAYA_POS_ACTIVITY_URL");
+  const summaryUrl = endpoint(
+    "EKHAYA_POS_SUMMARY_URL",
+    "https://ekhayatech.co.za/pos/api/platform/owner-summary/v1",
+  );
+  const businessesUrl = endpoint(
+    "EKHAYA_POS_BUSINESSES_URL",
+    "https://ekhayatech.co.za/pos/api/platform/owner-businesses/v1",
+  );
+  const activityUrl = endpoint(
+    "EKHAYA_POS_ACTIVITY_URL",
+    "https://ekhayatech.co.za/pos/api/platform/owner-activity/v1",
+  );
   const secret = process.env.EKHAYA_POS_INTEGRATION_SECRET;
   if (!summaryUrl || !businessesUrl || !activityUrl || !secret) {
     return fail("The signed Ekhaya POS reporting connection is not configured.", 503);
   }
-  if (summaryUrl.pathname !== "/api/platform/owner-summary/v1" ||
-      businessesUrl.pathname !== "/api/platform/owner-businesses/v1" ||
-      activityUrl.pathname !== "/api/platform/owner-activity/v1") {
+  const validPath = (actual: string, apiPath: string) =>
+    actual === apiPath || actual === "/pos" + apiPath;
+  if (!validPath(summaryUrl.pathname, "/api/platform/owner-summary/v1") ||
+      !validPath(businessesUrl.pathname, "/api/platform/owner-businesses/v1") ||
+      !validPath(activityUrl.pathname, "/api/platform/owner-activity/v1")) {
     return fail("The Ekhaya POS reporting endpoint paths are invalid.", 503);
   }
   if (new Set([summaryUrl.origin, businessesUrl.origin, activityUrl.origin]).size !== 1) {
