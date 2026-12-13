@@ -9,6 +9,9 @@ create table if not exists public.analytics_properties (
   owner_user_id uuid,
   tracking_status text not null default 'not_installed'
     check (tracking_status in ('not_installed','pending_consent','active','paused','revoked')),
+  verification_token text,
+  verification_expires_at timestamptz,
+  verified_at timestamptz,
   consent_required boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
