@@ -21,3 +21,55 @@
 @media(max-width:600px){.site-brand img{width:82px;max-height:78px}.site-nav{gap:12px 15px}.site-nav a{font-size:11px}.site-nav .site-nav-account{padding:9px 12px}.site-footer{grid-template-columns:1fr}.site-footer nav{flex-wrap:wrap}.site-footer small{grid-column:auto}}
 
 .site-product-brand{display:flex;align-items:center;margin-left:14px;padding-left:14px;border-left:1px solid #dce8f1}.site-product-brand img{display:block;width:clamp(112px,14vw,176px);height:auto;max-height:42px;object-fit:contain}@media(max-width:760px){.site-product-brand{margin-left:8px;padding-left:8px}.site-product-brand img{width:118px;max-height:34px}}
+
+
+/* Ekhaya Elevate workspace design system */
+.elevate-workspace{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(0,169,232,.09),transparent 34%),
+    linear-gradient(180deg,#F7FAFD 0%,#F1F6FA 100%) !important;
+}
+.elevate-workspace h1,.elevate-workspace h2,.elevate-workspace h3{
+  color:var(--navy);
+  font-family:'Manrope','DM Sans',sans-serif;
+  letter-spacing:-.035em;
+}
+.elevate-workspace h1{font-weight:800}
+.elevate-workspace p{overflow-wrap:anywhere}
+.elevate-workspace section[style*="background: #fff"],
+.elevate-workspace section[style*="background: \"#fff\""],
+.elevate-workspace article[style*="background: #fff"]{
+  box-shadow:0 10px 30px rgba(7,27,49,.045);
+  transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease;
+}
+.elevate-workspace input:not([type=checkbox]):not([type=radio]),
+.elevate-workspace textarea,.elevate-workspace select{
+  border:1px solid #C9DCE8 !important;
+  border-radius:9px !important;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.elevate-workspace input:focus,
+.elevate-workspace textarea:focus,
+.elevate-workspace select:focus{
+  outline:none;
+  border-color:var(--cyan) !important;
+  box-shadow:0 0 0 3px rgba(0,169,232,.13);
+}
+.elevate-workspace button{
+  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.elevate-workspace button:not(:disabled):hover{
+  filter:brightness(1.06);
+  transform:translateY(-1px);
+  box-shadow:0 7px 18px rgba(7,27,49,.12);
+}
+.elevate-workspace button:disabled{cursor:not-allowed}
+.elevate-workspace a{transition:color .18s ease}
+.elevate-workspace a:hover{color:var(--blue)}
+.elevate-workspace [role=alert],.elevate-workspace [role=status]{border-radius:9px}
+@media(max-width:640px){
+  .elevate-workspace{padding-left:14px !important;padding-right:14px !important}
+  .elevate-workspace h1{font-size:clamp(28px,8vw,36px) !important}
+}
