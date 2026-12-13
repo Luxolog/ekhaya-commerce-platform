@@ -151,6 +151,15 @@ create index if not exists website_analytics_property_created_idx
   on public.website_analytics_events(property_id, created_at desc);
 create index if not exists website_analytics_property_visitor_idx
   on public.website_analytics_events(property_id, visitor_id, created_at desc);
+create table if not exists public.analytics_property_rate_limits (
+  property_id uuid primary key references public.analytics_properties(id) on delete cascade,
+  window_started_at timestamptz not null,
+  event_count integer not null default 0 check (event_count >= 0)
+);
+alter table public.analytics_property_rate_limits enable row level security;
+revoke all on public.analytics_property_rate_limits from anon, authenticated;
+grant all on public.analytics_property_rate_limits to service_role;
+
 
 create or replace function public.record_property_analytics_event(p_event jsonb)
 returns boolean
@@ -168,6 +177,8 @@ declare
   v_origin text;
   v_expected_origin text;
   v_expected_path text;
+  v_rate_count integer;
+  v_minute timestamptz;
 begin
   if jsonb_typeof(p_event) <> 'object' then raise exception 'invalid event'; end if;
   if coalesce(p_event->>'consent_granted','false') <> 'true' then
@@ -212,6 +223,21 @@ begin
      and left(v_page_path, char_length(v_expected_path) + 1) is distinct from v_expected_path || '/' then
     raise exception 'analytics store path mismatch';
   end if;
+
+  v_minute := date_trunc('minute', now());
+  insert into public.analytics_property_rate_limits(property_id, window_started_at, event_count)
+  values (v_property.id, v_minute, 1)
+  on conflict (property_id) do update set
+    window_started_at = case
+      when public.analytics_property_rate_limits.window_started_at < v_minute then v_minute
+      else public.analytics_property_rate_limits.window_started_at
+    end,
+    event_count = case
+      when public.analytics_property_rate_limits.window_started_at < v_minute then 1
+      else public.analytics_property_rate_limits.event_count + 1
+    end
+  returning event_count into v_rate_count;
+  if v_rate_count > 1200 then raise exception 'analytics property rate limit exceeded'; end if;
 
   insert into public.website_analytics_events(
     event_id, visitor_id, session_id, event_type, page_path, service_key,
