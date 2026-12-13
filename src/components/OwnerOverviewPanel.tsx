@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 type Hub = { merchantTotal?: number; merchants?: unknown[]; orders?: { confirmedRevenueZar?: number }; subscriptionPayments?: { confirmedRevenueZar?: number } };
-type Pos = { businessTotal?: number; summary?: { businessCount?: number; allTimeSales?: number } };
+type Pos = { businessTotal?: number; summary?: { businessCount?: number; allTimeSales?: number; subscriptionRevenueZar?: number; activeSubscriptionMrr?: number } };
 type Elevate = { customers?: { total?: number }; subscriptions?: { active_monthly_revenue_zar?: number }; billing?: { verified_revenue_zar?: number } };
 type Traffic = { visitors?: number; page_views?: number; sessions?: number; service_clicks?: number; services?: Record<string,number>; top_pages?: Array<{path:string;title:string|null;views:number}>; generated_at?: string; sampled_events?: number; capped?: boolean };
 type Props = { partners:number; priceCheckerSellers:number; priceCheckerRevenue:number };
@@ -37,10 +37,12 @@ export default function OwnerOverviewPanel({partners,priceCheckerSellers,priceCh
   setLoading(false);setRefreshing(false);
  },[range]);
  useEffect(()=>{void load();},[load]);
- const hubRevenue=hub.data?Number(hub.data.orders?.confirmedRevenueZar??0)+Number(hub.data.subscriptionPayments?.confirmedRevenueZar??0):null;
- const posRevenue=pos.data&&pos.data.summary?.allTimeSales!==undefined?Number(pos.data.summary.allTimeSales):null;
+ const hubRevenue=hub.data&&hub.data.subscriptionPayments?.confirmedRevenueZar!==undefined?Number(hub.data.subscriptionPayments.confirmedRevenueZar):null;
+ const posRevenue=pos.data&&pos.data.summary?.subscriptionRevenueZar!==undefined?Number(pos.data.summary.subscriptionRevenueZar):null;
  const elevateRevenue=elevate.data&&elevate.data.billing?.verified_revenue_zar!==undefined?Number(elevate.data.billing.verified_revenue_zar):null;
- const revenueRows=[{label:"Price Checker",amount:Number.isFinite(priceCheckerRevenue)?priceCheckerRevenue:null,detail:"Successful ZAR payments"},{label:"Hub",amount:hubRevenue,detail:"Paid store orders + successful subscriptions"},{label:"POS",amount:posRevenue,detail:"All-time recorded paid sales"},{label:"Elevate",amount:elevateRevenue,detail:"Verified ZAR billing events"}];
+ const hubMerchantSales=hub.data&&hub.data.orders?.confirmedRevenueZar!==undefined?Number(hub.data.orders.confirmedRevenueZar):null;
+ const posMerchantSales=pos.data&&pos.data.summary?.allTimeSales!==undefined?Number(pos.data.summary.allTimeSales):null;
+ const revenueRows=[{label:"Price Checker",amount:Number.isFinite(priceCheckerRevenue)?priceCheckerRevenue:null,detail:"Successful ZAR platform payments"},{label:"Hub",amount:hubRevenue,detail:"Successful Hub subscription payments"},{label:"POS",amount:posRevenue,detail:"Successful POS subscription payments"},{label:"Elevate",amount:elevateRevenue,detail:"Verified ZAR billing events"}];
  const allRevenueAvailable=revenueRows.every(r=>r.amount!==null);
  const totalRevenue=allRevenueAvailable?revenueRows.reduce((sum,r)=>sum+(r.amount??0),0):null;
  const customers=[
@@ -67,14 +69,20 @@ export default function OwnerOverviewPanel({partners,priceCheckerSellers,priceCh
    {(hub.error||pos.error||elevate.error)&&<p style={{...muted,margin:0}}>Some service counts are unavailable. A dash means the source did not return data; it is not treated as zero.</p>}
   </section>
   <section style={{display:"grid",gap:9}}>
-   <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}><h3 style={{margin:0,fontSize:16}}>Revenue by service</h3><span style={muted}>Confirmed / recorded ZAR amounts · all time</span></div>
+   <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}><h3 style={{margin:0,fontSize:16}}>Ekhaya platform revenue</h3><span style={muted}>Successful / verified ZAR payments · all time</span></div>
    <div style={{...panel,display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
-    <div><div style={muted}>Combined confirmed revenue</div><div style={{fontSize:30,fontWeight:900,marginTop:4}}>{money(totalRevenue)}</div><div style={muted}>{allRevenueAvailable?"All four service reports included":"Total withheld until all four service reports are available"}</div></div>
+    <div><div style={muted}>Combined platform revenue</div><div style={{fontSize:30,fontWeight:900,marginTop:4}}>{money(totalRevenue)}</div><div style={muted}>{allRevenueAvailable?"All four service payment reports included":"Total withheld until all four service payment reports are available"}</div></div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:9,flex:"1 1 560px"}}>
      {revenueRows.map(row=><div key={row.label} style={{background:"#F5F8FB",border:"1px solid #E6EDF3",borderRadius:9,padding:12}}><div style={muted}>{row.label}</div><div style={{fontSize:19,fontWeight:850,margin:"6px 0 3px"}}>{money(row.amount)}</div><div style={muted}>{row.detail}</div></div>)}
     </div>
    </div>
-   {elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined&&<p style={{...muted,margin:0}}>Elevate active monthly recurring revenue (MRR): {money(Number(elevate.data.subscriptions.active_monthly_revenue_zar))}. MRR is shown separately and is not added to cash revenue.</p>}
+   {(elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined||pos.data?.summary?.activeSubscriptionMrr!==undefined)&&<p style={{...muted,margin:0}}>Monthly recurring value (not cash collected): {pos.data?.summary?.activeSubscriptionMrr!==undefined?"POS "+money(Number(pos.data.summary.activeSubscriptionMrr)):""}{pos.data?.summary?.activeSubscriptionMrr!==undefined&&elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined?" · ":""}{elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined?"Elevate "+money(Number(elevate.data.subscriptions.active_monthly_revenue_zar)):""}.</p>}
+  </section>
+  <section style={{display:"grid",gap:9}}>
+   <div><h3 style={{margin:0,fontSize:16}}>Merchant sales volume</h3><p style={{...muted,margin:"4px 0 0"}}>Sales recorded by Hub and POS merchants. These amounts belong to merchants and are not added to Ekhaya platform revenue.</p></div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:9}}>
+    {[["Hub paid store orders",hubMerchantSales],["POS paid sales",posMerchantSales]].map(([label,value])=><article key={String(label)} style={panel}><div style={muted}>{label}</div><div style={{fontSize:23,fontWeight:850,marginTop:7}}>{money(value===undefined?null:value as number|null)}</div></article>)}
+   </div>
   </section>
   <section style={{display:"grid",gap:9}}>
    <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}>
