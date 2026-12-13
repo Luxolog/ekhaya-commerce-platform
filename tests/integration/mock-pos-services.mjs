@@ -25,7 +25,8 @@ function verify(request, pathnameAndSearch) {
 
 const server = createServer({ key, cert }, (request, response) => {
   const url = new URL(request.url || "/", "https://localhost:4010");
-  if (url.pathname === "/auth/v1/user") {
+  const apiPath = url.pathname.startsWith("/pos/") ? url.pathname.slice("/pos".length) : url.pathname;
+  if (apiPath === "/auth/v1/user") {
     const token = (request.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (token === "expired-token") return send(response, 401, { message: "expired" });
     if (token === "owner-test-token") return send(response, 200, { id: "11111111-1111-4111-8111-111111111111", app_metadata: { role: "owner" } });
@@ -33,9 +34,9 @@ const server = createServer({ key, cert }, (request, response) => {
     return send(response, 401, { message: "invalid" });
   }
 
-  if (!verify(request, url.pathname + url.search)) return send(response, 401, { error: "bad signature" });
+  if (!verify(request, apiPath + url.search)) return send(response, 401, { error: "bad signature" });
   signedCalls += 1;
-  if (url.pathname === "/api/platform/owner-summary/v1") {
+  if (apiPath === "/api/platform/owner-summary/v1") {
     return send(response, 200, {
       product: "ekhaya-pos", schemaVersion: 1, generatedAt: "2026-12-13T09:00:00.000Z",
       summary: {
@@ -50,13 +51,13 @@ const server = createServer({ key, cert }, (request, response) => {
       }
     });
   }
-  if (url.pathname === "/api/platform/owner-businesses/v1") {
+  if (apiPath === "/api/platform/owner-businesses/v1") {
     return send(response, 200, {
       product: "ekhaya-pos", schemaVersion: 1, totalCount: 2, page: 1, pageSize: 100,
       businesses: [{ id: "33333333-3333-4333-8333-333333333333", name: "Test POS Store", ownerName: "Test Owner", ownerEmail: "owner@example.test", subscriptionPlan: "Growth", subscriptionStatus: "active", productCount: 9, paidTransactionCount: 12, recordedSales: 5400, registeredAt: "2026-12-01T09:00:00.000Z" }]
     });
   }
-  if (url.pathname === "/api/platform/owner-activity/v1") {
+  if (apiPath === "/api/platform/owner-activity/v1") {
     return send(response, 200, {
       product: "ekhaya-pos", schemaVersion: 1, totalCount: 1, page: 1, pageSize: 100,
       events: [{ id: "44444444-4444-4444-8444-444444444444", event_type: "sale.completed", description: "Sale completed", category: "sales", target_name: "Test POS Store", outcome: "success", created_at: "2026-12-13T08:00:00.000Z" }]
