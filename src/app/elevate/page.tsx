@@ -11,6 +11,10 @@ const modules = [
   { number: "08", name: "Automations", detail: "Configure proposed workflows. New automations remain paused.", href: "/elevate/automations/", status: "Paused by default" },
   { number: "09", name: "Analytics", detail: "Review first-party activity recorded by Ekhaya Elevate.", href: "/elevate/analytics/", status: "Activity overview" },
   { number: "10", name: "AI Usage", detail: "View monthly request allowance and token accounting.", href: "/elevate/usage/", status: "Usage controls" },
+  { number: "13", name: "Website Intelligence", detail: "Audit public websites for SEO, accessibility, content and security signals.", href: "/elevate/website-intelligence/", status: "Website audits" },
+  { number: "14", name: "Competitor Intelligence", detail: "Compare prospect websites with competitors using observed public evidence.", href: "/elevate/competitor-intelligence/", status: "Competitor comparisons" },
+  { number: "15", name: "Website Tracking & Analytics", detail: "Set up consent-based tracking for prospect and merchant websites, then review measured activity.", href: "/elevate/tracking/", status: "Measured analytics" },
+  { number: "12", name: "Prospect Pipeline", detail: "Track leads, sales stages, estimated value and follow-up dates.", href: "/elevate/prospects/", status: "Client acquisition" },
   { number: "11", name: "Google Integrations", detail: "Securely connect Google Business Profile and Google Analytics.", href: "/elevate/integrations/", status: "Optional connections" },
 ];
 
@@ -19,7 +23,7 @@ export default function ElevatePage() {
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "0 clamp(18px, 5vw, 64px)" }}>
       <header style={{ maxWidth: 1180, margin: "0 auto", padding: "24px 0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
         <Link href="/" style={{ color: "#071B31", textDecoration: "none", fontWeight: 900, letterSpacing: ".08em" }}>EKHAYA TECHNOLOGIES</Link>
-        <Link href="/account/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Ekhaya account →</Link>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}><Link href="/elevate/pricing/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>View plans & pricing →</Link><Link href="/account/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Ekhaya account →</Link></div>
       </header>
       <section style={{ maxWidth: 1180, margin: "0 auto", padding: "clamp(54px, 9vw, 104px) 0 64px" }}>
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".2em", margin: "0 0 18px" }}>EKHAYA ELEVATE</p>

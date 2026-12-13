@@ -4,9 +4,14 @@ on:
   push:
     branches:
       - feature/ekhaya-elevate-ai-marketing
+      - integration/harden-owner-portal-auth-config
+      - integration/harden-shared-analytics-config
+      - integration/elevate-unified
+      - feat/elevate-modular-subscriptions
   pull_request:
     branches:
       - main
+      - integration/elevate-unified
 
 permissions:
   contents: read
@@ -24,6 +29,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Validate Elevate migration identifiers and source integrity
+        run: npm run test:elevate:migrations
       - name: Dependency audit summary
         run: |
           npm audit --json > /tmp/npm-audit.json || true
@@ -38,3 +45,48 @@ jobs:
           SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
           ELEVATE_DATABASE_URL: postgresql://test:test@localhost:5432/elevate
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check --node-modules-dir=auto supabase/functions/owner-portal-dashboard/index.ts
+          deno check --node-modules-dir=auto supabase/functions/owner-website-analytics/index.ts
+          deno check --node-modules-dir=auto supabase/functions/elevate-prospect-sites/index.ts
+      - name: Start local signed POS mock
+        run: |
+          mkdir -p /tmp/pos-mock
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/pos-mock/key.pem -out /tmp/pos-mock/cert.pem -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" -days 1
+          MOCK_TLS_KEY=/tmp/pos-mock/key.pem MOCK_TLS_CERT=/tmp/pos-mock/cert.pem EKHAYA_POS_INTEGRATION_SECRET=ci-pos-hmac-secret node tests/integration/mock-pos-services.mjs > /tmp/pos-mock.log 2>&1 &
+          echo $! > /tmp/pos-mock.pid
+          for attempt in $(seq 1 20); do
+            code=$(curl -k -s -o /dev/null -w "%{http_code}" https://localhost:4010/auth/v1/user || true)
+            if [ "$code" = "401" ]; then echo "POS mock is ready."; exit 0; fi
+            sleep 1
+          done
+          cat /tmp/pos-mock.log
+          exit 1
+      - name: Start Owner Portal app for POS integration test
+        run: |
+          SUPABASE_URL=https://localhost:4010 \
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-test-publishable-key \
+          EKHAYA_PUBLIC_ORIGIN=https://localhost:4010 \
+          EKHAYA_POS_INTEGRATION_SECRET=ci-pos-hmac-secret \
+          NODE_TLS_REJECT_UNAUTHORIZED=0 npm run start > /tmp/owner-pos-next.log 2>&1 &
+          echo $! > /tmp/owner-pos-next.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/ >/dev/null; then echo "Owner Portal app is ready."; exit 0; fi
+            sleep 2
+          done
+          cat /tmp/owner-pos-next.log
+          exit 1
+      - name: Verify owner-only signed POS reporting
+        run: node tests/integration/owner-pos-reporting.mjs
+        env:
+          OWNER_PORTAL_TEST_BASE_URL: http://localhost:3000
+      - name: Stop local integration test services
+        if: always()
+        run: |
+          if [ -f /tmp/owner-pos-next.pid ]; then kill "$(cat /tmp/owner-pos-next.pid)" || true; fi
+          if [ -f /tmp/pos-mock.pid ]; then kill "$(cat /tmp/pos-mock.pid)" || true; fi
