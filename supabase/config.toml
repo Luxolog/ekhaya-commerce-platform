@@ -1,0 +1,12 @@
+# These functions authenticate the caller against the existing Price Checker
+# Supabase project inside the handler. Disable Supabase's project-local JWT
+# pre-check because the owner JWT belongs to the Price Checker project.
+# Always deploy these functions to the existing Hub Supabase project explicitly.
+[functions.owner-portal-dashboard]
+verify_jwt = false
+
+[functions.owner-website-analytics]
+verify_jwt = false
+
+[functions.elevate-prospect-sites]
+verify_jwt = false
