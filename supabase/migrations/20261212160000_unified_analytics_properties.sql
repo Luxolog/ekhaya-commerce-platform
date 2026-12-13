@@ -22,7 +22,7 @@ create index if not exists website_analytics_property_created_idx on public.webs
 create index if not exists website_analytics_property_visitor_idx on public.website_analytics_events(property_id, visitor_id, created_at desc);
 create or replace function public.record_property_analytics_event(p_event jsonb) returns boolean
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare v_property public.analytics_properties%rowtype; v_event_id uuid; v_visitor_id uuid; v_session_id uuid; v_event_type text; v_page_path text;
+declare v_property public.analytics_properties%rowtype; v_event_id uuid; v_visitor_id uuid; v_session_id uuid; v_event_type text; v_page_path text; v_origin text; v_expected_origin text;
 begin
  if jsonb_typeof(p_event) <> 'object' then raise exception 'invalid event'; end if;
  if coalesce(p_event->>'consent_granted','false') <> 'true' then raise exception 'analytics consent required'; end if;
@@ -30,6 +30,11 @@ begin
  exception when others then raise exception 'invalid event identifiers'; end;
  select * into v_property from public.analytics_properties where public_key = (p_event->>'property_key')::uuid and tracking_status in ('pending_consent','active') and consent_required = true;
  if not found then raise exception 'analytics property unavailable'; end if;
+ v_origin := lower(left(coalesce(p_event->>'origin',''),512));
+ v_expected_origin := lower(substring(v_property.canonical_url from '^[A-Za-z][A-Za-z0-9+.-]*://[^/]+'));
+ if v_expected_origin is null or v_origin is distinct from v_expected_origin then
+   raise exception 'analytics origin mismatch';
+ end if;
  v_event_type := p_event->>'event_type';
  if v_event_type is null or v_event_type not in ('page_view','service_click') then raise exception 'invalid event type'; end if;
  v_page_path := left(regexp_replace(coalesce(p_event->>'page_path',''), '[<>[:cntrl:]]', '', 'g'),240);
