@@ -7,9 +7,10 @@ const headers = { "Cache-Control": "no-store, max-age=0" };
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status, headers });
 
 type OwnerUser = { app_metadata?: Record<string, unknown> };
-function endpoint(name: string, fallback: string): URL | null {
-  const value = process.env[name] || fallback;
+function endpoint(name: string, fallbackPath: string): URL | null {
   try {
+    const publicOrigin = process.env.EKHAYA_PUBLIC_ORIGIN || "https://ekhayatech.co.za";
+    const value = process.env[name] || new URL(fallbackPath, publicOrigin).toString();
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return null;
     return url;
@@ -67,15 +68,15 @@ export async function GET(request: NextRequest) {
 
   const summaryUrl = endpoint(
     "EKHAYA_POS_SUMMARY_URL",
-    "https://ekhayatech.co.za/pos/api/platform/owner-summary/v1",
+    "/pos/api/platform/owner-summary/v1",
   );
   const businessesUrl = endpoint(
     "EKHAYA_POS_BUSINESSES_URL",
-    "https://ekhayatech.co.za/pos/api/platform/owner-businesses/v1",
+    "/pos/api/platform/owner-businesses/v1",
   );
   const activityUrl = endpoint(
     "EKHAYA_POS_ACTIVITY_URL",
-    "https://ekhayatech.co.za/pos/api/platform/owner-activity/v1",
+    "/pos/api/platform/owner-activity/v1",
   );
   const secret = process.env.EKHAYA_POS_INTEGRATION_SECRET;
   if (!summaryUrl || !businessesUrl || !activityUrl || !secret) {
