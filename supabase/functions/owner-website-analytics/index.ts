@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     else if (range !== "today") return json({ error: "Unsupported date range." }, 400);
 
     const db = createClient(hubUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const propertyColumns = "id,property_kind,display_name,canonical_url,tracking_status,consent_required,created_at";
+    const propertyColumns = "id,public_key,property_kind,display_name,canonical_url,tracking_status,consent_required,created_at";
     const { data: properties, error: propertiesError } = await db.from("analytics_properties")
       .select(propertyColumns).order("created_at", { ascending: false }).limit(200);
     if (propertiesError) throw propertiesError;
