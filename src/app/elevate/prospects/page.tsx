@@ -113,6 +113,8 @@ export default function ProspectWebsites() {
 
   if (!authReady) return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", display: "grid", placeItems: "center" }}>Checking your Ekhaya Elevate access…</main>;
 
+  if (!authReady) return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", display: "grid", placeItems: "center" }}>Checking your Ekhaya Elevate access…</main>;
+
   return (
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px clamp(18px,5vw,64px)" }}>
       <div style={{ maxWidth: 900, margin: "0 auto" }}>
