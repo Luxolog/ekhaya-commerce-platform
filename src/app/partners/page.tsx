@@ -36,7 +36,7 @@ export default function PartnersPage() {
           <Link href="/" style={{ color: "#53677B", textDecoration: "none" }}>Home</Link>
           <a href="#ecosystem" style={{ color: "#53677B", textDecoration: "none" }}>Our ecosystem</a>
           <a href="#benefits" style={{ color: "#53677B", textDecoration: "none" }}>Partner benefits</a>
-          <Link href="/partner/saechamber/" style={{ color: "#079BD3", textDecoration: "none" }}>Partner sign in</Link>
+          <Link href="/partner/" style={{ color: "#079BD3", textDecoration: "none" }}>Partner sign in</Link>
         </nav>
       </div>
     </header>
@@ -89,7 +89,7 @@ export default function PartnersPage() {
     <section id="benefits" style={{ padding: "0 24px 84px" }}>
       <div style={{ maxWidth: 1220, margin: "0 auto", background: "linear-gradient(120deg,#071B31,#0A4565)", borderRadius: 18, padding: "clamp(30px,5vw,58px)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 30, flexWrap: "wrap" }}>
         <div style={{ maxWidth: 700 }}><p style={{ color: "#5ED0EC", fontSize: 10, fontWeight: 900, letterSpacing: ".2em" }}>LET’S START A CONVERSATION</p><h2 style={{ fontSize: "clamp(29px,4vw,43px)", lineHeight: 1.08, letterSpacing: "-.04em", margin: "12px 0" }}>Your network. Our technology. Shared opportunity.</h2><p style={{ color: "#C5D8E6", fontSize: 14, lineHeight: 1.8, margin: 0 }}>Tell us about your organisation and the kind of collaboration you have in mind. We’ll explore the next steps together.</p></div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 190 }}><Link href="/contact/" style={{ background: "#079BD3", color: "#fff", padding: "15px 20px", borderRadius: 8, textAlign: "center", textDecoration: "none", fontWeight: 900, fontSize: 13 }}>Enquire about partnering →</Link><Link href="/partner/saechamber/" style={{ color: "#D6E7F2", textAlign: "center", textDecoration: "none", fontWeight: 700, fontSize: 12 }}>Already a partner? Sign in</Link></div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 190 }}><Link href="/contact/" style={{ background: "#079BD3", color: "#fff", padding: "15px 20px", borderRadius: 8, textAlign: "center", textDecoration: "none", fontWeight: 900, fontSize: 13 }}>Enquire about partnering →</Link><Link href="/partner/" style={{ color: "#D6E7F2", textAlign: "center", textDecoration: "none", fontWeight: 700, fontSize: 12 }}>Already a partner? Sign in</Link></div>
       </div>
     </section>
 
