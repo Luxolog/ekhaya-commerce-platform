@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     const sites = [...own, ...shared].filter((site, index, all) =>
       all.findIndex(candidate => candidate.id === site.id) === index
     );
-    return NextResponse.json({ sites, store_ids: storeIds });
+    const memberships = await import("@/lib/elevate/store-access").then(module => module.getElevateStoreMemberships(request, user));\n    return NextResponse.json({ sites, stores: memberships.map(({ store_id, store_name, role }) => ({ id: store_id, name: store_name || "Your store", role })) });
   } catch (error) {
     return fail(error);
   }
