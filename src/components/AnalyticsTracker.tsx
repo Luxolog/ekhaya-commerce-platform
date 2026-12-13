@@ -39,8 +39,12 @@ export default function AnalyticsTracker() {
   useEffect(() => {
     if (consent !== "accepted") return;
     let visitor = localStorage.getItem(VISITOR_KEY);
-    if (!visitor) { visitor = uuid(); localStorage.setItem(VISITOR_KEY, visitor); }
-    if (!visitor) return;
+    if (!visitor) {
+      const createdVisitor = uuid();
+      if (!createdVisitor) return;
+      visitor = createdVisitor;
+      localStorage.setItem(VISITOR_KEY, visitor);
+    }
     let session = sessionStorage.getItem(SESSION_KEY);
     if (!session) {
       const createdSession = uuid();
