@@ -25,7 +25,7 @@ type Profile = {
   marketing_preferences: string;
 };
 
-type StoreOption = { store_id: string; role: "owner" | "admin" | "manager" | "staff"; name: string | null; description: string | null; slug: string | null; logo_url: string | null; support_email: string | null; support_phone: string | null };
+type StoreOption = { store_id: string; role: "owner" | "admin" | "staff"; name: string | null; description: string | null; slug: string | null; logo_url: string | null; support_email: string | null; support_phone: string | null };
 
 const emptyProfile: Profile = {
   store_id: "", business_name: "", business_description: "", industry: "", website_url: "",
@@ -156,7 +156,7 @@ export default function ElevateProfilePage() {
               <label style={label}>Existing Ekhaya Hub business
                 <select required value={profile.store_id} onChange={e => selectStore(e.target.value)} style={field}>
                   <option value="">Choose the business Elevate should use</option>
-                  {stores.filter(store => ["owner", "admin", "manager"].includes(store.role)).map(store => <option key={store.store_id} value={store.store_id}>{store.name || "Unnamed business"} · {store.role}</option>)}
+                  {stores.filter(store => ["owner", "admin"].includes(store.role)).map(store => <option key={store.store_id} value={store.store_id}>{store.name || "Unnamed business"} · {store.role}</option>)}
                 </select>
               </label>
             )}
