@@ -6,6 +6,7 @@ import HubOwnerDashboard from "./hub-dashboard";
 import OwnerAnalyticsPanel from "@/components/OwnerAnalyticsPanel";
 import OwnerPosAnalyticsPanel from "@/components/OwnerPosAnalyticsPanel";
 import OwnerElevatePanel from "@/components/OwnerElevatePanel";
+import OwnerOverviewPanel from "@/components/OwnerOverviewPanel";
 
 const API = "https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/marketplace-search";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -23,14 +24,14 @@ type Commission = { id: string; partner_id: string; payment_month: string; plan_
 type Activity = { user_id: string; partner_id: string; partner_name: string; seller_display_name: string | null; seller_plan: string; marketplace: string; query: string; result_count: number; result_status: string; source: string; created_at: string };
 type Seller = { id: string; email: string | null; display_name: string | null; created_at: string | null; last_sign_in_at: string | null; email_confirmed_at: string | null; role: string; account_status: string; plan_code: string; subscription_status: string; subscription_period_end: string | null; partner_name: string | null; referral_code: string | null; searches: number; search_failures: number; last_search: string | null; payments_count: number; payments_total: number; monthly_search_allowance: number; monthly_searches_used: number; monthly_searches_remaining: number; provider_api_calls: number };
 type PlatformActivity = { user_id: string | null; seller_email: string | null; seller_display_name: string | null; seller_plan: string; marketplace?: string; query: string; result_count: number; result_status: string; source?: string; provider?: string; action?: string; credits_charged?: number; event_type: string; partner_name?: string | null; created_at: string };
-type Data = { generated_at: string; totals: { users: number; sellers: number; active_sellers: number; paying_sellers: number; total_searches: number; total_search_failures: number; provider_api_events: number; total_payments: number; partners: number; active_partners: number; registered_referred_sellers: number; paying_referred_sellers: number; total_commission_recorded: number; pending_commission: number; commission_paid: number; partner_searches: number; partner_search_failures: number; monthly_search_allowance: number; monthly_searches_used: number; monthly_searches_remaining: number }; sellers: Seller[]; all_activity: PlatformActivity[]; api_usage: Record<string, unknown>[]; partners: Partner[]; referrals: Referral[]; commissions: Commission[]; statements: Record<string, unknown>[]; activity: Activity[] };
+type Data = { generated_at: string; totals: { users: number; sellers: number; active_sellers: number; paying_sellers: number; total_searches: number; total_search_failures: number; provider_api_events: number; total_payments: number; partners: number; active_partners: number; registered_referred_sellers: number; paying_referred_sellers: number; total_commission_recorded: number; pending_commission: number; commission_paid: number; partner_searches: number; partner_search_failures: number; monthly_search_allowance: number; monthly_searches_used: number; monthly_searches_remaining: number; price_checker_revenue_zar: number }; sellers: Seller[]; all_activity: PlatformActivity[]; api_usage: Record<string, unknown>[]; partners: Partner[]; referrals: Referral[]; commissions: Commission[]; statements: Record<string, unknown>[]; activity: Activity[] };
 
 const money = (n: number) => new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" }).format(Number(n) || 0);
 const when = (v?: string | null) => v ? new Date(v).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" }) : "—";
 const shell: React.CSSProperties = { minHeight: "100vh", background: "#F3F6FA", color: "#10243A", fontFamily: "Arial,sans-serif", padding: "26px clamp(16px,4vw,56px) 60px" };
 const panel: React.CSSProperties = { background: "#fff", border: "1px solid #DDE6EF", borderRadius: 14, padding: 20 };
 const small: React.CSSProperties = { color: "#64778A", fontSize: 12 };
-const OWNER_TABS = ["overview", "sellers", "searches", "platform activity", "partners", "referrals", "activity", "commissions", "api usage", "hub merchants", "website analytics", "pos oversight", "elevate oversight"] as const;
+const OWNER_TABS = ["overview", "sellers", "customer activity", "partners", "referrals", "activity", "commissions", "api usage", "hub merchants", "website analytics", "pos oversight", "elevate oversight"] as const;
 const th: React.CSSProperties = { textAlign: "left", padding: "12px 10px", background: "#10243A", color: "#fff", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "12px 10px", borderBottom: "1px solid #EDF1F5", verticalAlign: "top" };
 
@@ -48,6 +49,11 @@ export default function EkhayaOwnerDashboard() {
   const [partnerInvitations, setPartnerInvitations] = useState<Array<{id:string;partner_id:string;invited_email:string;contact_name:string|null;status:string;invited_at:string;expires_at:string;accepted_at:string|null}>>([]);
   const [partnerActionBusy, setPartnerActionBusy] = useState("");
   const [partnerActionFeedback, setPartnerActionFeedback] = useState("");
+  const [activityCustomer, setActivityCustomer] = useState("");
+  const [activityFrom, setActivityFrom] = useState("");
+  const [activityTo, setActivityTo] = useState("");
+  const [activityKind, setActivityKind] = useState("all");
+  const [activityPage, setActivityPage] = useState(1);
   const manageInvitations = async (payload: Record<string,string>) => {
     const session = getOwnerSession();
     if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
@@ -140,7 +146,7 @@ export default function EkhayaOwnerDashboard() {
 
   return <main style={shell}>
     <header style={{ maxWidth: 1440, margin: "0 auto 28px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", borderBottom: "1px solid #DDE6EF", paddingBottom: 18 }}>
-      <div><div style={{ color: "#078FC4", fontWeight: 800, fontSize: 11, letterSpacing: 2 }}>EKHAYA TECHNOLOGIES</div><h1 style={{ fontSize: 30, margin: "7px 0 4px" }}>Owner Dashboard</h1><div style={small}>Central administration · Partners · Sellers · Activity · Commissions</div></div>
+      <div><div style={{ color: "#078FC4", fontWeight: 800, fontSize: 11, letterSpacing: 2 }}>EKHAYA TECHNOLOGIES</div><h1 style={{ fontSize: 30, margin: "7px 0 4px" }}>Owner Dashboard</h1><div style={small}>Live business analytics · Customers · Revenue · Website traffic</div></div>
       <nav style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", fontSize: 13 }}>
         <Link href="/owner/users/" style={{ color: "#078FC4", fontWeight: 700 }}>Users</Link>
         <Link href="/owner/cache/" style={{ color: "#078FC4", fontWeight: 700 }}>Cache controls</Link>
@@ -154,74 +160,83 @@ export default function EkhayaOwnerDashboard() {
       {loading && <div style={panel}>Loading owner dashboard…</div>}
       {data && total && <>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
-          <div style={small}>Live partner data · Last refreshed {when(data.generated_at)}</div>
+          <div style={small}>Live service data · Last refreshed {when(data.generated_at)}</div>
           <div style={{ ...small, color: "#16835D", fontWeight: 700 }}>Owner-only data access</div>
         </div>
         <nav aria-label="Owner dashboard sections" style={{ position: "sticky", top: 0, zIndex: 30, display: "flex", flexWrap: "wrap", gap: 8, margin: "0 0 18px", padding: "12px 0", background: "#F3F6FA", borderBottom: "1px solid #DDE6EF" }}>
-          {OWNER_TABS.map(x => <button key={x} aria-current={tab === x ? "page" : undefined} onClick={() => navigateToTab(x)} style={{ padding: "10px 15px", borderRadius: 8, border: tab === x ? "1px solid #10243A" : "1px solid #DDE6EF", background: tab === x ? "#10243A" : "#fff", color: tab === x ? "#fff" : "#3C5368", textTransform: "capitalize", fontWeight: 700, cursor: "pointer" }}>{x}</button>)}
+          {OWNER_TABS.map(x => <button key={x} aria-current={tab === x ? "page" : undefined} onClick={() => navigateToTab(x)} style={{ padding: "10px 15px", borderRadius: 8, border: tab === x ? "1px solid #10243A" : "1px solid #DDE6EF", background: tab === x ? "#10243A" : "#fff", color: tab === x ? "#fff" : "#3C5368", textTransform: "capitalize", fontWeight: 700, cursor: "pointer" }}>{x === "activity" ? "Partner activity" : x}</button>)}
         </nav>
-        {tab === "overview" && <div style={{ display: "grid", gap: 18 }}>
-          <section style={{ ...panel, background: "linear-gradient(120deg,#10243A 0%,#173D5A 100%)", color: "#fff", border: 0, padding: 24 }}>
-            <div style={{ color: "#7DD3FC", fontSize: 11, fontWeight: 800, letterSpacing: 1.8 }}>PLATFORM COMMAND CENTRE</div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 20, flexWrap: "wrap", marginTop: 8 }}>
-              <div><h2 style={{ fontSize: 25, margin: "0 0 7px" }}>Platform overview</h2><p style={{ margin: 0, color: "#D5E2ED", fontSize: 13 }}>A live summary of sellers, marketplace activity, usage, partners and revenue administration.</p></div>
-              <div style={{ color: "#D5E2ED", fontSize: 12 }}>Data refreshed {when(data.generated_at)}</div>
-            </div>
-          </section>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(205px,1fr))", gap: 13 }}>
-            {[
-              { label: "Registered sellers", value: String(total.sellers), detail: total.active_sellers + " active accounts", color: "#078FC4" },
-              { label: "Marketplace searches", value: String(total.total_searches), detail: total.total_search_failures + " unsuccessful searches", color: "#16835D" },
-              { label: "Provider API calls", value: String(total.provider_api_events), detail: "Logged across connected providers", color: "#7657C8" },
-              { label: "Search credits remaining", value: String(total.monthly_searches_remaining), detail: total.monthly_searches_used + " used of " + total.monthly_search_allowance + " allocated", color: "#C17A24" }
-            ].map(item => <article key={item.label} style={{ ...panel, padding: 18 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}><span style={small}>{item.label}</span><span style={{ width: 9, height: 9, borderRadius: 20, background: item.color, display: "inline-block" }} /></div>
-              <div style={{ fontSize: 30, lineHeight: 1.2, fontWeight: 800, margin: "10px 0 5px" }}>{item.value}</div><div style={small}>{item.detail}</div>
-            </article>)}
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 16, alignItems: "start" }}>
-            <section style={panel}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 12 }}><div><h3 style={{ margin: 0, fontSize: 17 }}>Recent platform activity</h3><p style={{ ...small, margin: "5px 0 0" }}>Latest seller searches and provider API events</p></div><button onClick={() => navigateToTab("platform activity")} style={{ border: 0, background: "#EAF5FA", color: "#087EAC", borderRadius: 8, padding: "8px 11px", fontWeight: 700, cursor: "pointer" }}>View all</button></div>
-              {data.all_activity.slice(0,7).length ? data.all_activity.slice(0,7).map((a,i)=><div key={String(a.user_id)+a.created_at+i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "11px 0", borderTop: "1px solid #EDF1F5" }}>
-                <div style={{ minWidth: 0 }}><b style={{ fontSize: 13 }}>{a.seller_display_name || a.seller_email || "Platform event"}</b><div style={{ ...small, marginTop: 3 }}>{a.event_type === "provider_usage" ? (a.provider || "Provider") + " API · " + (a.marketplace || "Marketplace") : "Seller search · " + (a.marketplace || "Marketplace")}</div><div style={{ fontSize: 12, marginTop: 4, overflowWrap: "anywhere" }}>{a.query || a.action || "Usage event"}</div></div>
-                <div style={{ textAlign: "right", flexShrink: 0 }}><span style={{ fontSize: 11, fontWeight: 700, color: a.result_status === "success" ? "#16835D" : "#A66B1C" }}>{a.result_status || "logged"}</span><div style={{ ...small, marginTop: 5 }}>{when(a.created_at)}</div></div>
-              </div>) : <p style={small}>No platform activity has been recorded yet.</p>}
-            </section>
-
-            <section style={panel}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", marginBottom: 12 }}><div><h3 style={{ margin: 0, fontSize: 17 }}>Seller performance</h3><p style={{ ...small, margin: "5px 0 0" }}>Highest recorded search activity by seller</p></div><button onClick={() => navigateToTab("sellers")} style={{ border: 0, background: "#EAF5FA", color: "#087EAC", borderRadius: 8, padding: "8px 11px", fontWeight: 700, cursor: "pointer" }}>View sellers</button></div>
-              {data.sellers.filter(s=>s.role!=="owner").sort((a,b)=>b.searches-a.searches).slice(0,6).map(s=><div key={s.id} style={{ padding: "12px 0", borderTop: "1px solid #EDF1F5" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><div><b style={{ fontSize: 13 }}>{s.display_name || s.email || "Seller"}</b><div style={small}>{s.plan_code} plan · {s.subscription_status}</div></div><b style={{ fontSize: 14 }}>{s.searches} searches</b></div>
-                <div style={{ height: 6, background: "#EDF2F7", borderRadius: 10, marginTop: 9, overflow: "hidden" }}><div style={{ height: "100%", width: Math.min(100, (s.searches / Math.max(1, ...data.sellers.map(x=>x.searches))) * 100) + "%", background: "#078FC4", borderRadius: 10 }} /></div>
-              </div>)}
-              {!data.sellers.some(s=>s.role!=="owner") && <p style={small}>No seller accounts are available.</p>}
-            </section>
-
-            <section style={panel}>
-              <h3 style={{ margin: "0 0 5px", fontSize: 17 }}>Partner programme</h3><p style={{ ...small, margin: "0 0 14px" }}>Referral network and partner performance</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10 }}>
-                {[["Partners",total.partners],["Active partners",total.active_partners],["Referred sellers",total.registered_referred_sellers],["Partner searches",total.partner_searches]].map(([label,value])=><div key={String(label)} style={{ background: "#F5F8FB", borderRadius: 10, padding: 13 }}><div style={small}>{label}</div><div style={{ fontSize: 22, fontWeight: 800, marginTop: 5 }}>{value}</div></div>)}
-              </div>
-              <button onClick={() => navigateToTab("partners")} style={{ marginTop: 13, border: 0, background: "#EAF5FA", color: "#087EAC", borderRadius: 8, padding: "9px 12px", fontWeight: 700, cursor: "pointer" }}>Manage partners</button>
-            </section>
-
-            <section style={panel}>
-              <h3 style={{ margin: "0 0 5px", fontSize: 17 }}>Payments and commissions</h3><p style={{ ...small, margin: "0 0 14px" }}>Recorded payment and partner commission position</p>
-              <div style={{ display: "grid", gap: 11 }}>
-                {[["Successful payments",String(total.total_payments)],["Commission recorded",money(total.total_commission_recorded)],["Pending / approved",money(total.pending_commission)],["Commission paid",money(total.commission_paid)]].map(([label,value])=><div key={label} style={{ display: "flex", justifyContent: "space-between", gap: 10, borderBottom: "1px solid #EDF1F5", paddingBottom: 9 }}><span style={small}>{label}</span><b style={{ fontSize: 14 }}>{value}</b></div>)}
-              </div>
-              <button onClick={() => navigateToTab("commissions")} style={{ marginTop: 13, border: 0, background: "#EAF5FA", color: "#087EAC", borderRadius: 8, padding: "9px 12px", fontWeight: 700, cursor: "pointer" }}>View commissions</button>
-            </section>
-          </div>
-        </div>}
+        {tab === "overview" && <OwnerOverviewPanel partners={total.partners} priceCheckerSellers={total.sellers} priceCheckerRevenue={total.price_checker_revenue_zar} />}
 
         {tab === "sellers" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All registered sellers and accounts</h2><p style={small}>Private owner view of every registered account, subscription, referral attribution and seller usage.</p><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Seller","Email","Plan","Subscription","Account","Partner","Searches","Failures","Last search","Payments","Joined","Last sign-in"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.sellers.filter(s=>s.role!=="owner").map(s=><tr key={s.id}><td style={td}><b>{s.display_name || "Seller"}</b><div style={small}>{s.id}</div></td><td style={td}>{s.email || "—"}</td><td style={td}>{s.plan_code}</td><td style={td}>{s.subscription_status}</td><td style={td}>{s.account_status}</td><td style={td}>{s.partner_name || "Direct"}</td><td style={td}>{s.searches}</td><td style={td}>{s.search_failures}</td><td style={td}>{when(s.last_search)}</td><td style={td}>{s.payments_count} · {money(s.payments_total)}</td><td style={td}>{when(s.created_at)}</td><td style={td}>{when(s.last_sign_in_at)}</td></tr>)}</tbody></table>{!data.sellers.some(s=>s.role!=="owner") && <p style={small}>No seller accounts found.</p>}</div>}
 
-        {tab === "searches" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All seller marketplace searches</h2><p style={small}>Search history across all sellers, including marketplace, search term, result count, status and timestamp.</p><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Date","Seller","Email","Plan","Marketplace","Search query","Results","Status","Source","Partner"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.all_activity.filter(a=>a.event_type==="seller_search").map((a,i)=><tr key={String(a.user_id)+a.created_at+i}><td style={td}>{when(a.created_at)}</td><td style={td}>{a.seller_display_name || a.user_id || "Unknown"}</td><td style={td}>{a.seller_email || "—"}</td><td style={td}>{a.seller_plan}</td><td style={td}>{a.marketplace || "—"}</td><td style={td}>{a.query}</td><td style={td}>{a.result_count}</td><td style={td}>{a.result_status}</td><td style={td}>{a.source || "—"}</td><td style={td}>{a.partner_name || "Direct"}</td></tr>)}</tbody></table>{!data.all_activity.some(a=>a.event_type==="seller_search") && <p style={small}>No seller search events recorded yet.</p>}</div>}
-
-        {tab === "platform activity" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All platform activity</h2><p style={small}>Owner-only event feed combining seller search activity and marketplace provider API usage.</p><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Date","Event","Seller","Email","Marketplace","Details","Results / credits","Status","Partner"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.all_activity.map((a,i)=><tr key={String(a.user_id)+a.created_at+a.event_type+i}><td style={td}>{when(a.created_at)}</td><td style={td}>{a.event_type === "seller_search" ? "Seller search" : "Provider API usage"}</td><td style={td}>{a.seller_display_name || a.user_id || "System / unassigned"}</td><td style={td}>{a.seller_email || "—"}</td><td style={td}>{a.marketplace || "—"}</td><td style={td}>{a.query || a.action || "—"}</td><td style={td}>{a.event_type === "seller_search" ? a.result_count : a.credits_charged ?? 0}</td><td style={td}>{a.result_status}</td><td style={td}>{a.partner_name || "—"}</td></tr>)}</tbody></table>{!data.all_activity.length && <p style={small}>No platform activity recorded yet.</p>}</div>}
+        {tab === "customer activity" && (() => {
+          const filtered = data.all_activity.filter(a => {
+            const created = new Date(a.created_at).getTime();
+            const from = activityFrom ? new Date(activityFrom + "T00:00:00").getTime() : null;
+            const to = activityTo ? new Date(activityTo + "T23:59:59.999").getTime() : null;
+            if (from !== null && created < from) return false;
+            if (to !== null && created > to) return false;
+            if (activityKind === "search" && a.event_type !== "seller_search") return false;
+            if (activityKind === "provider" && a.event_type !== "provider_usage") return false;
+            const needle = activityCustomer.trim().toLowerCase();
+            if (needle) {
+              const haystack = [a.seller_display_name, a.seller_email, a.user_id, a.marketplace, a.query, a.action, a.provider, a.partner_name].filter(Boolean).join(" ").toLowerCase();
+              if (!haystack.includes(needle)) return false;
+            }
+            return true;
+          });
+          const pageSize = 50;
+          const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+          const visible = filtered.slice((activityPage - 1) * pageSize, activityPage * pageSize);
+          return <div style={{ ...panel, overflowX: "auto" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "start" }}>
+              <div><h2 style={{ margin: "0 0 5px", fontSize: 19 }}>Customer activity</h2><p style={small}>One customer-centred history of Price Checker searches and marketplace provider activity.</p></div>
+              <b style={{ fontSize: 13 }}>{filtered.length.toLocaleString("en-ZA")} matching events</b>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 9, margin: "14px 0" }}>
+              <label style={{ display: "grid", gap: 5, fontSize: 11, color: "#64778A", fontWeight: 700 }}>CUSTOMER / SEARCH
+                <input value={activityCustomer} onChange={e => { setActivityCustomer(e.target.value); setActivityPage(1); }} placeholder="Name, email, marketplace or query" style={{ minHeight: 38, border: "1px solid #DDE6EF", borderRadius: 7, padding: "8px 10px", font: "inherit", color: "#10243A" }} />
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 11, color: "#64778A", fontWeight: 700 }}>FROM
+                <input type="date" value={activityFrom} onChange={e => { setActivityFrom(e.target.value); setActivityPage(1); }} style={{ minHeight: 38, border: "1px solid #DDE6EF", borderRadius: 7, padding: "8px 10px", font: "inherit", color: "#10243A" }} />
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 11, color: "#64778A", fontWeight: 700 }}>TO
+                <input type="date" value={activityTo} min={activityFrom || undefined} onChange={e => { setActivityTo(e.target.value); setActivityPage(1); }} style={{ minHeight: 38, border: "1px solid #DDE6EF", borderRadius: 7, padding: "8px 10px", font: "inherit", color: "#10243A" }} />
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: 11, color: "#64778A", fontWeight: 700 }}>ACTIVITY TYPE
+                <select value={activityKind} onChange={e => { setActivityKind(e.target.value); setActivityPage(1); }} style={{ minHeight: 38, border: "1px solid #DDE6EF", borderRadius: 7, padding: "8px 10px", background: "#fff", color: "#10243A" }}>
+                  <option value="all">All activity</option><option value="search">Marketplace searches</option><option value="provider">Provider usage</option>
+                </select>
+              </label>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", minWidth: 920, borderCollapse: "collapse", fontSize: 12 }}>
+                <thead><tr>{["Customer","Email / account","Activity","Marketplace","Search / lookup","Results / credits","Status","Partner","Date"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead>
+                <tbody>{visible.map((a,i)=><tr key={String(a.user_id)+a.created_at+a.event_type+i}>
+                  <td style={td}><b>{a.seller_display_name || a.seller_email || "System / unassigned"}</b></td>
+                  <td style={td}>{a.seller_email || (a.user_id ? a.user_id.slice(0,12)+"…" : "—")}</td>
+                  <td style={td}>{a.event_type === "seller_search" ? "Marketplace search" : "Provider usage"}</td>
+                  <td style={td}>{a.marketplace || a.provider || "—"}</td>
+                  <td style={{ ...td, maxWidth: 260, overflowWrap: "anywhere" }}>{a.query || a.action || "—"}</td>
+                  <td style={td}>{a.event_type === "seller_search" ? a.result_count : a.credits_charged ?? 0}</td>
+                  <td style={td}>{a.result_status || "logged"}</td>
+                  <td style={td}>{a.partner_name || "Direct"}</td>
+                  <td style={{ ...td, whiteSpace: "nowrap" }}>{when(a.created_at)}</td>
+                </tr>)}</tbody>
+              </table>
+            </div>
+            {!filtered.length && <p style={small}>No customer activity matches these filters.</p>}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 13, flexWrap: "wrap" }}>
+              <span style={small}>Showing {filtered.length ? (activityPage - 1) * pageSize + 1 : 0}–{Math.min(activityPage * pageSize, filtered.length)} of {filtered.length}</span>
+              <div style={{ display: "flex", gap: 7, alignItems: "center" }}>
+                <button type="button" disabled={activityPage <= 1} onClick={() => setActivityPage(p => Math.max(1, p - 1))} style={{ border: "1px solid #DDE6EF", borderRadius: 7, background: "#fff", padding: "7px 11px", color: "#10243A" }}>Previous</button>
+                <span style={small}>Page {Math.min(activityPage, pageCount)} of {pageCount}</span>
+                <button type="button" disabled={activityPage >= pageCount} onClick={() => setActivityPage(p => Math.min(pageCount, p + 1))} style={{ border: "1px solid #DDE6EF", borderRadius: 7, background: "#fff", padding: "7px 11px", color: "#10243A" }}>Next</button>
+              </div>
+            </div>
+          </div>;
+        })()}
 
         {tab === "api usage" && <div style={{ display: "grid", gap: 16 }}>
           <header><h2 style={{ margin: 0, fontSize: 22 }}>API usage and remaining search credits</h2><p style={small}>Usage and allowance for your registered sellers, with provider calls shown separately from Ekhaya search credits.</p></header>

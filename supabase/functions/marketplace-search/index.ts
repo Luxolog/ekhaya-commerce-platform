@@ -456,6 +456,7 @@ Deno.serve(async (req: Request) => {
         paying_sellers: sellers.filter((s: Record<string, unknown>) => s.role !== "owner" && ["active","trialing"].includes(String(s.subscription_status))).length,
         total_searches: allActivity.length, total_search_failures: allActivity.filter((a: Record<string, unknown>) => a.result_status !== "success").length,
         provider_api_events: apiUsage.length, total_payments: payments.filter((p: Record<string, unknown>) => p.status === "paid" || p.status === "success").length,
+        price_checker_revenue_zar: payments.filter((p: Record<string, unknown>) => (p.status === "paid" || p.status === "success") && String(p.currency ?? "").toUpperCase() === "ZAR").reduce((sum: number, p: Record<string, unknown>) => sum + Number(p.amount ?? 0), 0),
         partners: partners.length, active_partners: partners.filter((p: Record<string, unknown>) => p.status === "active").length,
         registered_referred_sellers: referrals.length, paying_referred_sellers: referrals.filter((r: Record<string, unknown>) => Boolean(r.first_paid_at)).length,
         total_commission_recorded: totalCommission(commissions),

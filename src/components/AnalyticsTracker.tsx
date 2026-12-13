@@ -23,7 +23,7 @@ function serviceFromLink(anchor: HTMLAnchorElement): string {
   if (href.includes("ekhaya-hub") || href.includes("hub.") || text.includes("ekhaya hub")) return "ekhaya_hub";
   if (href.includes("pos") || text.includes("pos")) return "ekhaya_pos";
   if (href.includes("price-checker") || text.includes("price checker")) return "price_checker";
-  if (href.includes("services") || href.includes("contact") || text.includes("digital solution")) return "digital_solutions";
+  if (href.includes("elevate") || text.includes("elevate") || href.includes("services") || href.includes("contact") || text.includes("digital solution")) return "digital_solutions";
   return "other";
 }
 

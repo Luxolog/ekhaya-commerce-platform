@@ -4,8 +4,9 @@ import { type CSSProperties, useCallback, useEffect, useState } from "react";
 
 type Row = Record<string, string | number | null>;
 type Report = {
-  prospects: Row;
+  customers: Row;
   subscriptions: Row;
+  billing: Row;
   plans: Row[];
   modules: Row[];
   generatedAt: string;
@@ -44,25 +45,26 @@ export default function OwnerElevatePanel() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const prospects = report?.prospects ?? {};
+  const customers = report?.customers ?? {};
   const subscriptions = report?.subscriptions ?? {};
+  const billing = report?.billing ?? {};
   const metrics = [
-    ["Prospects", prospects.total, "Active pipeline records"],
-    ["New today", prospects.new_today, "New prospect records today"],
-    ["New this week", prospects.new_7d, "Last 7 days"],
-    ["New this month", prospects.new_month, "Month to date"],
-    ["Converted", prospects.converted, "Prospects marked converted"],
-    ["Active subscriptions", subscriptions.active, "Elevate only"],
-    ["Monthly recurring revenue", money(subscriptions.active_monthly_revenue_zar), "Active Elevate subscriptions"],
-    ["Past due", subscriptions.past_due, "Require billing attention"],
+    ["Elevate customers", customers.total, "Registered business accounts"],
+    ["New today", customers.new_today, "New business accounts today"],
+    ["New this week", customers.new_7d, "Last 7 days"],
+    ["New this month", customers.new_month, "Month to date"],
+    ["Active subscriptions", subscriptions.active, "Elevate subscriptions"],
+    ["Active customers", subscriptions.active_customers, "Businesses with an active subscription"],
+    ["Monthly recurring revenue", money(subscriptions.active_monthly_revenue_zar), "Active subscription value · not cash collected"],
+    ["Verified payments", money(billing.verified_revenue_zar), "Verified ZAR billing events"],
   ] as const;
 
   return <section style={{ display: "grid", gap: 14 }}>
     <div style={{ ...panel, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
       <div>
         <div style={{ color: "#078FC4", fontSize: 10, fontWeight: 900, letterSpacing: 1.5 }}>EKHAYA ELEVATE · OWNER OVERSIGHT</div>
-        <h2 style={{ margin: "5px 0 3px", fontSize: 19 }}>Prospects & subscriptions</h2>
-        <p style={{ ...muted, margin: 0 }}>Read-only Elevate reporting. Hub, POS and Price Checker subscriptions remain separate.</p>
+        <h2 style={{ margin: "5px 0 3px", fontSize: 19 }}>Customers & subscriptions</h2>
+        <p style={{ ...muted, margin: 0 }}>Read-only Elevate customer, subscription and verified billing reporting. Other Ekhaya services remain separate.</p>
       </div>
       <button type="button" onClick={() => void load()} disabled={loading} style={{ border: "1px solid #B8C9D8", borderRadius: 8, padding: "8px 12px", background: "#fff", color: "#10243A", fontWeight: 700 }}>{loading ? "Refreshing…" : "Refresh Elevate data"}</button>
     </div>
@@ -83,7 +85,7 @@ export default function OwnerElevatePanel() {
       </div>
 
       <div style={{ ...panel, overflowX: "auto" }}>
-        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Subscriptions by package and status</h3>
+        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Subscriptions by service and status</h3>
         {!report.plans.length ? <p style={muted}>No Elevate subscriptions recorded.</p> : <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead><tr>{["Package", "Status", "Subscriptions", "Monthly amount"].map(x => <th key={x} style={{ textAlign: "left", padding: 10, background: "#10243A", color: "#fff" }}>{x}</th>)}</tr></thead>
           <tbody>{report.plans.map((row, i) => <tr key={String(row.package_type) + String(row.status) + i}>
@@ -95,16 +97,6 @@ export default function OwnerElevatePanel() {
         </table>}
       </div>
 
-      <div style={panel}>
-        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Available Elevate modules</h3>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 10 }}>
-          {report.modules.map(row => <article key={String(row.module_code)} style={{ border: "1px solid #E6EDF3", borderRadius: 9, padding: 12 }}>
-            <b>{String(row.display_name)}</b>
-            <div style={{ marginTop: 6, fontSize: 14, fontWeight: 800 }}>{money(row.monthly_price_zar)} / month</div>
-            <div style={muted}>{number(row.active_subscriptions)} active subscriptions</div>
-          </article>)}
-        </div>
-      </div>
       <p style={muted}>Last refreshed: {new Date(report.generatedAt).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" })}</p>
     </>}
   </section>;
