@@ -3,11 +3,12 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
+const OWNER_AUTH_URL = "https://itxxnhcjjiynrmivexcb.supabase.co";
+const OWNER_AUTH_PUBLISHABLE_KEY = "sb_publishable_FnosMonQeHC4jso8Jv5tcA_AU_59M7t";
 type OwnerAuthConfig = { url: URL; key: string };
 function ownerAuthConfig(): OwnerAuthConfig | null {
-  const rawUrl = Deno.env.get("OWNER_AUTH_SUPABASE_URL");
-  const key = Deno.env.get("OWNER_AUTH_SUPABASE_PUBLISHABLE_KEY");
-  if (!rawUrl || !key) return null;
+  const rawUrl = Deno.env.get("OWNER_AUTH_SUPABASE_URL") ?? OWNER_AUTH_URL;
+  const key = Deno.env.get("OWNER_AUTH_SUPABASE_PUBLISHABLE_KEY") ?? OWNER_AUTH_PUBLISHABLE_KEY;
   try {
     const url = new URL(rawUrl);
     if (url.protocol !== "https:" || url.username || url.password) return null;
