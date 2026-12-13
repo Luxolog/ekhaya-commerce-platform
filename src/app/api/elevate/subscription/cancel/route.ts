@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
       VALUES (
         ${subscription.id}::uuid,
         ${user.id},
-        "subscription_cancelled",
+        ${"subscription_cancelled"},
         ${JSON.stringify({ effectiveAt, previousPeriodEnd: subscription.current_period_end ?? null })}::jsonb
       )
     `;
