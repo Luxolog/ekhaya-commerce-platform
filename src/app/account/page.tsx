@@ -45,6 +45,8 @@ export default function AccountPage() {
   }
   useEffect(()=>{
     const requestedRole = new URLSearchParams(window.location.search).get("role");
+    const requestedMode = new URLSearchParams(window.location.search).get("mode");
+    if (requestedMode === "signup" && (!requestedRole || requestedRole === "seller")) setMode("signup");
     if (requestedRole === "merchant") { window.location.replace("https://hub.ekhayatech.co.za/login"); return; }
     if (requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner" || requestedRole === "elevate") { setAccountType(requestedRole); setRoleChosen(true); if (requestedRole === "owner") setEmail("luxolog@ekhayatech.co.za"); } else { setAccountType("seller"); setRoleChosen(true); }
     const referral = new URLSearchParams(window.location.search).get("ref");
