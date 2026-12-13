@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   const cors = corsHeaders(origin);
   if (Number(request.headers.get("content-length") || 0) > 4096) return fail("Payload too large.", 413, cors);
 
-  const url = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
+  const url = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
   const key = process.env.HUB_SUPABASE_ANON_KEY;
   if (!url || !key) return fail("Analytics storage is not configured.", 503, cors);
 
