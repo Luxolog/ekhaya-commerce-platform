@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 type ProspectProperty = {
@@ -21,12 +21,28 @@ type ProspectResponse = {
 
 export default function ProspectWebsites() {
   const [website, setWebsite] = useState("");
+  const [authReady, setAuthReady] = useState(false);
+  const [accessToken, setAccessToken] = useState("");
   const [name, setName] = useState("");
   const [result, setResult] = useState<ProspectResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [verifying, setVerifying] = useState(false);
+
+  useEffect(() => {
+    try {
+      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      if (!session?.access_token) {
+        window.location.replace("/account/?role=elevate");
+        return;
+      }
+      setAccessToken(session.access_token);
+      setAuthReady(true);
+    } catch {
+      window.location.replace("/account/?role=elevate");
+    }
+  }, []);
 
   const trackingSnippet = result?.property && result.property.tracking_status !== "not_installed" ? `<script src="https://ekhayatech.co.za/ekhaya-analytics.js" data-property-key="${result.property.public_key}" defer></script>` : "";
 
@@ -35,8 +51,8 @@ export default function ProspectWebsites() {
     setVerifying(true);
     setError("");
     try {
-      const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
-      if (!session?.access_token) throw new Error("Owner sign-in is required.");
+      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      if (!session?.access_token) throw new Error("Ekhaya Elevate sign-in is required.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
@@ -78,7 +94,7 @@ export default function ProspectWebsites() {
         throw new Error("Enter a valid public website address, for example www.example.co.za.");
       }
       const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
-      if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
+      if (!session?.access_token) throw new Error("Sign in to Ekhaya Elevate first.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
