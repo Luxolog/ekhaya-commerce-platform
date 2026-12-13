@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     const sql = elevateDb();
 
     const own = await sql`SELECT id,name,domain,status,store_id
-      FROM elevate_tracking_sites WHERE owner_user_id=${user.id}
+      FROM elevate_tracking_sites WHERE owner_user_id=${user.id} AND store_id IS NULL
       ORDER BY created_at DESC LIMIT 200`;
 
     const storeIds = await getElevateStoreIds(req, user);

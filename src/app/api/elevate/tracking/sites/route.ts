@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
-import { canManageElevateStore, getElevateStoreIds } from "@/lib/elevate/store-access";
+import { canManageElevateStore, getElevateStoreIds, getElevateStoreMemberships } from "@/lib/elevate/store-access";
 import { elevateDb } from "@/lib/elevate/db";
 
 export const runtime = "nodejs";
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     const storeIds = await getElevateStoreIds(request, user);
     const sql = elevateDb();
     const own = await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
-      FROM elevate_tracking_sites WHERE owner_user_id=${user.id}
+      FROM elevate_tracking_sites WHERE owner_user_id=${user.id} AND store_id IS NULL
       ORDER BY created_at DESC LIMIT 200`;
     const shared = storeIds.length
       ? await sql`SELECT id,name,domain,status,store_id,public_key,created_at
