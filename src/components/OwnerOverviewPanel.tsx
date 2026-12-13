@@ -21,8 +21,9 @@ export default function OwnerOverviewPanel({partners,priceCheckerSellers,priceCh
  const [refreshing,setRefreshing]=useState(false);
  const load=useCallback(async()=>{
   setRefreshing(true);
-  const session=JSON.parse(sessionStorage.getItem("ekhaya_owner_session")??"null");
-  const token=session?.access_token as string|undefined;
+  let session:{access_token?:string}|null=null;
+  try{session=JSON.parse(sessionStorage.getItem("ekhaya_owner_session")??"null") as {access_token?:string}|null;}catch{}
+  const token=session?.access_token;
   if(!token){const error="Owner sign-in is required.";setHub({data:null,error});setPos({data:null,error});setElevate({data:null,error});setTraffic({data:null,error});setLoading(false);setRefreshing(false);return;}
   const [hubResult,posResult,elevateResult,trafficResult]=await Promise.allSettled([
    getJson<Hub>("/api/owner/hub",token),
