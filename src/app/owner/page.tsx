@@ -8,11 +8,14 @@ import OwnerPosAnalyticsPanel from "@/components/OwnerPosAnalyticsPanel";
 import OwnerElevatePanel from "@/components/OwnerElevatePanel";
 import OwnerOverviewPanel from "@/components/OwnerOverviewPanel";
 
-const API = "https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/marketplace-search";
+const SUPABASE_URL = "https://itxxnhcjjiynrmivexcb.supabase.co";
+const API = SUPABASE_URL + "/functions/v1/marketplace-search";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+const OWNER_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
-function getOwnerSession(): { access_token?: string } | null {
-  const raw = sessionStorage.getItem("ekhaya_owner_session") ?? localStorage.getItem("ekhaya_session");
+function getOwnerSession(): { access_token?: string; expires_at?: number } | null {
+  // Owner credentials are deliberately isolated to this browser tab, never shared with seller sessions.
+  const raw = sessionStorage.getItem("ekhaya_owner_session");
   if (!raw) return null;
   try { return JSON.parse(raw) as { access_token?: string }; }
   catch { return null; }
@@ -79,6 +82,12 @@ export default function EkhayaOwnerDashboard() {
     try {
       const session = getOwnerSession();
       if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account to access this dashboard.");
+      if (session.expires_at && session.expires_at <= Math.floor(Date.now() / 1000)) throw new Error("Your owner session has expired. Please sign in again.");
+      const identityResponse = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: KEY, Authorization: "Bearer " + session.access_token }, cache: "no-store" });
+      if (!identityResponse.ok) throw new Error("Your owner session is invalid or has expired. Please sign in again.");
+      const identity = await identityResponse.json() as { app_metadata?: Record<string, unknown> };
+      const metadata = identity.app_metadata ?? {};
+      if (!(metadata.role === "owner" || metadata.is_owner === true)) throw new Error("This account does not have Ekhaya owner permissions.");
       const response = await fetch(API, {
         method: "POST",
         headers: { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
@@ -95,6 +104,40 @@ export default function EkhayaOwnerDashboard() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  const signOut = useCallback(async () => {
+    const session = getOwnerSession();
+    if (session?.access_token) {
+      try {
+        await fetch(SUPABASE_URL + "/auth/v1/logout", {
+          method: "POST",
+          headers: { apikey: KEY, Authorization: "Bearer " + session.access_token },
+          cache: "no-store",
+        });
+      } catch { /* Local credentials are still cleared if the network is unavailable. */ }
+    }
+    sessionStorage.removeItem("ekhaya_owner_session");
+    setData(null);
+    setError("You have been securely signed out.");
+    setLoading(false);
+    window.location.replace("/account/?role=owner");
+  }, []);
+
+  // Automatically end an unattended owner session after 15 minutes.
+  useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>;
+    const reset = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => { void signOut(); }, OWNER_IDLE_TIMEOUT_MS);
+    };
+    const events: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "touchstart", "click"];
+    events.forEach(event => window.addEventListener(event, reset, { passive: true }));
+    reset();
+    return () => {
+      clearTimeout(timeout);
+      events.forEach(event => window.removeEventListener(event, reset));
+    };
+  }, [signOut]);
 
   // Keep dashboard sections in the URL so browser Back/Forward works.
   useEffect(() => {
@@ -152,6 +195,7 @@ export default function EkhayaOwnerDashboard() {
         <Link href="/owner/cache/" style={{ color: "#078FC4", fontWeight: 700 }}>Cache controls</Link>
         <Link href="/price-checker/" style={{ color: "#078FC4", fontWeight: 700 }}>Price Checker</Link>
         <button onClick={() => void load()} disabled={busy} style={{ border: 0, borderRadius: 8, background: "#10243A", color: "#fff", padding: "11px 15px", fontWeight: 700, cursor: "pointer" }}>{busy ? "Refreshing…" : "Refresh data"}</button>
+        <button onClick={() => void signOut()} style={{ border: "1px solid #E4B8B8", borderRadius: 8, background: "#FFF4F4", color: "#9A3434", padding: "11px 15px", fontWeight: 800, cursor: "pointer" }}>↪ Sign out</button>
       </nav>
     </header>
 
