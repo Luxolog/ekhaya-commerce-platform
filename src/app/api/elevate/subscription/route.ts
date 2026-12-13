@@ -1,0 +1,38 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireElevateUser } from "@/lib/elevate/auth";
+import { elevateDb } from "@/lib/elevate/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  try {
+    const user = await requireElevateUser(request);
+    const sql = elevateDb();
+    const [modules, subscriptions] = await Promise.all([
+      sql`SELECT module_code, display_name, short_description, monthly_price_zar, included_in_complete, is_available, sort_order
+          FROM elevate_module_catalog WHERE is_available = true ORDER BY sort_order ASC`,
+      sql`SELECT s.id, s.package_type, s.status, s.monthly_amount_zar, s.current_period_start,
+                 s.current_period_end, s.cancel_at_period_end, s.legacy_plan_code,
+                 COALESCE(array_agg(sm.module_code) FILTER (WHERE sm.module_code IS NOT NULL), ARRAY[]::varchar[]) AS modules
+          FROM elevate_subscriptions s
+          LEFT JOIN elevate_subscription_modules sm ON sm.subscription_id = s.id
+          WHERE s.owner_user_id = ${user.id}
+          GROUP BY s.id
+          LIMIT 1`
+    ]);
+    return NextResponse.json({
+      currency: "ZAR",
+      completeMonthlyPrice: 199,
+      modules,
+      subscription: subscriptions[0] ?? null,
+      checkoutAvailable: false,
+      message: "You can review the available modules and prices. Subscription checkout will be enabled after payment approval and testing."
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "UNAUTHORIZED") return NextResponse.json({ error: "Please sign in to view your Elevate subscription." }, { status: 401 });
+    if (message.includes("database is not configured")) return NextResponse.json({ error: "Elevate billing is not configured yet." }, { status: 503 });
+    return NextResponse.json({ error: "Unable to load Elevate subscription information." }, { status: 503 });
+  }
+}
