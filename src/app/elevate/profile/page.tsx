@@ -62,7 +62,7 @@ export default function ElevateProfilePage() {
       .then(async response => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Unable to load your business profile.");
-        return data.profile as Partial<Profile> | null;
+        return data;
       })
       .then(data => {
         if (!active) return;
