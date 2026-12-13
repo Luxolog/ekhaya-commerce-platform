@@ -92,3 +92,14 @@ export async function requireElevateModuleAccess(ownerUserId: string, feature: s
     reactivationRequired: decision.reason !== "module_not_included",
   }, { status: decision.reason === "module_not_included" ? 403 : 402 });
 }
+
+export async function requireElevateSubscriptionAccess(ownerUserId: string) {
+  const decision = await getElevateAccessDecision(ownerUserId);
+  if (decision.allowed) return null;
+  return NextResponse.json({
+    error: "Your Ekhaya Elevate subscription is not active. Reactivate your subscription to continue.",
+    code: "SUBSCRIPTION_INACTIVE",
+    subscriptionStatus: decision.subscriptionStatus,
+    reactivationRequired: true,
+  }, { status: 402 });
+}
