@@ -58,7 +58,7 @@ Required before acceptance:
 - Apply migrations only to a dedicated development database after explicit approval; verify all migrations and rollback/recovery approach.
 - Authenticated end-to-end tests for owner and merchant flows, cross-tenant denial, DNS verification, consent grant/revoke, pause, analytics and share reports.
 - Confirm runtime environment configuration and external PageSpeed API key.
-- Resolve PageSpeed provider-side URL/redirect SSRF exposure and atomic usage/rate limiting.
+- PageSpeed requires an owner-created tracking-site record with successful DNS TXT ownership verification (`active` or `paused`) for the audited domain; cross-domain redirects are rejected before a URL is submitted to Google's remote crawler. The public website audit remains available without ownership proof and uses the pinned-IP, redirect-checked local fetcher. Google still performs its own DNS resolution at fetch time, so provider-side DNS re-resolution remains a residual risk to monitor. Atomic hourly usage reservation remains in place.
 - Performance, privacy, accessibility and production configuration review.
 - Owner sign-off before merge/deployment. No production deployment, DNS change, or production migration is authorised by this document.
 
