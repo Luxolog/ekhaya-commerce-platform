@@ -66,6 +66,12 @@ export async function POST(request: NextRequest) {
           medium: clean(body.medium, 100),
           campaign: clean(body.campaign, 120),
           referrer_host: clean(body.referrer_host, 160),
+          utm_content: clean(body.utm_content, 120),
+          utm_term: clean(body.utm_term, 120),
+          // Vercel supplies coarse edge geolocation. The request IP is never read or stored.
+          country_code: clean(request.headers.get("x-vercel-ip-country"), 2),
+          region: clean(request.headers.get("x-vercel-ip-country-region"), 100),
+          city: clean(decodeURIComponentSafe(request.headers.get("x-vercel-ip-city")), 100),
         },
       }),
       cache: "no-store",
