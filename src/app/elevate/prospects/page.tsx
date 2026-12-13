@@ -103,10 +103,27 @@ export default function ProspectWebsites() {
           {error && <p role="alert" style={{ color: "#A12B2B" }}>{error}</p>}
         </form>
         {result?.property && <section style={{ marginTop: 18, background: "#EAF7FC", border: "1px solid #B8DFEF", borderRadius: 10, padding: 18 }}>
-          <b>Prospect property created: {result.property.display_name}</b>
+          <b>Prospect property: {result.property.display_name}</b>
           <p>{result.property.canonical_url}</p>
-          <p>Tracking status: <b>{result.property.tracking_status}</b></p>
+          <p>Tracking status: <b>{result.property.tracking_status.replaceAll("_", " ")}</b></p>
           <p>{result.notice}</p>
+          {result.property.tracking_status === "not_installed" && result.dns_record && <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #B8DFEF" }}>
+            <b>Verify website ownership first</b>
+            <p>Add this DNS TXT record to the website domain. Tracking remains disabled until this record is verified. The token expires {result.property.verification_expires_at ? new Date(result.property.verification_expires_at).toLocaleString("en-ZA") : "in seven days"}.</p>
+            <div style={{ background: "#fff", border: "1px solid #D6E8F0", borderRadius: 7, padding: 12, fontSize: 12 }}>
+              <p><b>Type:</b> {result.dns_record.type}</p>
+              <p><b>Name / Host:</b> {result.dns_record.name}</p>
+              <p><b>Value:</b> {result.dns_record.value}</p>
+            </div>
+            <button type="button" onClick={() => void verifyDomain()} disabled={verifying} style={{ marginTop: 10, border: 0, borderRadius: 7, padding: "10px 14px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{verifying ? "Checking DNS…" : "Verify DNS ownership"}</button>
+          </div>}
+          {result.property.tracking_status !== "not_installed" && <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #B8DFEF" }}>
+            <b>Consent-based tracking installation</b>
+            <p>Domain ownership is verified. Install this script on the registered website origin. It records no page views until a visitor explicitly grants analytics consent.</p>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#fff", border: "1px solid #D6E8F0", borderRadius: 7, padding: 12, fontSize: 12 }}>{trackingSnippet}</pre>
+            <button type="button" onClick={() => void copySnippet()} style={{ border: 0, borderRadius: 7, padding: "10px 14px", background: "#071B31", color: "#fff", fontWeight: 800 }}>{copied ? "Copied" : "Copy tracking script"}</button>
+            <p>Connect your consent manager to <code>window.EkhayaAnalyticsConsent.grant()</code> after consent, and call <code>window.EkhayaAnalyticsConsent.revoke()</code> if consent is withdrawn. Mark tracked service links with <code>data-ekhaya-service="ekhaya_hub"</code>, <code>ekhaya_pos</code>, <code>price_checker</code> or <code>digital_solutions</code>.</p>
+          </div>}
         </section>}
         <section style={{ marginTop: 22, borderTop: "1px solid #D9E4ED", paddingTop: 18, color: "#60758A", fontSize: 13, lineHeight: 1.8 }}>
           <b style={{ color: "#071B31" }}>Before and after client authorisation</b>
