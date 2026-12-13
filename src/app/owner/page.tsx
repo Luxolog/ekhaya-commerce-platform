@@ -5,6 +5,7 @@ import Link from "next/link";
 import HubOwnerDashboard from "./hub-dashboard";
 import OwnerAnalyticsPanel from "@/components/OwnerAnalyticsPanel";
 import OwnerPosAnalyticsPanel from "@/components/OwnerPosAnalyticsPanel";
+import OwnerElevatePanel from "@/components/OwnerElevatePanel";
 
 const API = "https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/marketplace-search";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -29,7 +30,7 @@ const when = (v?: string | null) => v ? new Date(v).toLocaleString("en-ZA", { da
 const shell: React.CSSProperties = { minHeight: "100vh", background: "#F3F6FA", color: "#10243A", fontFamily: "Arial,sans-serif", padding: "26px clamp(16px,4vw,56px) 60px" };
 const panel: React.CSSProperties = { background: "#fff", border: "1px solid #DDE6EF", borderRadius: 14, padding: 20 };
 const small: React.CSSProperties = { color: "#64778A", fontSize: 12 };
-const OWNER_TABS = ["overview", "sellers", "searches", "platform activity", "partners", "referrals", "activity", "commissions", "api usage", "hub merchants", "website analytics", "pos oversight"] as const;
+const OWNER_TABS = ["overview", "sellers", "searches", "platform activity", "partners", "referrals", "activity", "commissions", "api usage", "hub merchants", "website analytics", "pos oversight", "elevate oversight"] as const;
 const th: React.CSSProperties = { textAlign: "left", padding: "12px 10px", background: "#10243A", color: "#fff", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "12px 10px", borderBottom: "1px solid #EDF1F5", verticalAlign: "top" };
 
@@ -277,6 +278,7 @@ export default function EkhayaOwnerDashboard() {
         {tab === "hub merchants" && <HubOwnerDashboard />}
         {tab === "website analytics" && <OwnerAnalyticsPanel />}
         {tab === "pos oversight" && <OwnerPosAnalyticsPanel />}
+        {tab === "elevate oversight" && <OwnerElevatePanel />}
 
         {tab === "commissions" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All partner commissions</h2><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Payment month","Partner","Plan","Qualifying amount","Rate","Commission","Status","Paid on"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.commissions.map(c=><tr key={c.id}><td style={td}>{when(c.payment_month)}</td><td style={td}>{data.partners.find(p=>p.id===c.partner_id)?.partner_name ?? c.partner_id}</td><td style={td}>{c.plan_code}</td><td style={td}>{money(c.qualifying_amount)}</td><td style={td}>{(Number(c.commission_rate)*100).toFixed(2)}%</td><td style={td}>{money(c.commission_amount)}</td><td style={td}>{c.status}</td><td style={td}>{when(c.paid_at)}</td></tr>)}</tbody></table>{!data.commissions.length && <p style={small}>No commission entries recorded yet.</p>}</div>}
       </>}
