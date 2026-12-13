@@ -69,9 +69,7 @@ jobs:
         run: |
           SUPABASE_URL=https://localhost:4010 \
           NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-test-publishable-key \
-          EKHAYA_POS_SUMMARY_URL=https://localhost:4010/pos/api/platform/owner-summary/v1 \
-          EKHAYA_POS_BUSINESSES_URL=https://localhost:4010/pos/api/platform/owner-businesses/v1 \
-          EKHAYA_POS_ACTIVITY_URL=https://localhost:4010/pos/api/platform/owner-activity/v1 \
+          EKHAYA_PUBLIC_ORIGIN=https://localhost:4010 \
           EKHAYA_POS_INTEGRATION_SECRET=ci-pos-hmac-secret \
           NODE_TLS_REJECT_UNAUTHORIZED=0 npm run start > /tmp/owner-pos-next.log 2>&1 &
           echo $! > /tmp/owner-pos-next.pid
