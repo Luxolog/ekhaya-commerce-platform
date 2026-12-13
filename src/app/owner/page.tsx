@@ -120,7 +120,7 @@ export default function EkhayaOwnerDashboard() {
     setData(null);
     setError("You have been securely signed out.");
     setLoading(false);
-    window.location.replace("/account/?role=owner");
+    window.location.replace("/owner/login/");
   }, []);
 
   // Automatically end an unattended owner session after 15 minutes.
