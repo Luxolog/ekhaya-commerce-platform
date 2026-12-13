@@ -20,6 +20,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
   const token = (req.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return json({ error: "Owner sign-in is required." }, 401);
+  const authConfig = ownerAuthConfig();
+  if (!authConfig) return json({ error: "Owner authentication service is not configured." }, 503);
 
   const hubUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
