@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useState } from "react";
 
 type Row = Record<string, string | number | null>;
 type Report = {
@@ -11,7 +11,7 @@ type Report = {
   generatedAt: string;
 };
 
-const panel: React.CSSProperties = { background: "#fff", border: "1px solid #DDE6EF", borderRadius: 12, padding: 16 };
+const panel: CSSProperties = { background: "#fff", border: "1px solid #DDE6EF", borderRadius: 12, padding: 16 };
 const muted: React.CSSProperties = { color: "#64778A", fontSize: 12 };
 const number = (value: unknown) => new Intl.NumberFormat("en-ZA").format(Number(value) || 0);
 const money = (value: unknown) => new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" }).format(Number(value) || 0);
