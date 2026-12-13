@@ -2,9 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import HubOwnerDashboard from "./hub-dashboard";
+import OwnerAnalyticsPanel from "@/components/OwnerAnalyticsPanel";
+import OwnerPosAnalyticsPanel from "@/components/OwnerPosAnalyticsPanel";
 
 const API = "https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/marketplace-search";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+function getOwnerSession(): { access_token?: string } | null {
+  const raw = sessionStorage.getItem("ekhaya_owner_session") ?? localStorage.getItem("ekhaya_session");
+  if (!raw) return null;
+  try { return JSON.parse(raw) as { access_token?: string }; }
+  catch { return null; }
+}
+
 type Partner = { id: string; partner_name: string; partner_slug: string; referral_code: string; partner_user_id: string | null; status: string; login_blocked_at: string | null; program_live_at: string | null; created_at: string };
 type Referral = { id: string; partner_id: string; partner_name: string; referred_user_id: string; referral_code: string; registered_at: string; first_paid_at: string | null; seller_display_name: string | null; seller_plan: string; seller_account_status: string };
 type Commission = { id: string; partner_id: string; payment_month: string; plan_code: string; qualifying_amount: number; commission_rate: number; commission_amount: number; status: string; paid_at: string | null };
@@ -18,7 +29,7 @@ const when = (v?: string | null) => v ? new Date(v).toLocaleString("en-ZA", { da
 const shell: React.CSSProperties = { minHeight: "100vh", background: "#F3F6FA", color: "#10243A", fontFamily: "Arial,sans-serif", padding: "26px clamp(16px,4vw,56px) 60px" };
 const panel: React.CSSProperties = { background: "#fff", border: "1px solid #DDE6EF", borderRadius: 14, padding: 20 };
 const small: React.CSSProperties = { color: "#64778A", fontSize: 12 };
-const OWNER_TABS = ["overview", "sellers", "searches", "platform activity", "partners", "referrals", "activity", "commissions", "api usage"] as const;
+const OWNER_TABS = ["overview", "sellers", "searches", "platform activity", "partners", "referrals", "activity", "commissions", "api usage", "hub merchants", "website analytics", "pos oversight"] as const;
 const th: React.CSSProperties = { textAlign: "left", padding: "12px 10px", background: "#10243A", color: "#fff", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "12px 10px", borderBottom: "1px solid #EDF1F5", verticalAlign: "top" };
 
@@ -37,7 +48,7 @@ export default function EkhayaOwnerDashboard() {
   const [partnerActionBusy, setPartnerActionBusy] = useState("");
   const [partnerActionFeedback, setPartnerActionFeedback] = useState("");
   const manageInvitations = async (payload: Record<string,string>) => {
-    const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+    const session = getOwnerSession();
     if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
     const response = await fetch("https://itxxnhcjjiynrmivexcb.supabase.co/functions/v1/invite-saechamber-partner", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify(payload), cache: "no-store" });
     const body = await response.json().catch(() => ({}));
@@ -59,7 +70,7 @@ export default function EkhayaOwnerDashboard() {
   const load = useCallback(async () => {
     setBusy(true); setError("");
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      const session = getOwnerSession();
       if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account to access this dashboard.");
       const response = await fetch(API, {
         method: "POST",
@@ -107,7 +118,7 @@ export default function EkhayaOwnerDashboard() {
     if (!window.confirm("Terminate " + partner.partner_name + "? This will disable the partner programme, block the linked login and revoke partner portal data access.")) return;
     setPartnerActionBusy(partner.id); setPartnerActionFeedback("");
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      const session = getOwnerSession();
       if (!session?.access_token) throw new Error("Sign in with the Ekhaya owner account first.");
       const response = await fetch(API, {
         method: "POST",
@@ -262,6 +273,10 @@ export default function EkhayaOwnerDashboard() {
         {tab === "referrals" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All referred sellers</h2><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Partner","Seller","Plan","Account status","Registered","First payment"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.referrals.map(r=><tr key={r.id}><td style={td}>{r.partner_name}</td><td style={td}>{r.seller_display_name || r.referred_user_id}</td><td style={td}>{r.seller_plan}</td><td style={td}>{r.seller_account_status}</td><td style={td}>{when(r.registered_at)}</td><td style={td}>{when(r.first_paid_at)}</td></tr>)}</tbody></table>{!data.referrals.length && <p style={small}>No referred sellers recorded yet.</p>}</div>}
 
         {tab === "activity" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>Partner-referred seller activity</h2><p style={small}>Marketplace searches made by sellers attributed to a partner. This view does not mix in unrelated seller activity.</p><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Date","Partner","Seller","Marketplace","Search query","Results","Status","Source"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.activity.map((a,i)=><tr key={a.user_id+a.created_at+i}><td style={td}>{when(a.created_at)}</td><td style={td}>{a.partner_name}</td><td style={td}>{a.seller_display_name || a.user_id}</td><td style={td}>{a.marketplace}</td><td style={td}>{a.query}</td><td style={td}>{a.result_count}</td><td style={td}>{a.result_status}</td><td style={td}>{a.source}</td></tr>)}</tbody></table>{!data.activity.length && <p style={small}>No partner-referred seller activity recorded yet.</p>}</div>}
+
+        {tab === "hub merchants" && <HubOwnerDashboard />}
+        {tab === "website analytics" && <OwnerAnalyticsPanel />}
+        {tab === "pos oversight" && <OwnerPosAnalyticsPanel />}
 
         {tab === "commissions" && <div style={{ ...panel, overflowX: "auto" }}><h2 style={{ marginTop: 0, fontSize: 18 }}>All partner commissions</h2><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}><thead><tr>{["Payment month","Partner","Plan","Qualifying amount","Rate","Commission","Status","Paid on"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{data.commissions.map(c=><tr key={c.id}><td style={td}>{when(c.payment_month)}</td><td style={td}>{data.partners.find(p=>p.id===c.partner_id)?.partner_name ?? c.partner_id}</td><td style={td}>{c.plan_code}</td><td style={td}>{money(c.qualifying_amount)}</td><td style={td}>{(Number(c.commission_rate)*100).toFixed(2)}%</td><td style={td}>{money(c.commission_amount)}</td><td style={td}>{c.status}</td><td style={td}>{when(c.paid_at)}</td></tr>)}</tbody></table>{!data.commissions.length && <p style={small}>No commission entries recorded yet.</p>}</div>}
       </>}
