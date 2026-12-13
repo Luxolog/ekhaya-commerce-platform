@@ -25,7 +25,7 @@ export default function SiteHeader({ active = "" }: { active?: string }) {
       {productLogo && <span className="site-product-brand"><Image src={productLogo} alt={`Ekhaya ${active} logo`} width={190} height={50} /></span>}
       <nav className="site-nav" aria-label="Main navigation">
         {primaryLinks.map((link) => (
-          <Link className={`site-nav-link ${link.key === "services" ? "site-services-link" : ""}`} key={link.key} href={link.href} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>
+          <Link className={`site-nav-link ${link.key === "services" ? "site-services-link" : ""}`} key={link.key} href={link.href} target={link.key === "ekhaya-hub" || link.key === "pos" || link.key === "elevate" || link.key === "price-checker" ? "_blank" : undefined} rel={link.key === "ekhaya-hub" || link.key === "pos" || link.key === "elevate" || link.key === "price-checker" ? "noopener noreferrer" : undefined} aria-current={active === link.key || (active === "" && link.key === "home") ? "page" : undefined}>
             {link.label}
           </Link>
         ))}

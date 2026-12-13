@@ -53,7 +53,7 @@ export default function HomePage() {
               </div>
               <p style={{ maxWidth: 510, margin: "20px 0 0", color: "#60758A", fontSize: 15, lineHeight: 1.8 }}>{platform.description}</p>
               <div style={{ marginTop: "auto", paddingTop: 28 }}>
-                <Link href={platform.href} style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "#087FAE", fontSize: 13, fontWeight: 800 }}>{platform.action}<span aria-hidden="true">↗</span></Link>
+                <Link href={platform.href} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "#087FAE", fontSize: 13, fontWeight: 800 }}>{platform.action}<span aria-hidden="true">↗</span></Link>
               </div>
             </article>
           ))}
