@@ -14,7 +14,7 @@ const primaryLinks = [
 ];
 
 export default function SiteHeader({ active = "" }: { active?: string }) {
-  const productLogo = active === "hub" || active === "ekhaya-hub" ? "/ekhaya-hub-logo.svg" : active === "pos" ? "/ekhaya-pos-logo.svg" : active === "elevate" ? "/ekhaya-elevate-logo.svg" : active === "price-checker" ? "/ekhaya-price-checker-logo.svg" : null;
+  const productLogo = active === "hub" || active === "ekhaya-hub" ? "/ekhaya-hub-logo.svg" : active === "pos" ? "/ekhaya-pos-logo.svg" : active === "elevate" ? "/ekhaya-elevate-logo.svg" : null;
   const logoSrc = process.env.GITHUB_PAGES === "true"
     ? "/ekhaya-commerce-platform/ekhaya-technologies-logo.webp"
     : "/ekhaya-technologies-logo.webp";
