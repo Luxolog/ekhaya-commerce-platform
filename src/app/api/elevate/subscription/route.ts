@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { elevateDb } from "@/lib/elevate/db";
+import { ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR, ELEVATE_SETUP_FEE_ZAR } from "@/lib/elevate/subscriptions";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,8 @@ export async function GET(request: NextRequest) {
     ]);
     return NextResponse.json({
       currency: "ZAR",
-      completeMonthlyPrice: 199,
+      completeMonthlyPrice: ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR,
+      setupFee: ELEVATE_SETUP_FEE_ZAR,
       modules,
       subscription: subscriptions[0] ?? null,
       checkoutAvailable: false,
