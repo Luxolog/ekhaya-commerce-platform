@@ -43,6 +43,8 @@ Deno.serve(async (req: Request) => {
     const params = new URL(req.url).searchParams;
     const range = params.get("range") ?? "7d";
     const propertyId = params.get("propertyId");
+    const scope = params.get("scope") ?? "legacy";
+    if (scope !== "all" && scope !== "legacy") return json({ error: "Unsupported analytics scope." }, 400);
     if (propertyId && !uuid(propertyId)) return json({ error: "Invalid analytics property." }, 400);
     const now = new Date();
     const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -68,7 +70,7 @@ Deno.serve(async (req: Request) => {
       .gte("created_at", start.toISOString())
       .order("created_at", { ascending: false })
       .limit(10000);
-    query = propertyId ? query.eq("property_id", propertyId) : query.is("property_id", null);
+    query = propertyId ? query.eq("property_id", propertyId) : scope === "all" ? query : query.is("property_id", null);
     const { data, error } = await query;
     if (error) throw error;
 
@@ -107,7 +109,7 @@ Deno.serve(async (req: Request) => {
 
     return json({
       range, generated_at: now.toISOString(), property: selectedProperty,
-      properties: properties ?? [], property_scope: propertyId ?? "ekhaya_site_legacy",
+      properties: properties ?? [], property_scope: propertyId ?? (scope === "all" ? "all_properties" : "ekhaya_site_legacy"),
       visitors: visitors.size, new_visitors: Math.max(0, visitors.size - returningVisitors),
       returning_visitors: returningVisitors, page_views: pageViews.length, sessions: sessions.size,
       service_clicks: serviceClicks.length, registrations: null, merchant_activations: null, paying_customers: null,
