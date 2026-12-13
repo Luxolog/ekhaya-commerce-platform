@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
       db.from("stores").select("id,owner_user_id,name,slug,status,created_at,updated_at,storefront_theme_id").order("created_at", { ascending: false }).limit(1000),
       db.from("owner_portal_store_product_counts").select("store_id,product_count").limit(1000),
       db.from("store_subscriptions").select("id,user_id,plan_code,status,billing_provider,current_period_start,current_period_end,cancel_at_period_end,created_at").order("created_at", { ascending: false }).limit(1000),
-      db.from("orders").select("id,store_id,status,payment_status,grand_total,currency,placed_at,created_at").order("placed_at", { ascending: false }).limit(1000),
+      db.rpc("owner_portal_revenue_summary"),
       db.from("store_enquiries").select("store_id,status,created_at").order("created_at", { ascending: false }).limit(1000),
       db.from("owner_portal_activity_events").select("id,event_type,event_category,actor_type,merchant_id,store_id,target_type,description,outcome,created_at").order("created_at", { ascending: false }).limit(100),
       db.from("store_domains").select("id,store_id,domain,verification_status,ssl_status,created_at").order("created_at", { ascending: false }).limit(100),
@@ -71,18 +71,17 @@ Deno.serve(async (req: Request) => {
       db.from("owner_portal_admin_actions").select("id,actor_user_id,target_id,reason,previous_state,new_state,outcome,created_at,completed_at").eq("action", "subscription.change").order("created_at", { ascending: false }).limit(100),
     ]);
     for (const task of tasks) if (task.error) throw task.error;
-    const [summary, merchantPage, storesResult, productsResult, subscriptionsResult, ordersResult, enquiriesResult, activityResult, domainsResult, plansResult, actionsResult] = tasks;
+    const [summary, merchantPage, storesResult, productsResult, subscriptionsResult, orderSummaryResult, enquiriesResult, activityResult, domainsResult, plansResult, actionsResult] = tasks;
     const merchants = (merchantPage.data?.merchants ?? []) as Array<{ id: string; name?: string | null; email?: string | null; status?: string | null; plan_code?: string | null }>;
     const stores = storesResult.data ?? [];
     const products = productsResult.data ?? [];
     const subscriptions = subscriptionsResult.data ?? [];
-    const orders = ordersResult.data ?? [];
+    const orderSummary = orderSummaryResult.data?.orders ?? {};
     const enquiries = enquiriesResult.data ?? [];
     const domains = domainsResult.data ?? [];
     const activity = activityResult.data ?? [];
     const merchantById = new Map(merchants.map((m) => [m.id, m]));
     const productByStore = new Map(products.map((p) => [p.store_id, Number(p.product_count) || 0]));
-    const paidOrders = orders.filter((o) => o.payment_status === "paid" && o.currency === "ZAR");
     const enquiryCounts: Record<string, number> = {};
     for (const e of enquiries) enquiryCounts[e.status] = (enquiryCounts[e.status] ?? 0) + 1;
 
@@ -107,10 +106,11 @@ Deno.serve(async (req: Request) => {
         cancelAtPeriodEnd: s.cancel_at_period_end, createdAt: s.created_at,
       })),
       orders: {
-        total: orders.length, paid: orders.filter((o) => o.payment_status === "paid").length,
-        pending: orders.filter((o) => o.payment_status === "pending").length,
-        failed: orders.filter((o) => o.payment_status === "failed").length,
-        confirmedRevenueZar: paidOrders.reduce((sum: number, o) => sum + (Number(o.grand_total) || 0), 0),
+        total: Number(orderSummary.total ?? 0),
+        paid: Number(orderSummary.paid ?? 0),
+        pending: Number(orderSummary.pending ?? 0),
+        failed: Number(orderSummary.failed ?? 0),
+        confirmedRevenueZar: Number(orderSummary.confirmedRevenueZar ?? 0),
       },
       products: { total: products.reduce((sum: number, p) => sum + (Number(p.product_count) || 0), 0), storesWithProducts: products.filter((p) => Number(p.product_count) > 0).length },
       enquiries: { total: enquiries.length, byStatus: enquiryCounts },
