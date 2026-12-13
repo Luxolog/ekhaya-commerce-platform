@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
+    const user = await requireElevateUser(req); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const raw = Number(req.nextUrl.searchParams.get("days") || 30);
     const days = Number.isFinite(raw) ? Math.min(90, Math.max(1, Math.floor(raw))) : 30;
     const sql = elevateDb();
