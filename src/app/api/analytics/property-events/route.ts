@@ -10,6 +10,16 @@ const uuid = (value: unknown): value is string =>
 const clean = (value: unknown, limit: number) =>
   typeof value === "string" ? value.trim().replace(/[<>\u0000-\u001F]/g, "").slice(0, limit) || null : null;
 
+// Vercel's city header may be percent-encoded. Treat malformed encoding as plain text.
+function decodeURIComponentSafe(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function validatedOrigin(request: NextRequest): string | null {
   const supplied = request.headers.get("origin");
   if (!supplied) return null;
@@ -40,7 +50,7 @@ export async function POST(request: NextRequest) {
   const cors = corsHeaders(origin);
   if (Number(request.headers.get("content-length") || 0) > 4096) return fail("Payload too large.", 413, cors);
 
-  const url = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
+  const url = process.env.HUB_SUPABASE_URL?.replace(/\\/+$/, "");
   const key = process.env.HUB_SUPABASE_ANON_KEY;
   if (!url || !key) return fail("Analytics storage is not configured.", 503, cors);
 
