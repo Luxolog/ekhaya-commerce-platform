@@ -54,8 +54,9 @@ export async function POST(req: NextRequest) {
       ON CONFLICT(owner_user_id,window_start)
       DO UPDATE SET request_count=elevate_performance_limits.request_count+1
       WHERE elevate_performance_limits.request_count < 3
-      RETURNING request_count`;
+      RETURNING request_count,window_start`;
     if (!quota.length) return NextResponse.json({ error: "Performance scan limit reached: maximum 3 per account per hour." }, { status: 429 });
+    const reservedWindow = quota[0].window_start;
 
     try {
       const result = await auditWebsitePerformance(String(audits[0].final_url || audits[0].website_url));
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
     } catch (error) {
       // Return the reserved quota slot when the provider/audit fails.
       await sql`UPDATE elevate_performance_limits SET request_count=GREATEST(request_count-1,0)
-        WHERE owner_user_id=${user.id} AND window_start=date_trunc('hour',now())`;
+        WHERE owner_user_id=${user.id} AND window_start=${reservedWindow}`;
       throw error;
     }
   } catch (error) { return fail(error); }
