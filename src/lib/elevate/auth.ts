@@ -32,8 +32,15 @@ export async function requireElevateUser(request: NextRequest): Promise<ElevateU
     throw new Error("UNAUTHORIZED");
   }
 
-  const user = (await response.json()) as { id?: string; email?: string };
+  const user = (await response.json()) as { id?: string; email?: string; app_metadata?: { role?: string; roles?: string[] } };
   if (!user.id) {
+    throw new Error("UNAUTHORIZED");
+  }
+
+  const metadata = user.app_metadata ?? {};
+  const hasElevateGrant = metadata.role === "elevate" ||
+    (Array.isArray(metadata.roles) && metadata.roles.includes("elevate"));
+  if (!hasElevateGrant) {
     throw new Error("UNAUTHORIZED");
   }
 

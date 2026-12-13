@@ -46,7 +46,7 @@ export default function ElevateProfilePage() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") || "null") as { access_token?: string } | null;
+      const session = JSON.parse(localStorage.getItem("ekhaya_elevate_session") || "null") as { access_token?: string } | null;
       if (session?.access_token) setToken(session.access_token);
       else setError("Sign in with your Ekhaya seller account to create your business profile.");
     } catch {
