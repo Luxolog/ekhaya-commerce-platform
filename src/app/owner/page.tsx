@@ -160,7 +160,7 @@ export default function EkhayaOwnerDashboard() {
       {loading && <div style={panel}>Loading owner dashboard…</div>}
       {data && total && <>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
-          <div style={small}>Live partner data · Last refreshed {when(data.generated_at)}</div>
+          <div style={small}>Live service data · Last refreshed {when(data.generated_at)}</div>
           <div style={{ ...small, color: "#16835D", fontWeight: 700 }}>Owner-only data access</div>
         </div>
         <nav aria-label="Owner dashboard sections" style={{ position: "sticky", top: 0, zIndex: 30, display: "flex", flexWrap: "wrap", gap: 8, margin: "0 0 18px", padding: "12px 0", background: "#F3F6FA", borderBottom: "1px solid #DDE6EF" }}>
