@@ -22,7 +22,7 @@ const FEATURE_MODULE: Record<string, string> = {
 
 export type ElevateAccessDecision = {
   allowed: boolean;
-  reason: "active" | "legacy" | "cancelled" | "expired" | "past_due" | "module_not_included" | "owner_suspended";
+  reason: "active" | "legacy" | "cancelled" | "expired" | "past_due" | "module_not_included";
   subscriptionStatus: string | null;
   publicBusinessVisible: boolean;
 };
@@ -35,10 +35,6 @@ export type ElevateAccessDecision = {
  */
 export async function getElevateAccessDecision(ownerUserId: string, feature?: string): Promise<ElevateAccessDecision> {
   const sql = elevateDb();
-  const overrides = await sql`SELECT is_suspended FROM elevate_access_overrides WHERE owner_user_id = ${ownerUserId} LIMIT 1`;
-  if (overrides[0]?.is_suspended === true) {
-    return { allowed: false, reason: "owner_suspended", subscriptionStatus: null, publicBusinessVisible: false };
-  }
   const rows = await sql`
     SELECT s.package_type, s.status, s.current_period_end, s.cancel_at_period_end,
            COALESCE(array_agg(sm.module_code) FILTER (WHERE sm.module_code IS NOT NULL), ARRAY[]::varchar[]) AS modules
@@ -99,14 +95,12 @@ export async function requireElevateModuleAccess(ownerUserId: string, feature: s
   if (decision.allowed) return null;
   const message = decision.reason === "module_not_included"
     ? "This feature is not included in your current Elevate subscription."
-    : decision.reason === "owner_suspended"
-      ? "Ekhaya Elevate access has been suspended by the platform owner."
-      : "Your Ekhaya Elevate subscription is not active. Reactivate your subscription to continue.";
+    : "Your Ekhaya Elevate subscription is not active. Reactivate your subscription to continue.";
   return NextResponse.json({
     error: message,
-    code: decision.reason === "module_not_included" ? "MODULE_NOT_INCLUDED" : decision.reason === "owner_suspended" ? "OWNER_SUSPENDED" : "SUBSCRIPTION_INACTIVE",
+    code: decision.reason === "module_not_included" ? "MODULE_NOT_INCLUDED" : "SUBSCRIPTION_INACTIVE",
     subscriptionStatus: decision.subscriptionStatus,
-    reactivationRequired: decision.reason !== "module_not_included" && decision.reason !== "owner_suspended",
+    reactivationRequired: decision.reason !== "module_not_included",
   }, { status: decision.reason === "module_not_included" ? 403 : 402 });
 }
 
@@ -114,9 +108,9 @@ export async function requireElevateSubscriptionAccess(ownerUserId: string) {
   const decision = await getElevateAccessDecision(ownerUserId);
   if (decision.allowed) return null;
   return NextResponse.json({
-    error: decision.reason === "owner_suspended" ? "Ekhaya Elevate access has been suspended by the platform owner." : "Your Ekhaya Elevate subscription is not active. Reactivate your subscription to continue.",
-    code: decision.reason === "owner_suspended" ? "OWNER_SUSPENDED" : "SUBSCRIPTION_INACTIVE",
+    error: "Your Ekhaya Elevate subscription is not active. Reactivate your subscription to continue.",
+    code: "SUBSCRIPTION_INACTIVE",
     subscriptionStatus: decision.subscriptionStatus,
-    reactivationRequired: decision.reason !== "owner_suspended",
+    reactivationRequired: true,
   }, { status: 402 });
 }
