@@ -1,4 +1,5 @@
 "use client";
+import ElevateWorkspaceNav from "@/components/ElevateWorkspaceNav";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -116,6 +117,7 @@ export default function ProspectWebsites() {
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px clamp(18px,5vw,64px)" }}>
       <div style={{ maxWidth: 900, margin: "0 auto" }}>
         <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontWeight: 800 }}>← Ekhaya Elevate</Link>
+      <ElevateWorkspaceNav />
         <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em", marginTop: 42 }}>ELEVATE · PROSPECT INTELLIGENCE</p>
         <h1 style={{ fontSize: "clamp(34px,6vw,56px)", letterSpacing: "-.05em", margin: "8px 0" }}>Assess a business website.</h1>
         <p style={{ maxWidth: 680, color: "#60758A", lineHeight: 1.8 }}>Add a public website as a prospect. This creates a separate analytics property; it does not grant access to private visitor statistics.</p>
