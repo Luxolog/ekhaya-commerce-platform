@@ -14,7 +14,8 @@ export default function ElevatePricingPage() {
     () => ELEVATE_MODULES.reduce((sum, module) => sum + (selected.includes(module.code) ? module.monthlyPrice : 0), 0),
     [selected],
   );
-  const monthlyAmount = complete ? ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR : total;
+  const allModulesSelected = complete || selected.length === ELEVATE_MODULES.length;
+  const monthlyAmount = allModulesSelected ? ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR : total;
   const toggle = (code: string, checked: boolean) => {
     setComplete(false);
     setSelected((current) => checked ? [...new Set([...current, code])] : current.filter((item) => item !== code));
@@ -60,7 +61,7 @@ export default function ElevatePricingPage() {
             <div>
               <p style={{ color: "#60758A", fontSize: 11, fontWeight: 800, letterSpacing: ".12em", margin: 0 }}>YOUR SUBSCRIPTION</p>
               <div style={{ fontSize: 36, fontWeight: 900, marginTop: 5 }}>R{monthlyAmount.toFixed(2)} <span style={{ fontSize: 13, color: "#60758A" }}>/ month</span></div>
-              <p style={{ color: "#60758A", fontSize: 12, marginBottom: 0 }}>{complete ? "All three modules selected." : selected.length + " of 3 modules selected."}</p>
+              <p style={{ color: "#60758A", fontSize: 12, marginBottom: 0 }}>{allModulesSelected ? "All three modules selected — Complete subscription." : selected.length + " of 3 modules selected."}</p>
               <p style={{ color: "#344B60", fontSize: 13, marginBottom: 0, marginTop: 8 }}>Once-off setup fee: <strong>R{ELEVATE_SETUP_FEE_ZAR}</strong></p>
             </div>
             <div style={{ maxWidth: 400 }}>
