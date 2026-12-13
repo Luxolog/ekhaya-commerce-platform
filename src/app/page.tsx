@@ -3,93 +3,57 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 const platforms = [
-  { number: "01", name: "Ekhaya Hub", tag: "Online stores", description: "Launch and manage your online store, products and customer orders from one workspace.", href: "https://hub.ekhayatech.co.za/", action: "Explore Ekhaya Hub", mark: "H" },
-  { number: "02", name: "Ekhaya POS", tag: "Sales & stock", description: "Record in-person sales, manage stock and keep clear, organised business records.", href: "/pos/", action: "Explore Ekhaya POS", mark: "P" },
-  { number: "03", name: "Ekhaya Elevate", tag: "Marketing & visibility", description: "Grow your brand and digital visibility with marketing tools, website intelligence and campaign planning.", href: "/elevate/", action: "Explore Ekhaya Elevate", mark: "E" },
-  { number: "04", name: "Ekhaya Price Checker", tag: "Marketplace intelligence", description: "Compare marketplace prices, estimate selling costs and understand product profitability.", href: "/price-checker/", action: "Explore Price Checker", mark: "PC" },
+  { n:"01", name:"Ekhaya Hub", tag:"E-COMMERCE", text:"Build your online presence, showcase products and manage customer orders from one simple store workspace.", href:"https://hub.ekhayatech.co.za/", mark:"H", tone:"#DDF5FC" },
+  { n:"02", name:"Ekhaya POS", tag:"RETAIL OPERATIONS", text:"Record in-person sales, control stock and understand business performance beyond bank statements.", href:"/pos/", mark:"P", tone:"#E8F0FF" },
+  { n:"03", name:"Ekhaya Elevate", tag:"MARKETING & GROWTH", text:"Plan campaigns, create content and strengthen your brand with practical marketing intelligence.", href:"/elevate/", mark:"E", tone:"#E6F7F1" },
+  { n:"04", name:"Ekhaya Price Checker", tag:"MARKETPLACE INTELLIGENCE", text:"Compare marketplace prices, estimate selling costs and make more informed product decisions.", href:"/price-checker/", mark:"PC", tone:"#F2ECFF" },
 ];
-
 const capabilities = [
-  ["Custom applications", "Web and mobile applications shaped around the way your organisation works."],
-  ["Business systems", "Connected workflows that organise information and reduce repetitive tasks."],
-  ["E-commerce solutions", "Online stores, marketplace tools and practical digital selling infrastructure."],
+  ["01","Custom applications","Web and mobile applications designed around the way your organisation works."],
+  ["02","Business systems","Connected workflows that bring information together and reduce repetitive work."],
+  ["03","E-commerce solutions","Online stores and digital selling infrastructure that help businesses reach more customers."],
 ];
-
 export default function HomePage() {
-  return (
-    <main className="site-page" style={{ minHeight: "100vh", background: "#F4F8FC", color: "#071B31", padding: "0 clamp(20px, 6vw, 76px)" }}>
-      <SiteHeader active="home" />
-
-      <section style={{ maxWidth: 1240, margin: "0 auto", padding: "clamp(76px, 10vw, 128px) 0 94px" }}>
-        <p style={{ margin: "0 0 20px", color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".19em", textTransform: "uppercase" }}>DIGITAL SOLUTIONS. BUILT AROUND YOU. · SOUTH AFRICA</p>
-        <h1 style={{ maxWidth: 1000, margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(44px, 7.6vw, 88px)", lineHeight: 1.02, letterSpacing: "-.065em", fontWeight: 800 }}>Digital solutions <span style={{ color: "#079BD3" }}>built around you.</span></h1>
-        <p style={{ maxWidth: 680, margin: "28px 0 0", color: "#60758A", fontSize: "clamp(17px, 2vw, 20px)", lineHeight: 1.8 }}>Ekhaya Technologies brings together practical digital platforms and tailored business solutions — helping entrepreneurs and organisations build, manage and grow with technology that fits their needs.</p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 34 }}>
-          <Link href="#platforms" style={{ display: "inline-flex", padding: "15px 21px", background: "#071B31", color: "#fff", borderRadius: 7, fontSize: 13, fontWeight: 800 }}>Explore our platforms <span style={{ marginLeft: 14 }}>↗</span></Link>
-          <Link href="/solutions/" style={{ display: "inline-flex", alignItems: "center", padding: "14px 20px", border: "1px solid #C9D8E5", borderRadius: 7, color: "#071B31", fontSize: 13, fontWeight: 800 }}>What we do</Link>
-        </div>
-      </section>
-
-      <section id="platforms" style={{ maxWidth: 1240, margin: "0 auto", padding: "46px 0 96px", borderTop: "1px solid #DCE8F1", scrollMarginTop: 25 }}>
-        <p style={{ margin: "0 0 10px", color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".18em" }}>THE EKHAYA TECHNOLOGIES ECOSYSTEM</p>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 24, flexWrap: "wrap", marginBottom: 34 }}>
-          <div style={{ maxWidth: 650 }}>
-            <h2 style={{ margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(32px, 4.4vw, 50px)", lineHeight: 1.1, letterSpacing: "-.05em" }}>Four platforms. One connected ecosystem.</h2>
-            <p style={{ maxWidth: 590, margin: "15px 0 0", color: "#60758A", fontSize: 15, lineHeight: 1.75 }}>Purpose-built tools for the everyday work of running and growing a business. Choose the platform that meets your needs.</p>
-          </div>
-          <span style={{ color: "#60758A", fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}>Explore the platforms ↓</span>
-        </div>
-
-        <div className="platform-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 20, alignItems: "stretch" }}>
-          {platforms.map((platform) => (
-            <article key={platform.number} className="platform-card" style={{ minWidth: 0, minHeight: 310, display: "flex", flexDirection: "column", position: "relative", overflow: "hidden", padding: "clamp(25px, 3.5vw, 38px)", background: "#fff", border: "1px solid #DCE8F1", borderRadius: 16, boxShadow: "0 14px 40px rgba(7,27,49,.045)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, minWidth: 0 }}>
-                <span style={{ color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".16em", whiteSpace: "nowrap" }}>{platform.number} / PLATFORM</span>
-                <span style={{ color: "#60758A", fontSize: 12, textAlign: "right", overflowWrap: "anywhere" }}>{platform.tag}</span>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 18, marginTop: 34 }}>
-                <span aria-hidden="true" style={{ width: 48, height: 48, flex: "0 0 48px", display: "grid", placeItems: "center", borderRadius: 13, background: "#E8F7FC", color: "#078DBF", fontSize: platform.mark.length > 1 ? 12 : 20, fontWeight: 800 }}>{platform.mark}</span>
-                <h3 style={{ minWidth: 0, margin: 0, color: "#071B31", fontFamily: "Manrope,sans-serif", fontSize: "clamp(24px, 2.6vw, 34px)", lineHeight: 1.14, letterSpacing: "-.045em", overflowWrap: "anywhere" }}>{platform.name}</h3>
-              </div>
-              <p style={{ maxWidth: 510, margin: "20px 0 0", color: "#60758A", fontSize: 15, lineHeight: 1.8 }}>{platform.description}</p>
-              <div style={{ marginTop: "auto", paddingTop: 28 }}>
-                <Link href={platform.href} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 9, color: "#087FAE", fontSize: 13, fontWeight: 800 }}>{platform.action}<span aria-hidden="true">↗</span></Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section style={{ maxWidth: 1240, margin: "0 auto", padding: "42px 0 86px", borderTop: "1px solid #DCE8F1" }}>
-        <p style={{ margin: "0 0 10px", color: "#079BD3", fontSize: 11, fontWeight: 800, letterSpacing: ".18em" }}>WHAT WE DO</p>
-        <h2 style={{ maxWidth: 700, margin: "0 0 30px", fontFamily: "Manrope,sans-serif", fontSize: "clamp(30px, 4vw, 44px)", lineHeight: 1.12, letterSpacing: "-.045em" }}>Technology services for growing businesses.</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))", gap: 24 }}>
-          {capabilities.map(([title, description], index) => (
-            <article key={title} style={{ minWidth: 0, paddingTop: 18, borderTop: "2px solid #079BD3" }}>
-              <span style={{ fontSize: 11, color: "#079BD3", fontWeight: 800 }}>0{index + 1}</span>
-              <h3 style={{ margin: "13px 0 8px", fontFamily: "Manrope,sans-serif", fontSize: 20 }}>{title}</h3>
-              <p style={{ margin: 0, color: "#60758A", fontSize: 14, lineHeight: 1.8 }}>{description}</p>
-            </article>
-          ))}
-        </div>
-        <Link href="/solutions/" style={{ display: "inline-flex", marginTop: 32, color: "#087FAE", fontSize: 13, fontWeight: 800 }}>View all services →</Link>
-      </section>
-
-      <section style={{ maxWidth: 1240, margin: "0 auto", padding: "clamp(28px, 5vw, 48px)", background: "#071B31", color: "#fff", borderRadius: 14, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
-        <div>
-          <p style={{ margin: "0 0 9px", color: "#00A9E8", fontSize: 11, fontWeight: 800, letterSpacing: ".16em" }}>LET&apos;S BUILD SOMETHING USEFUL</p>
-          <h2 style={{ margin: 0, fontFamily: "Manrope,sans-serif", fontSize: "clamp(25px, 3.5vw, 38px)", letterSpacing: "-.04em" }}>Have a business challenge to solve?</h2>
-          <p style={{ margin: "10px 0 0", color: "#C5D7E5", fontSize: 14, lineHeight: 1.7 }}>Tell us what you need. We&apos;ll help you explore a practical solution.</p>
-        </div>
-        <Link href="/contact/" style={{ padding: "14px 19px", background: "#079BD3", borderRadius: 7, color: "#fff", fontSize: 12, fontWeight: 800 }}>CONTACT OUR TEAM →</Link>
-      </section>
-      <SiteFooter />
-      <style>{`
-        @media (max-width: 760px) {
-          .platform-grid { grid-template-columns: minmax(0, 1fr) !important; }
-          .platform-card { min-height: 280px !important; }
-        }
-      `}</style>
-    </main>
-  );
+ return <main className="site-page home-refresh" style={{minHeight:"100vh",background:"#F5F8FC",color:"#071B31",padding:"0 clamp(20px,5.8vw,84px)"}}>
+  <SiteHeader active="home"/>
+  <section className="home-hero"><div className="home-hero-copy">
+   <span className="home-eyebrow"><i/> TECHNOLOGY THAT MOVES BUSINESS FORWARD</span>
+   <h1>Build better.<br/><span>Work smarter.</span><br/>Grow with Ekhaya.</h1>
+   <p>Practical digital platforms and tailored technology solutions that help businesses build their presence, manage daily operations and grow with confidence.</p>
+   <div className="home-actions"><Link href="#platforms" className="home-primary-action">Explore our platforms <span>↗</span></Link><Link href="/contact/" className="home-secondary-action">Talk to our team</Link></div>
+   <div className="home-proof"><span>BUILT FOR BUSINESS</span><b/><span>BASED IN SOUTH AFRICA</span><b/><span>ONE CONNECTED ECOSYSTEM</span></div>
+  </div><div className="home-hero-visual" aria-label="Ekhaya Technologies digital platform ecosystem">
+   <div className="home-orbit home-orbit-one"/><div className="home-orbit home-orbit-two"/>
+   <div className="home-core"><span>EKHAYA</span><strong>TECHNOLOGIES</strong><small>DIGITAL SOLUTIONS</small></div>
+   <div className="home-float home-float-hub"><b>H</b><span><strong>Hub</strong><small>Online stores</small></span></div>
+   <div className="home-float home-float-pos"><b>P</b><span><strong>POS</strong><small>Sales & stock</small></span></div>
+   <div className="home-float home-float-elevate"><b>E</b><span><strong>Elevate</strong><small>Marketing & growth</small></span></div>
+   <div className="home-float home-float-price"><b>PC</b><span><strong>Price Checker</strong><small>Market insights</small></span></div>
+   <div className="home-visual-caption">A smarter way to run your business.</div>
+  </div></section>
+  <section className="home-platforms" id="platforms"><div className="home-section-heading"><div><span className="home-eyebrow">THE EKHAYA ECOSYSTEM</span><h2>Everything you need.<br/><em>Connected in one place.</em></h2></div><p>Four focused platforms. Each built to solve a real business need — and designed to work as part of a bigger picture.</p></div>
+   <div className="home-platform-grid">{platforms.map(p=><article className="home-platform-card" key={p.n}><div className="home-card-top"><span>{p.n} / PLATFORM</span><small>{p.tag}</small></div><div className="home-platform-name"><b style={{background:p.tone}}>{p.mark}</b><h3>{p.name}</h3></div><p>{p.text}</p><Link href={p.href} target="_blank" rel="noopener noreferrer">Explore {p.name}<span>↗</span></Link></article>)}</div>
+  </section>
+  <section className="home-capabilities"><div className="home-capabilities-intro"><span className="home-eyebrow">BEYOND THE PLATFORMS</span><h2>Technology shaped<br/>around <em>your business.</em></h2><p>Need something more specific? We work with businesses to turn operational challenges into useful digital solutions.</p><Link href="/solutions/">Discover our services →</Link></div><div className="home-capability-list">{capabilities.map(c=><article key={c[0]}><span>{c[0]}</span><div><h3>{c[1]}</h3><p>{c[2]}</p></div><b>↗</b></article>)}</div></section>
+  <section className="home-contact"><div><span className="home-eyebrow">LET&apos;S BUILD WHAT&apos;S NEXT</span><h2>Your next step starts<br/>with a better system.</h2><p>Tell us what your business needs. Let&apos;s find a practical way forward.</p></div><Link href="/contact/">Start a conversation ↗</Link></section>
+  <SiteFooter/>
+  <style>{`
+   .home-refresh{overflow:hidden}.home-hero{max-width:1320px;min-height:610px;margin:auto;display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:30px;padding:76px 0 88px}.home-hero-copy{position:relative;z-index:2;padding:22px 0}
+   .home-eyebrow{display:inline-flex;align-items:center;gap:9px;color:#078DBF;font-size:10px;font-weight:900;letter-spacing:.17em}.home-eyebrow i{width:7px;height:7px;border-radius:50%;background:#079BD3;box-shadow:0 0 0 5px #079BD320}
+   .home-hero h1{font-family:Manrope,sans-serif;font-size:clamp(48px,6.2vw,82px);line-height:1.02;letter-spacing:-.067em;font-weight:800;margin:25px 0 22px;color:#071B31}.home-hero h1 span,.home-section-heading h2 em,.home-capabilities h2 em{font-style:normal;color:#079BD3}
+   .home-hero-copy>p{max-width:600px;color:#61758A;font-size:17px;line-height:1.85;margin:0}.home-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.home-primary-action,.home-secondary-action{display:inline-flex;align-items:center;gap:20px;padding:15px 19px;border-radius:7px;font-size:12px;font-weight:800}.home-primary-action{background:#071B31;color:white;box-shadow:0 9px 22px #071B3124}.home-primary-action span{color:#00A9E8}.home-secondary-action{border:1px solid #D1DFE9;color:#18344D;background:#ffffff99}
+   .home-proof{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:48px;color:#8494A3;font-size:9px;font-weight:800;letter-spacing:.1em}.home-proof b{width:3px;height:3px;border-radius:50%;background:#079BD3}
+   .home-hero-visual{position:relative;min-height:470px;display:grid;place-items:center}.home-orbit{position:absolute;border:1px solid #D8E7F0;border-radius:50%;transform:rotate(-18deg)}.home-orbit-one{width:420px;height:300px}.home-orbit-two{width:520px;height:380px;border-style:dashed}
+   .home-core{position:relative;z-index:1;width:176px;height:176px;border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#09233D,#071629);color:white;box-shadow:0 28px 65px #071B3138;transform:rotate(-5deg)}.home-core span{font-family:Manrope,sans-serif;font-size:25px;font-weight:900;letter-spacing:.09em}.home-core strong{font-size:11px;letter-spacing:.19em;color:#00A9E8}.home-core small{font-size:7px;letter-spacing:.2em;color:#9DB6C9;margin-top:8px}
+   .home-float{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:11px 15px 11px 11px;border:1px solid #E0EAF1;border-radius:12px;background:#fffffff2;box-shadow:0 14px 38px #071B3117;min-width:160px}.home-float>b{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#E8F7FC;color:#078DBF;font-size:13px}.home-float span{display:grid;gap:3px}.home-float strong{font-size:12px;color:#142F48}.home-float small{font-size:10px;color:#7B8C9B}
+   .home-float-hub{top:55px;left:4%}.home-float-pos{top:104px;right:-1%}.home-float-elevate{bottom:92px;left:0}.home-float-price{bottom:55px;right:0}.home-visual-caption{position:absolute;bottom:0;color:#91A2B1;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+   .home-platforms{max-width:1320px;margin:auto;padding:65px 0 100px;border-top:1px solid #DCE7EF;scroll-margin-top:25px}.home-section-heading{display:flex;align-items:end;justify-content:space-between;gap:35px;margin-bottom:32px}.home-section-heading h2,.home-capabilities h2{font-family:Manrope,sans-serif;font-size:clamp(34px,4.4vw,54px);line-height:1.08;letter-spacing:-.055em;margin:13px 0 0}.home-section-heading>p{max-width:390px;margin:0 0 5px;color:#687D90;font-size:14px;line-height:1.8}
+   .home-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.home-platform-card{min-height:255px;padding:26px 29px 24px;background:white;border:1px solid #DFE8EF;border-radius:13px;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s}.home-platform-card:hover{transform:translateY(-3px);border-color:#B8DCEB;box-shadow:0 18px 40px #071B3112}
+   .home-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.home-card-top>span{font-size:10px;color:#079BD3;font-weight:900;letter-spacing:.14em}.home-card-top small{font-size:9px;color:#8293A2;font-weight:800;letter-spacing:.1em}.home-platform-name{display:flex;align-items:center;gap:14px;margin-top:27px}.home-platform-name>b{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;color:#087FAE;font-size:14px}.home-platform-name h3{font-family:Manrope,sans-serif;font-size:25px;letter-spacing:-.04em;margin:0}.home-platform-card>p{max-width:560px;color:#687D90;font-size:13px;line-height:1.75;margin:16px 0 22px}.home-platform-card>a{display:flex;align-items:center;gap:9px;margin-top:auto;color:#087FAE;font-size:12px;font-weight:900}
+   .home-capabilities{max-width:1320px;margin:auto;padding:72px 0 82px;border-top:1px solid #DCE7EF;display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(40px,8vw,120px)}.home-capabilities-intro>p{max-width:410px;color:#687D90;font-size:14px;line-height:1.8;margin:20px 0}.home-capabilities-intro>a{color:#087FAE;font-size:12px;font-weight:900}.home-capability-list{border-top:1px solid #DCE7EF}.home-capability-list article{display:grid;grid-template-columns:42px 1fr 20px;gap:14px;align-items:start;padding:23px 0;border-bottom:1px solid #DCE7EF}.home-capability-list article>span{color:#079BD3;font-size:11px;font-weight:900;padding-top:4px}.home-capability-list h3{font-family:Manrope,sans-serif;font-size:17px;margin:0 0 7px}.home-capability-list p{font-size:12px;line-height:1.7;color:#75889A;margin:0}.home-capability-list article>b{color:#079BD3}
+   .home-contact{max-width:1320px;margin:auto;padding:clamp(28px,5vw,52px);background:linear-gradient(115deg,#071B31,#0B3152);border-radius:15px;color:white;display:flex;align-items:center;justify-content:space-between;gap:25px}.home-contact .home-eyebrow{color:#39BCEB}.home-contact h2{font-family:Manrope,sans-serif;font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.05em;margin:13px 0}.home-contact p{color:#BDD0DF;font-size:13px;margin:0;line-height:1.7}.home-contact>a{display:inline-flex;padding:15px 19px;background:#079BD3;border-radius:7px;color:white;font-size:12px;font-weight:900;white-space:nowrap}
+   @media(max-width:900px){.home-hero{grid-template-columns:1fr;padding:65px 0 70px}.home-hero-visual{min-height:410px;max-width:620px;width:100%;margin:auto}.home-section-heading{align-items:start;flex-direction:column}.home-capabilities{grid-template-columns:1fr;gap:35px}}
+   @media(max-width:600px){.home-hero h1{font-size:clamp(43px,12vw,62px)}.home-hero-visual{min-height:340px;transform:scale(.9);transform-origin:center}.home-orbit-one{width:310px;height:230px}.home-orbit-two{width:370px;height:290px}.home-core{width:142px;height:142px}.home-core span{font-size:21px}.home-float{min-width:140px;padding:8px}.home-float-hub{left:-2%;top:28px}.home-float-pos{right:-4%;top:66px}.home-float-elevate{left:-5%;bottom:65px}.home-float-price{right:-5%;bottom:28px}.home-platform-grid{grid-template-columns:1fr}.home-platform-card{min-height:235px;padding:22px}.home-platform-name h3{font-size:22px}.home-contact{align-items:flex-start;flex-direction:column}.home-proof{gap:8px;font-size:8px}}
+  `}</style>
+ </main>;
 }
