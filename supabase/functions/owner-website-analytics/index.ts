@@ -4,6 +4,18 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const cors = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
 
+type OwnerAuthConfig = { url: URL; key: string };
+function ownerAuthConfig(): OwnerAuthConfig | null {
+  const rawUrl = Deno.env.get("OWNER_AUTH_SUPABASE_URL");
+  const key = Deno.env.get("OWNER_AUTH_SUPABASE_PUBLISHABLE_KEY");
+  if (!rawUrl || !key) return null;
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return { url, key };
+  } catch { return null; }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== "GET") return json({ error: "Method not allowed." }, 405);
   const token = (req.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
@@ -11,13 +23,11 @@ Deno.serve(async (req: Request) => {
 
   const hubUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const priceCheckerUrl = "https://itxxnhcjjiynrmivexcb.supabase.co";
-  const priceCheckerKey = "sb_publishable_FnosMonQeHC4jso8Jv5tcA_AU_59M7t";
   if (!hubUrl || !serviceKey) return json({ error: "Hub analytics storage is not configured." }, 503);
 
   try {
-    const auth = await fetch(new URL("/auth/v1/user", priceCheckerUrl), {
-      headers: { apikey: priceCheckerKey, Authorization: "Bearer " + token },
+    const auth = await fetch(new URL("/auth/v1/user", authConfig.url), {
+      headers: { apikey: authConfig.key, Authorization: "Bearer " + token },
       signal: AbortSignal.timeout(8000),
     });
     if (!auth.ok) return json({ error: "Owner sign-in is invalid or expired." }, 401);
