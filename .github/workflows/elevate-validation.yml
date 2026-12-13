@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/ekhaya-elevate-ai-marketing
+      - integration/harden-shared-analytics-config
   pull_request:
     branches:
       - main
+      - integration/owner-dashboard-restoration
 
 permissions:
   contents: read
