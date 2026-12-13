@@ -1,106 +1,44 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-type Hub = { merchantTotal?: number; merchants?: unknown[]; orders?: { confirmedRevenueZar?: number }; subscriptionPayments?: { confirmedRevenueZar?: number } };
-type Pos = { businessTotal?: number; summary?: { businessCount?: number; allTimeSales?: number; subscriptionRevenueZar?: number; activeSubscriptionMrr?: number } };
-type Elevate = { customers?: { total?: number }; subscriptions?: { active_monthly_revenue_zar?: number }; billing?: { verified_revenue_zar?: number } };
-type Traffic = { visitors?: number; page_views?: number; sessions?: number; service_clicks?: number; services?: Record<string,number>; top_pages?: Array<{path:string;title:string|null;views:number}>; generated_at?: string; sampled_events?: number; capped?: boolean };
-type Props = { partners:number; priceCheckerSellers:number; priceCheckerRevenue:number };
-type Source<T> = { data:T|null; error:string };
-const panel:React.CSSProperties={background:"#fff",border:"1px solid #DDE6EF",borderRadius:13,padding:17};
-const muted:React.CSSProperties={color:"#64778A",fontSize:12};
+type Hub={merchantTotal?:number;merchants?:unknown[];orders?:{confirmedRevenueZar?:number};subscriptionPayments?:{confirmedRevenueZar?:number}};
+type Pos={businessTotal?:number;summary?:{businessCount?:number;allTimeSales?:number;subscriptionRevenueZar?:number;activeSubscriptionMrr?:number}};
+type Elevate={customers?:{total?:number};subscriptions?:{active_monthly_revenue_zar?:number};billing?:{verified_revenue_zar?:number}};
+type Traffic={visitors?:number;page_views?:number;sessions?:number;service_clicks?:number;services?:Record<string,number>;top_pages?:Array<{path:string;title:string|null;views:number}>;generated_at?:string;sampled_events?:number;capped?:boolean};
+type Props={partners:number;priceCheckerSellers:number;priceCheckerRevenue:number};
+type Source<T>={data:T|null;error:string};
+const C={ink:"#12263A",muted:"#687B8D",line:"#E5ECF2",revenue:"#13845B",revenueBg:"#E9F7F0",traffic:"#1479B8",trafficBg:"#EAF5FC",customers:"#7254B8",amber:"#B7791F",hub:"#087E8B",pos:"#2563EB",elevate:"#8B5CF6",price:"#D97706"};
+const card:React.CSSProperties={background:"#fff",border:"1px solid "+C.line,borderRadius:16,padding:18,boxShadow:"0 5px 18px rgba(18,38,58,.035)"};
+const muted:React.CSSProperties={color:C.muted,fontSize:12};
 const number=(v:unknown)=>new Intl.NumberFormat("en-ZA").format(Number(v)||0);
-const money=(v:number|null)=>v===null?"—":new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(v);
+const money=(v:number|null)=>v===null?"—":new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:0}).format(v);
 async function getJson<T>(path:string,token:string):Promise<T>{const r=await fetch(path,{headers:{Authorization:"Bearer "+token},cache:"no-store"});const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||"Reporting source unavailable.");return b as T;}
+function Metric({label,value,detail,color,icon}:{label:string;value:string;detail:string;color:string;icon:string}){return <article style={{...card,padding:17,borderTop:"3px solid "+color}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}><span style={{fontSize:12,fontWeight:700,color:C.muted}}>{label}</span><span aria-hidden="true" style={{display:"grid",placeItems:"center",width:30,height:30,borderRadius:9,background:color+"18",color,fontSize:15,fontWeight:900}}>{icon}</span></div><div style={{fontSize:29,fontWeight:850,letterSpacing:"-.8px",color:C.ink,margin:"12px 0 4px",fontVariantNumeric:"tabular-nums"}}>{value}</div><div style={muted}>{detail}</div></article>}
 export default function OwnerOverviewPanel({partners,priceCheckerSellers,priceCheckerRevenue}:Props){
- const [range,setRange]=useState("30d");
- const [hub,setHub]=useState<Source<Hub>>({data:null,error:""});
- const [pos,setPos]=useState<Source<Pos>>({data:null,error:""});
- const [elevate,setElevate]=useState<Source<Elevate>>({data:null,error:""});
- const [traffic,setTraffic]=useState<Source<Traffic>>({data:null,error:""});
- const [loading,setLoading]=useState(true);
- const [refreshing,setRefreshing]=useState(false);
- const load=useCallback(async()=>{
-  setRefreshing(true);
-  let session:{access_token?:string}|null=null;
-  try{session=JSON.parse(sessionStorage.getItem("ekhaya_owner_session")??"null") as {access_token?:string}|null;}catch{}
-  const token=session?.access_token;
-  if(!token){const error="Owner sign-in is required.";setHub({data:null,error});setPos({data:null,error});setElevate({data:null,error});setTraffic({data:null,error});setLoading(false);setRefreshing(false);return;}
-  const [hubResult,posResult,elevateResult,trafficResult]=await Promise.allSettled([
-   getJson<Hub>("/api/owner/hub",token),
-   getJson<Pos>("/api/owner/pos",token),
-   getJson<Elevate>("/api/owner/elevate",token),
-   getJson<Traffic>("/api/owner/analytics?range="+encodeURIComponent(range)+"&scope=all",token)
-  ]);
-  setHub(hubResult.status==="fulfilled"?{data:hubResult.value,error:""}:{data:null,error:hubResult.reason instanceof Error?hubResult.reason.message:"Hub report unavailable."});
-  setPos(posResult.status==="fulfilled"?{data:posResult.value,error:""}:{data:null,error:posResult.reason instanceof Error?posResult.reason.message:"POS report unavailable."});
-  setElevate(elevateResult.status==="fulfilled"?{data:elevateResult.value,error:""}:{data:null,error:elevateResult.reason instanceof Error?elevateResult.reason.message:"Elevate report unavailable."});
-  setTraffic(trafficResult.status==="fulfilled"?{data:trafficResult.value,error:""}:{data:null,error:trafficResult.reason instanceof Error?trafficResult.reason.message:"Website analytics unavailable."});
-  setLoading(false);setRefreshing(false);
- },[range]);
- useEffect(()=>{void load();},[load]);
- const hubRevenue=hub.data&&hub.data.subscriptionPayments?.confirmedRevenueZar!==undefined?Number(hub.data.subscriptionPayments.confirmedRevenueZar):null;
- const posRevenue=pos.data&&pos.data.summary?.subscriptionRevenueZar!==undefined?Number(pos.data.summary.subscriptionRevenueZar):null;
- const elevateRevenue=elevate.data&&elevate.data.billing?.verified_revenue_zar!==undefined?Number(elevate.data.billing.verified_revenue_zar):null;
- const hubMerchantSales=hub.data&&hub.data.orders?.confirmedRevenueZar!==undefined?Number(hub.data.orders.confirmedRevenueZar):null;
- const posMerchantSales=pos.data&&pos.data.summary?.allTimeSales!==undefined?Number(pos.data.summary.allTimeSales):null;
- const revenueRows=[{label:"Price Checker",amount:Number.isFinite(priceCheckerRevenue)?priceCheckerRevenue:null,detail:"Successful ZAR platform payments"},{label:"Hub",amount:hubRevenue,detail:"Successful Hub subscription payments"},{label:"POS",amount:posRevenue,detail:"Successful POS subscription payments"},{label:"Elevate",amount:elevateRevenue,detail:"Verified ZAR billing events"}];
- const allRevenueAvailable=revenueRows.every(r=>r.amount!==null);
- const totalRevenue=allRevenueAvailable?revenueRows.reduce((sum,r)=>sum+(r.amount??0),0):null;
- const customers=[
-  {label:"Partners",value:partners,detail:"Partner programmes"},
-  {label:"Price Checker sellers",value:priceCheckerSellers,detail:"Registered seller accounts"},
-  {label:"Hub merchants",value:hub.data?.merchantTotal??hub.data?.merchants?.length,detail:"Live Hub merchant records"},
-  {label:"Elevate customers",value:elevate.data?.customers?.total,detail:"Registered Elevate businesses"},
-  {label:"POS customers",value:pos.data?.businessTotal??pos.data?.summary?.businessCount,detail:"Registered POS businesses"}
- ];
- const pageRows=(traffic.data?.top_pages??[]).slice(0,7);
- return <div style={{display:"grid",gap:15}}>
-  <section style={{...panel,background:"linear-gradient(120deg,#10243A 0%,#174A68 100%)",color:"#fff",border:0,padding:21}}>
-   <div style={{color:"#7DD3FC",fontSize:10,fontWeight:900,letterSpacing:1.7}}>EKHAYA TECHNOLOGIES · LIVE BUSINESS INTELLIGENCE</div>
-   <div style={{display:"flex",justifyContent:"space-between",alignItems:"end",gap:12,flexWrap:"wrap",marginTop:8}}>
-    <div><h2 style={{margin:"0 0 5px",fontSize:23}}>Business overview</h2><p style={{margin:0,color:"#D5E2ED",fontSize:12}}>Customers, confirmed revenue and consent-based website traffic across Ekhaya services.</p></div>
-    <button type="button" onClick={()=>void load()} disabled={refreshing} style={{border:"1px solid #9CB3C5",borderRadius:8,background:"#fff",color:"#10243A",padding:"9px 12px",fontWeight:800}}>{refreshing?"Refreshing…":"Refresh live data"}</button>
-   </div>
+ const [range,setRange]=useState("30d"),[hub,setHub]=useState<Source<Hub>>({data:null,error:""}),[pos,setPos]=useState<Source<Pos>>({data:null,error:""}),[elevate,setElevate]=useState<Source<Elevate>>({data:null,error:""}),[traffic,setTraffic]=useState<Source<Traffic>>({data:null,error:""}),[loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false);
+ const load=useCallback(async()=>{setRefreshing(true);let session:{access_token?:string}|null=null;try{session=JSON.parse(sessionStorage.getItem("ekhaya_owner_session")??"null") as {access_token?:string}|null}catch{}const token=session?.access_token;if(!token){const error="Owner sign-in is required.";setHub({data:null,error});setPos({data:null,error});setElevate({data:null,error});setTraffic({data:null,error});setLoading(false);setRefreshing(false);return}const [h,p,e,t]=await Promise.allSettled([getJson<Hub>("/api/owner/hub",token),getJson<Pos>("/api/owner/pos",token),getJson<Elevate>("/api/owner/elevate",token),getJson<Traffic>("/api/owner/analytics?range="+encodeURIComponent(range)+"&scope=all",token)]);setHub(h.status==="fulfilled"?{data:h.value,error:""}:{data:null,error:h.reason instanceof Error?h.reason.message:"Hub report unavailable."});setPos(p.status==="fulfilled"?{data:p.value,error:""}:{data:null,error:p.reason instanceof Error?p.reason.message:"POS report unavailable."});setElevate(e.status==="fulfilled"?{data:e.value,error:""}:{data:null,error:e.reason instanceof Error?e.reason.message:"Elevate report unavailable."});setTraffic(t.status==="fulfilled"?{data:t.value,error:""}:{data:null,error:t.reason instanceof Error?t.reason.message:"Website analytics unavailable."});setLoading(false);setRefreshing(false)},[range]);
+ useEffect(()=>{void load()},[load]);
+ const hubRevenue=hub.data?.subscriptionPayments?.confirmedRevenueZar!==undefined?Number(hub.data.subscriptionPayments.confirmedRevenueZar):null,posRevenue=pos.data?.summary?.subscriptionRevenueZar!==undefined?Number(pos.data.summary.subscriptionRevenueZar):null,elevateRevenue=elevate.data?.billing?.verified_revenue_zar!==undefined?Number(elevate.data.billing.verified_revenue_zar):null;
+ const hubSales=hub.data?.orders?.confirmedRevenueZar!==undefined?Number(hub.data.orders.confirmedRevenueZar):null,posSales=pos.data?.summary?.allTimeSales!==undefined?Number(pos.data.summary.allTimeSales):null;
+ const revenue=[{label:"Price Checker",amount:Number.isFinite(priceCheckerRevenue)?priceCheckerRevenue:null,color:C.price},{label:"Ekhaya Hub",amount:hubRevenue,color:C.hub},{label:"Ekhaya POS",amount:posRevenue,color:C.pos},{label:"Ekhaya Elevate",amount:elevateRevenue,color:C.elevate}];
+ const allReady=revenue.every(x=>x.amount!==null),total=allReady?revenue.reduce((s,x)=>s+(x.amount??0),0):null,maxRevenue=Math.max(1,...revenue.map(x=>x.amount??0));
+ const customers=[{label:"Partners",value:partners,color:C.customers,icon:"P"},{label:"Price Checker sellers",value:priceCheckerSellers,color:C.price,icon:"$"},{label:"Hub merchants",value:hub.data?.merchantTotal??hub.data?.merchants?.length,color:C.hub,icon:"H"},{label:"Elevate customers",value:elevate.data?.customers?.total,color:C.elevate,icon:"E"},{label:"POS customers",value:pos.data?.businessTotal??pos.data?.summary?.businessCount,color:C.pos,icon:"P"}];
+ const metrics=[{label:"Unique visitors",value:traffic.data?.visitors,detail:"People who visited",icon:"◉"},{label:"Page views",value:traffic.data?.page_views,detail:"Pages viewed",icon:"▤"},{label:"Sessions",value:traffic.data?.sessions,detail:"Browsing sessions",icon:"↗"},{label:"Service clicks",value:traffic.data?.service_clicks,detail:"Clicks on service links",icon:"⌁"}];
+ const pages=(traffic.data?.top_pages??[]).slice(0,5),services=Object.entries(traffic.data?.services??{}).sort((a,b)=>b[1]-a[1]),period=range==="today"?"Today":range==="7d"?"Last 7 days":range==="mtd"?"Month to date":"Last 30 days";
+ return <div style={{display:"grid",gap:18}}>
+  <section style={{...card,background:"linear-gradient(120deg,#102B43 0%,#174D66 100%)",color:"#fff",border:0,padding:"22px 24px"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}><div><div style={{color:"#8BD6F2",fontSize:10,fontWeight:900,letterSpacing:2}}>EKHAYA TECHNOLOGIES · EXECUTIVE OVERVIEW</div><h2 style={{margin:"9px 0 5px",fontSize:25,letterSpacing:"-.5px"}}>Your business at a glance</h2><p style={{margin:0,color:"#D2E4EE",fontSize:12}}>Revenue, visitors and customer growth across all Ekhaya services.</p></div><button type="button" onClick={()=>void load()} disabled={refreshing} style={{border:"1px solid #8EB2C5",borderRadius:9,background:"#fff",color:C.ink,padding:"10px 14px",fontWeight:800,cursor:"pointer"}}>{refreshing?"Refreshing…":"↻ Refresh data"}</button></div></section>
+  <section style={{display:"grid",gap:10}}><div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"end",flexWrap:"wrap"}}><div><h3 style={{margin:0,fontSize:17,color:C.ink}}>Revenue</h3><p style={{...muted,margin:"4px 0 0"}}>Actual Ekhaya platform receipts · all time · ZAR</p></div><span style={{fontSize:11,fontWeight:800,color:C.revenue,background:C.revenueBg,padding:"6px 10px",borderRadius:20}}>● MONEY RECEIVED</span></div>
+   <div style={{...card,display:"grid",gridTemplateColumns:"minmax(210px,.8fr) minmax(0,2fr)",gap:18,alignItems:"center",padding:21}}><div style={{padding:"4px 8px"}}><div style={{fontSize:12,color:C.muted,fontWeight:700}}>TOTAL PLATFORM REVENUE</div><div style={{fontSize:34,fontWeight:900,letterSpacing:"-1px",color:C.revenue,margin:"9px 0 6px",fontVariantNumeric:"tabular-nums"}}>{money(total)}</div><div style={muted}>{allReady?"Confirmed payments across all four services":"Total shown when all four service reports are available"}</div></div><div style={{display:"grid",gap:13}}>{revenue.map(row=><div key={row.label} style={{display:"grid",gridTemplateColumns:"112px minmax(70px,1fr) minmax(90px,auto)",gap:10,alignItems:"center"}}><span style={{fontSize:12,fontWeight:750,color:C.ink}}>{row.label}</span><div style={{height:9,background:"#EEF2F6",borderRadius:10,overflow:"hidden"}}><div style={{height:"100%",width:row.amount===null?"0%":Math.max(2,row.amount/maxRevenue*100)+"%",background:row.color,borderRadius:10}}/></div><strong style={{fontSize:12,textAlign:"right",fontVariantNumeric:"tabular-nums",color:row.amount===null?C.muted:C.ink}}>{money(row.amount)}</strong></div>)}</div></div>
+   {(hub.error||pos.error||elevate.error)&&<p style={{...muted,margin:0}}>One or more service revenue sources are unavailable. Missing values are not counted as zero.</p>}
+   {(elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined||pos.data?.summary?.activeSubscriptionMrr!==undefined)&&<div style={{...card,display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",padding:"12px 16px"}}><span style={{fontSize:11,fontWeight:800,color:C.amber,background:"#FFF6E5",padding:"5px 9px",borderRadius:16}}>RECURRING MONTHLY</span><span style={{fontSize:12,color:C.ink,fontWeight:700}}>POS {money(pos.data?.summary?.activeSubscriptionMrr!==undefined?Number(pos.data.summary.activeSubscriptionMrr):null)}</span><span style={{fontSize:12,color:C.ink,fontWeight:700}}>Elevate {money(elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined?Number(elevate.data.subscriptions.active_monthly_revenue_zar):null)}</span><span style={muted}>Active subscription value, not cash received.</span></div>}
   </section>
-  <section style={{display:"grid",gap:9}}>
-   <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}><h3 style={{margin:0,fontSize:16}}>Customers & partners</h3><span style={muted}>Counts from each live service database</span></div>
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(165px,1fr))",gap:10}}>
-    {customers.map(item=><article key={item.label} style={panel}><div style={muted}>{item.label}</div><div style={{fontSize:27,fontWeight:850,margin:"7px 0 3px"}}>{loading&&item.value===undefined?"…":item.value===undefined?"—":number(item.value)}</div><div style={muted}>{item.detail}</div></article>)}
-   </div>
-   {(hub.error||pos.error||elevate.error)&&<p style={{...muted,margin:0}}>Some service counts are unavailable. A dash means the source did not return data; it is not treated as zero.</p>}
+  <section style={{display:"grid",gap:10}}><div style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"end",flexWrap:"wrap"}}><div><h3 style={{margin:0,fontSize:17,color:C.ink}}>Website visitors & views</h3><p style={{...muted,margin:"4px 0 0"}}>Combined Ekhaya websites and service pages · {period.toLowerCase()}</p></div><div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{[["today","Today"],["7d","7 days"],["30d","30 days"],["mtd","Month to date"]].map(([key,label])=><button key={key} type="button" onClick={()=>setRange(key)} aria-pressed={range===key} style={{border:range===key?"1px solid "+C.traffic:"1px solid "+C.line,background:range===key?C.trafficBg:"#fff",borderRadius:8,padding:"7px 10px",color:range===key?C.traffic:C.muted,fontSize:11,fontWeight:800,cursor:"pointer"}}>{label}</button>)}</div></div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:10}}>{metrics.map(m=><Metric key={m.label} label={m.label} value={traffic.data?number(m.value):loading?"…":"—"} detail={m.detail} color={C.traffic} icon={m.icon}/>)}</div>
+   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:10}}><div style={card}><h4 style={{margin:"0 0 12px",fontSize:14,color:C.ink}}>Most visited pages</h4>{pages.length?pages.map(row=>{const max=Math.max(1,...pages.map(x=>x.views));return <div key={row.path} style={{marginBottom:11}}><div style={{display:"flex",justifyContent:"space-between",gap:10,fontSize:12,marginBottom:5}}><span style={{color:C.ink,overflowWrap:"anywhere"}}>{row.title||row.path}</span><b>{number(row.views)}</b></div><div style={{height:6,background:"#EEF2F6",borderRadius:8,overflow:"hidden"}}><div style={{height:"100%",width:row.views/max*100+"%",background:C.traffic,borderRadius:8}}/></div><div style={{fontSize:10,color:C.muted,marginTop:3}}>{row.path}</div></div>}):<p style={muted}>{traffic.data?"No visits recorded for this period.":"Waiting for website analytics."}</p>}</div>
+    <div style={card}><h4 style={{margin:"0 0 12px",fontSize:14,color:C.ink}}>Interest in Ekhaya services</h4>{services.length?services.map(([key,value])=><div key={key} style={{display:"flex",justifyContent:"space-between",gap:10,padding:"9px 0",borderBottom:"1px solid "+C.line,fontSize:12}}><span style={{color:C.ink,textTransform:"capitalize"}}>{key.replaceAll("_"," ")}</span><b style={{color:C.traffic}}>{number(value)} clicks</b></div>):<p style={muted}>{traffic.data?"No service clicks recorded for this period.":"Waiting for website analytics."}</p>}</div></div>
+   {traffic.error&&<div role="alert" style={{...card,borderColor:"#F0C9C9",color:"#9A3636"}}>{traffic.error}</div>}{traffic.data?.capped&&<p style={muted}>The analytics sample reached its 10,000-event cap. Narrow the date range for a complete sample.</p>}<p style={{...muted,margin:0}}>Visitor counts include only visitors who consent to anonymous analytics. {traffic.data?.generated_at?"Last refreshed "+new Date(traffic.data.generated_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"})+".":""}</p>
   </section>
-  <section style={{display:"grid",gap:9}}>
-   <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}><h3 style={{margin:0,fontSize:16}}>Ekhaya platform revenue</h3><span style={muted}>Successful / verified ZAR payments · all time</span></div>
-   <div style={{...panel,display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}>
-    <div><div style={muted}>Combined platform revenue</div><div style={{fontSize:30,fontWeight:900,marginTop:4}}>{money(totalRevenue)}</div><div style={muted}>{allRevenueAvailable?"All four service payment reports included":"Total withheld until all four service payment reports are available"}</div></div>
-    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",gap:9,flex:"1 1 560px"}}>
-     {revenueRows.map(row=><div key={row.label} style={{background:"#F5F8FB",border:"1px solid #E6EDF3",borderRadius:9,padding:12}}><div style={muted}>{row.label}</div><div style={{fontSize:19,fontWeight:850,margin:"6px 0 3px"}}>{money(row.amount)}</div><div style={muted}>{row.detail}</div></div>)}
-    </div>
-   </div>
-   {(elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined||pos.data?.summary?.activeSubscriptionMrr!==undefined)&&<p style={{...muted,margin:0}}>Monthly recurring value (not cash collected): {pos.data?.summary?.activeSubscriptionMrr!==undefined?"POS "+money(Number(pos.data.summary.activeSubscriptionMrr)):""}{pos.data?.summary?.activeSubscriptionMrr!==undefined&&elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined?" · ":""}{elevate.data?.subscriptions?.active_monthly_revenue_zar!==undefined?"Elevate "+money(Number(elevate.data.subscriptions.active_monthly_revenue_zar)):""}.</p>}
-  </section>
-  <section style={{display:"grid",gap:9}}>
-   <div><h3 style={{margin:0,fontSize:16}}>Merchant sales volume</h3><p style={{...muted,margin:"4px 0 0"}}>Sales recorded by Hub and POS merchants. These amounts belong to merchants and are not added to Ekhaya platform revenue.</p></div>
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:9}}>
-    {[["Hub paid store orders",hubMerchantSales],["POS paid sales",posMerchantSales]].map(([label,value])=><article key={String(label)} style={panel}><div style={muted}>{label}</div><div style={{fontSize:23,fontWeight:850,marginTop:7}}>{money(value===undefined?null:value as number|null)}</div></article>)}
-   </div>
-  </section>
-  <section style={{display:"grid",gap:9}}>
-   <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap",alignItems:"center"}}>
-    <div><h3 style={{margin:0,fontSize:16}}>Website traffic</h3><p style={{...muted,margin:"4px 0 0"}}>Combined across all registered analytics properties and legacy main-site events. Visitors are counted only after analytics consent.</p></div>
-    <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{[["today","Today"],["7d","7 days"],["30d","30 days"],["mtd","Month to date"]].map(([key,label])=><button key={key} type="button" onClick={()=>setRange(key)} aria-pressed={range===key} style={{border:range===key?"1px solid #078FC4":"1px solid #DDE6EF",background:range===key?"#EAF7FC":"#fff",borderRadius:7,padding:"7px 9px",color:"#10243A",fontSize:11,fontWeight:800}}>{label}</button>)}</div>
-   </div>
-   {traffic.error&&<div role="alert" style={{...panel,borderColor:"#E5B9B9",color:"#8A2E2E"}}>{traffic.error}</div>}
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:9}}>
-    {[["Unique visitors",traffic.data?.visitors],["Page views",traffic.data?.page_views],["Sessions",traffic.data?.sessions],["Service clicks",traffic.data?.service_clicks]].map(([label,value])=><article key={String(label)} style={panel}><div style={muted}>{label}</div><div style={{fontSize:26,fontWeight:850,marginTop:7}}>{traffic.data?number(value):"—"}</div></article>)}
-   </div>
-   <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:10}}>
-    <div style={panel}><h4 style={{margin:"0 0 8px",fontSize:14}}>Most visited pages</h4>{pageRows.length?pageRows.map(row=><div key={row.path} style={{display:"flex",justifyContent:"space-between",gap:10,padding:"8px 0",borderTop:"1px solid #EDF1F5",fontSize:12}}><span style={{minWidth:0,overflowWrap:"anywhere"}}>{row.title||row.path}<span style={{display:"block",color:"#64778A",fontSize:10}}>{row.path}</span></span><b>{number(row.views)}</b></div>):<p style={muted}>{traffic.data?"No visits recorded for this period.":"Waiting for website analytics."}</p>}</div>
-    <div style={panel}><h4 style={{margin:"0 0 8px",fontSize:14}}>Service interest</h4>{Object.entries(traffic.data?.services??{}).map(([key,value])=><div key={key} style={{display:"flex",justifyContent:"space-between",gap:10,padding:"8px 0",borderTop:"1px solid #EDF1F5",fontSize:12}}><span style={{textTransform:"capitalize"}}>{key.replaceAll("_"," ")}</span><b>{number(value)} clicks</b></div>)}{!traffic.data&&<p style={muted}>Waiting for website analytics.</p>}</div>
-   </div>
-   {traffic.data?.capped&&<p style={{...muted,margin:0}}>The analytics sample reached its 10,000-event cap. Narrow the date range for a complete sample.</p>}
-   {traffic.data&&<p style={{...muted,margin:0}}>Report refreshed {traffic.data.generated_at?new Date(traffic.data.generated_at).toLocaleString("en-ZA",{timeZone:"Africa/Johannesburg"}):"—"} · {number(traffic.data.sampled_events)} events sampled.</p>}
-  </section>
-  <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{[["Hub",hub.error],["POS",pos.error],["Elevate",elevate.error],["Website analytics",traffic.error]].map(([label,error])=><span key={label} style={{borderRadius:18,background:error?"#FFF4E5":"#E7F7EF",color:error?"#9A5B08":"#16835D",padding:"5px 10px",fontSize:10,fontWeight:800}}>{label}: {error?"Unavailable":"Live"}</span>)}</div>
- </div>;
+  <section style={{display:"grid",gap:10}}><div><h3 style={{margin:0,fontSize:17,color:C.ink}}>Customers & partners</h3><p style={{...muted,margin:"4px 0 0"}}>Registered accounts across the Ekhaya platform.</p></div><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(165px,1fr))",gap:10}}>{customers.map(x=><article key={x.label} style={{...card,padding:15}}><div style={{display:"flex",alignItems:"center",gap:8}}><span style={{width:27,height:27,borderRadius:8,display:"grid",placeItems:"center",background:x.color+"18",color:x.color,fontSize:12,fontWeight:900}}>{x.icon}</span><span style={{fontSize:11,fontWeight:750,color:C.muted}}>{x.label}</span></div><div style={{fontSize:25,fontWeight:850,margin:"9px 0 2px",color:x.color,fontVariantNumeric:"tabular-nums"}}>{loading&&x.value===undefined?"…":x.value===undefined?"—":number(x.value)}</div></article>)}</div>{(hub.error||pos.error||elevate.error)&&<p style={muted}>A dash means a service did not return its count; it is not treated as zero.</p>}</section>
+  <section style={{display:"grid",gap:9}}><div><h3 style={{margin:0,fontSize:17,color:C.ink}}>Merchant sales <span style={{fontSize:12,fontWeight:500,color:C.muted}}>(not Ekhaya revenue)</span></h3><p style={{...muted,margin:"4px 0 0"}}>Gross sales recorded by merchants. These amounts are not Ekhaya platform income.</p></div><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10}}>{[["Hub paid store orders",hubSales,C.hub],["POS merchant sales",posSales,C.pos]].map(([label,value,color])=><article key={String(label)} style={{...card,borderLeft:"4px solid "+color,padding:15}}><div style={muted}>{label}</div><div style={{fontSize:23,fontWeight:850,marginTop:7,color:C.ink}}>{money(value===undefined?null:value as number|null)}</div></article>)}</div></section>
+  <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{[["Hub",hub.error],["POS",pos.error],["Elevate",elevate.error],["Website analytics",traffic.error]].map(([label,error])=><span key={String(label)} style={{borderRadius:18,background:error?"#FFF0F0":"#E9F7F0",color:error?"#A33B3B":C.revenue,padding:"5px 10px",fontSize:10,fontWeight:800}}>{label}: {error?"Unavailable":"Live"}</span>)}</div>
+ </div>
 }
