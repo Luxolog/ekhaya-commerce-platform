@@ -171,7 +171,8 @@ revoke all on function public.record_property_analytics_event(jsonb) from public
 grant execute on function public.record_property_analytics_event(jsonb) to anon, authenticated;
 );
  if v_property.property_kind = 'hub_store' and v_expected_path is not null
-    and left(v_page_path, char_length(v_expected_path)) is distinct from v_expected_path then
+    and v_page_path is distinct from v_expected_path
+    and left(v_page_path, char_length(v_expected_path) + 1) is distinct from v_expected_path || '/' then
    raise exception 'analytics store path mismatch';
  end if;
  v_event_type := p_event->>'event_type';
