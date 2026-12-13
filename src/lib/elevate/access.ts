@@ -55,7 +55,7 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
   const now = Date.now();
 
   if (status === "cancelled" || status === "expired") {
-    return { allowed: false, reason: status === "expired" ? "expired" : "cancelled", subscriptionStatus: status, publicBusinessVisible: false };
+    return { allowed: false, reason: status === "expired" ? "expired" : "cancelled", subscriptionStatus: status, publicBusinessVisible: true };
   }
 
   if (status === "past_due") {
@@ -66,11 +66,11 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
       ? periodEnd.getTime() + graceDays * 86400000
       : 0;
     const inGrace = graceEnd > now;
-    return { allowed: inGrace, reason: inGrace ? "past_due" : "expired", subscriptionStatus: status, publicBusinessVisible: inGrace };
+    return { allowed: inGrace, reason: inGrace ? "past_due" : "expired", subscriptionStatus: status, publicBusinessVisible: true };
   }
 
   if (status !== "active") {
-    return { allowed: false, reason: "expired", subscriptionStatus: status, publicBusinessVisible: false };
+    return { allowed: false, reason: "expired", subscriptionStatus: status, publicBusinessVisible: true };
   }
 
   // A cancellation scheduled for period end does not remove paid access early.
@@ -81,7 +81,7 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
 
   if (feature) {
     const requiredModule = FEATURE_MODULE[feature];
-    if (requiredModule && subscription.package_type !== "complete" &&
+    if (requiredModule && !["complete", "legacy"].includes(String(subscription.package_type)) &&
         !(subscription.modules as string[]).includes(requiredModule)) {
       return { allowed: false, reason: "module_not_included", subscriptionStatus: status, publicBusinessVisible: true };
     }
