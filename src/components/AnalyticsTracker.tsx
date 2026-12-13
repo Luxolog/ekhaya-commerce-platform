@@ -43,8 +43,9 @@ export default function AnalyticsTracker() {
     if (!visitor) return;
     let session = sessionStorage.getItem(SESSION_KEY);
     if (!session) {
-      session = uuid() ?? undefined;
-      if (!session) return;
+      const createdSession = uuid();
+      if (!createdSession) return;
+      session = createdSession;
       sessionStorage.setItem(SESSION_KEY, session);
     }
     const params = new URLSearchParams(window.location.search);
