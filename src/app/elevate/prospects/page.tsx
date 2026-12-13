@@ -52,11 +52,10 @@ export default function ProspectWebsites() {
     setVerifying(true);
     setError("");
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
-      if (!session?.access_token) throw new Error("Ekhaya Elevate sign-in is required.");
+      if (!accessToken) throw new Error("Ekhaya Elevate sign-in is required.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
         body: JSON.stringify({ property_id: result.property.id }),
       });
       const body = await response.json() as ProspectResponse & { error?: string };
@@ -94,8 +93,7 @@ export default function ProspectWebsites() {
       if (!["http:", "https:"].includes(parsedWebsite.protocol) || !parsedWebsite.hostname.includes(".") || parsedWebsite.username || parsedWebsite.password) {
         throw new Error("Enter a valid public website address, for example www.example.co.za.");
       }
-      const session = JSON.parse(sessionStorage.getItem("ekhaya_owner_session") ?? "null");
-      if (!session?.access_token) throw new Error("Sign in to Ekhaya Elevate first.");
+      if (!accessToken) throw new Error("Sign in to Ekhaya Elevate first.");
       const response = await fetch("/api/elevate/prospect-sites", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
@@ -112,6 +110,8 @@ export default function ProspectWebsites() {
       setBusy(false);
     }
   }
+
+  if (!authReady) return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", display: "grid", placeItems: "center" }}>Checking your Ekhaya Elevate access…</main>;
 
   return (
     <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px clamp(18px,5vw,64px)" }}>
