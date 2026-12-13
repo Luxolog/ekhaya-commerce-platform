@@ -6,11 +6,13 @@ if (!base) {
 
 const checks = [
   { name: "Elevate workspace page", path: "/elevate/", expected: [200], contains: "EKHAYA ELEVATE" },
+  { name: "Modular pricing preview", path: "/elevate/pricing/", expected: [200], contains: "Elevate Complete" },
   { name: "Google integrations page", path: "/elevate/integrations/", expected: [200], contains: "Google Integrations" },
   { name: "Elevate health and database", path: "/api/elevate/health", expected: [200], json: value => value.ok === true && value.database === "connected" },
   { name: "Profile API rejects anonymous access", path: "/api/elevate/profile", expected: [401], json: value => typeof value.error === "string" },
   { name: "Google API rejects anonymous access", path: "/api/elevate/google", expected: [401], json: value => typeof value.error === "string" },
   { name: "Products API rejects anonymous access", path: "/api/elevate/products", expected: [401], json: value => typeof value.error === "string" },
+  { name: "Subscription API rejects anonymous access", path: "/api/elevate/subscription", expected: [401], json: value => typeof value.error === "string" },
   { name: "AI generation rejects anonymous access", path: "/api/elevate/content/generate", method: "POST", body: {}, expected: [401], json: value => typeof value.error === "string" }
 ];
 

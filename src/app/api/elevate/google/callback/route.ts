@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { elevateDb } from "@/lib/elevate/db";
+import { getElevateAccessDecision } from "@/lib/elevate/access";
 import { decryptGoogleTokens, encryptGoogleTokens, hashGoogleOAuthState } from "@/lib/elevate/google-crypto";
 
 export const runtime = "nodejs";
@@ -46,6 +47,8 @@ export async function GET(request: NextRequest) {
 
     const ownerUserId = states[0].owner_user_id as string;
     const service = states[0].service as string;
+    const access = await getElevateAccessDecision(ownerUserId, "integrations");
+    if (!access.allowed) return returnToIntegrations(request, "subscription_inactive");
     const existingRows = await sql`
       SELECT encrypted_tokens, granted_scopes
       FROM elevate_google_connections

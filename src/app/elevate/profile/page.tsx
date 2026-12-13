@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 
 type Profile = {
+  store_id: string;
   business_name: string;
   business_description: string;
   industry: string;
@@ -24,8 +25,10 @@ type Profile = {
   marketing_preferences: string;
 };
 
+type StoreOption = { store_id: string; role: "owner" | "admin" | "manager" | "staff"; name: string | null; description: string | null; slug: string | null; logo_url: string | null; support_email: string | null; support_phone: string | null };
+
 const emptyProfile: Profile = {
-  business_name: "", business_description: "", industry: "", website_url: "",
+  store_id: "", business_name: "", business_description: "", industry: "", website_url: "",
   target_customers: "", target_markets: [], brand_voice: "", preferred_languages: ["English"],
   business_objectives: "", approved_product_facts: "", prohibited_claims: "",
   contact_email: "", contact_phone: "", whatsapp_number: "", social_links: "{}",
@@ -34,6 +37,7 @@ const emptyProfile: Profile = {
 
 export default function ElevateProfilePage() {
   const [profile, setProfile] = useState<Profile>(emptyProfile);
+  const [stores, setStores] = useState<StoreOption[]>([]);
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -58,12 +62,51 @@ export default function ElevateProfilePage() {
       .then(async response => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Unable to load your business profile.");
-        return data.profile as Partial<Profile> | null;
+        return data;
       })
-      .then(data => { if (active && data) setProfile({ ...emptyProfile, ...data, social_links: JSON.stringify(data.social_links ?? {}, null, 2), marketing_preferences: JSON.stringify(data.marketing_preferences ?? {}, null, 2) }); })
+      .then(data => {
+        if (!active) return;
+        const availableStores = Array.isArray(data.stores) ? data.stores as StoreOption[] : [];
+        setStores(availableStores);
+        const existing = data.profile as Partial<Profile> | null;
+        const selected = availableStores.find(store => store.store_id === existing?.store_id)
+          ?? (availableStores.length === 1 ? availableStores[0] : undefined);
+        if (existing) {
+          setProfile({
+            ...emptyProfile, ...existing,
+            store_id: existing.store_id || selected?.store_id || "",
+            business_name: selected?.name || existing.business_name || "",
+            business_description: selected?.description || existing.business_description || "",
+            contact_email: selected?.support_email || existing.contact_email || "",
+            contact_phone: selected?.support_phone || existing.contact_phone || "",
+            social_links: JSON.stringify(existing.social_links ?? {}, null, 2),
+            marketing_preferences: JSON.stringify(existing.marketing_preferences ?? {}, null, 2),
+          });
+        } else if (selected) {
+          setProfile({
+            ...emptyProfile, store_id: selected.store_id,
+            business_name: selected.name || "",
+            business_description: selected.description || "",
+            contact_email: selected.support_email || "",
+            contact_phone: selected.support_phone || "",
+          });
+        }
+      })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : "Unable to load your profile."); });
     return () => { active = false; };
   }, [token]);
+
+  function selectStore(storeId: string) {
+    const selected = stores.find(store => store.store_id === storeId);
+    setProfile(current => ({
+      ...current,
+      store_id: storeId,
+      business_name: selected?.name || "",
+      business_description: selected?.description || "",
+      contact_email: selected?.support_email || "",
+      contact_phone: selected?.support_phone || "",
+    }));
+  }
 
   function update<K extends keyof Profile>(key: K, value: Profile[K]) {
     setProfile(current => ({ ...current, [key]: value }));
@@ -109,15 +152,23 @@ export default function ElevateProfilePage() {
         {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 13, borderRadius: 7 }}>{notice}</p>}
         {loading ? <p>Loading your profile…</p> : !token ? <Link href="/account/" style={{ display: "inline-block", marginTop: 10, background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontWeight: 800 }}>Sign in</Link> : (
           <form onSubmit={save} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 12, padding: "clamp(18px, 4vw, 32px)", display: "grid", gap: 18 }}>
-            <label style={label}>Business name<input required maxLength={160} style={field} value={profile.business_name} onChange={e => update("business_name", e.target.value)} /></label>
-            <label style={label}>Business description<textarea rows={4} maxLength={3000} style={field} value={profile.business_description} onChange={e => update("business_description", e.target.value)} /></label>
+            {stores.length === 0 ? <p role="alert" style={{ background: "#FFF7E8", color: "#80520A", padding: 13, borderRadius: 7 }}>Create or access your business in Ekhaya Hub first, then return here to connect it to Elevate. <Link href="/hub/" style={{ color: "#087FAE", fontWeight: 800 }}>Open Ekhaya Hub</Link></p> : (
+              <label style={label}>Existing Ekhaya Hub business
+                <select required value={profile.store_id} onChange={e => selectStore(e.target.value)} style={field}>
+                  <option value="">Choose the business Elevate should use</option>
+                  {stores.filter(store => ["owner", "admin", "manager"].includes(store.role)).map(store => <option key={store.store_id} value={store.store_id}>{store.name || "Unnamed business"} · {store.role}</option>)}
+                </select>
+              </label>
+            )}
+            <label style={label}>Business name<input required maxLength={160} style={field} value={profile.business_name} readOnly /></label>
+            <label style={label}>Business description<textarea rows={4} maxLength={3000} style={field} value={profile.business_description} readOnly /></label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16 }}>
               <label style={label}>Industry<input maxLength={120} style={field} value={profile.industry} onChange={e => update("industry", e.target.value)} /></label>
               <label style={label}>Website URL<input type="url" maxLength={500} style={field} value={profile.website_url} onChange={e => update("website_url", e.target.value)} placeholder="https://" /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16 }}>
-              <label style={label}>Contact email<input type="email" maxLength={320} style={field} value={profile.contact_email} onChange={e => update("contact_email", e.target.value)} /></label>
-              <label style={label}>Contact phone<input maxLength={40} style={field} value={profile.contact_phone} onChange={e => update("contact_phone", e.target.value)} /></label>
+              <label style={label}>Contact email<input type="email" maxLength={320} style={field} value={profile.contact_email} readOnly /></label>
+              <label style={label}>Contact phone<input maxLength={40} style={field} value={profile.contact_phone} readOnly /></label>
               <label style={label}>WhatsApp number<input maxLength={40} style={field} value={profile.whatsapp_number} onChange={e => update("whatsapp_number", e.target.value)} /></label>
             </div>
             <label style={label}>Brand positioning<textarea rows={2} maxLength={1500} style={field} value={profile.brand_positioning} onChange={e => update("brand_positioning", e.target.value)} placeholder="What should customers remember about your brand?" /></label>
@@ -132,8 +183,8 @@ export default function ElevateProfilePage() {
             <label style={label}>Approved product facts and claims<textarea rows={3} maxLength={4000} style={field} value={profile.approved_product_facts} onChange={e => update("approved_product_facts", e.target.value)} /></label>
             <label style={label}>Claims AI must never make<textarea rows={3} maxLength={3000} style={field} value={profile.prohibited_claims} onChange={e => update("prohibited_claims", e.target.value)} /></label>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <span style={{ color: "#60758A", fontSize: 11 }}>Your profile is private to your seller account.</span>
-              <button disabled={saving} type="submit" style={{ border: 0, borderRadius: 7, padding: "13px 20px", background: "#071B31", color: "#fff", fontWeight: 800, cursor: saving ? "wait" : "pointer" }}>{saving ? "Saving…" : "Save business profile"}</button>
+              <span style={{ color: "#60758A", fontSize: 11 }}>Business identity and contact details are synced from your selected Hub store.</span>
+              <button disabled={saving || stores.length === 0 || !profile.store_id} type="submit" style={{ border: 0, borderRadius: 7, padding: "13px 20px", background: "#071B31", color: "#fff", fontWeight: 800, cursor: saving ? "wait" : "pointer" }}>{saving ? "Saving…" : "Save business profile"}</button>
             </div>
           </form>
         )}

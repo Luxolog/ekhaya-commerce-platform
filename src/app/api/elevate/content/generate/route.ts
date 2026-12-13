@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { elevateDb } from "@/lib/elevate/db";
 import {
   releaseElevateAiUsage,
@@ -17,7 +18,7 @@ function safeTokenCount(value: unknown): number | null {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "marketing_content"); if (denied) return denied;
     if (process.env.ELEVATE_AI_GENERATION_ENABLED !== "true" || !process.env.OPENAI_API_KEY) {
       return NextResponse.json({ error: "AI generation is not enabled for this environment yet." }, { status: 503 });
     }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { elevateDb } from "@/lib/elevate/db";
 import { hashGoogleOAuthState } from "@/lib/elevate/google-crypto";
 
@@ -23,7 +24,7 @@ function errorResponse(error: unknown) {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const sql = elevateDb();
     const rows = await sql`
       SELECT service, google_email, granted_scopes, connected_at, updated_at
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const body = await request.json() as { action?: string; service?: string };
     if (!validService(body.service)) return NextResponse.json({ error: "Choose a supported Google service." }, { status: 400 });
     const sql = elevateDb();

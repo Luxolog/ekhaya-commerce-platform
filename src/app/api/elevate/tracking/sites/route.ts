@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { canManageElevateStore, getElevateStoreIds, getElevateStoreMemberships } from "@/lib/elevate/store-access";
 import { elevateDb } from "@/lib/elevate/db";
 
@@ -35,7 +36,7 @@ function fail(error: unknown) {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const storeIds = await getElevateStoreIds(request, user);
     const sql = elevateDb();
     const own = await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const body = await request.json() as Record<string, unknown>;
     const name = clean(body.name, 180);
     const domain = domainOf(clean(body.domain, 260));
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const body = await request.json() as Record<string, unknown>;
     const id = clean(body.id, 64);
     const status = clean(body.status, 24);

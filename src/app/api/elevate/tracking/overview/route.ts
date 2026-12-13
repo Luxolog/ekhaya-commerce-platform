@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { getElevateStoreIds } from "@/lib/elevate/store-access";
 import { elevateDb } from "@/lib/elevate/db";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await requireElevateUser(req);
+    const user = await requireElevateUser(req); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
     const raw = Number(req.nextUrl.searchParams.get("days") || 30);
     const days = Number.isFinite(raw) ? Math.min(90, Math.max(1, Math.floor(raw))) : 30;
     const sql = elevateDb();

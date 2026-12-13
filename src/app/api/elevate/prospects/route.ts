@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { elevateDb } from "@/lib/elevate/db";
 
 export const runtime = "nodejs";
@@ -31,7 +32,7 @@ function validDomain(input: string) {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "campaigns_customers"); if (denied) return denied;
     const sql = elevateDb();
     const stage = request.nextUrl.searchParams.get("stage");
     if (stage && !stages.has(stage)) return NextResponse.json({error:"Invalid pipeline stage."},{status:400});
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "campaigns_customers"); if (denied) return denied;
     const body = await bodyOf(request);
     const name = clean(body.name,180);
     if (!name) return NextResponse.json({error:"Prospect name is required."},{status:400});
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "campaigns_customers"); if (denied) return denied;
     const body = await bodyOf(request);
     const id = clean(body.id,64);
     const name = clean(body.name,180);
@@ -97,7 +98,7 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const user = await requireElevateUser(request);
+    const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "campaigns_customers"); if (denied) return denied;
     const id = request.nextUrl.searchParams.get("id") || "";
     if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({error:"A valid prospect ID is required."},{status:400});
     const sql = elevateDb();
