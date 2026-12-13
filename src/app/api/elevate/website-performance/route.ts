@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     // Require DNS TXT ownership verification before sending a prospect URL to
     // this remote crawler. A normal public audit remains available without it.
     const hubUrl = process.env.HUB_SUPABASE_URL?.replace(/\/+$/, "");
-    const hubKey = process.env.HUB_SUPABASE_ANON_KEY;
+    const hubKey = process.env.HUB_SUPABASE_SERVICE_ROLE_KEY;
     if (!hubUrl || !hubKey) {
       return NextResponse.json({ error: "Hub domain verification service is not configured." }, { status: 503 });
     }
