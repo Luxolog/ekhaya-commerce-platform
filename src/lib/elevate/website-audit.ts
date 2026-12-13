@@ -188,6 +188,30 @@ function meta(html: string, key: string, attribute: "name" | "property" = "name"
   }
   return null;
 }
+function extractTextContent(markup: string): string {
+  let output = "";
+  let insideTag = false;
+  let quote: "\"" | "'" | null = null;
+  for (const character of markup) {
+    if (insideTag) {
+      if (quote) {
+        if (character === quote) quote = null;
+      } else if (character === "\"" || character === "'") {
+        quote = character;
+      } else if (character === ">") {
+        insideTag = false;
+        output += " ";
+      }
+      continue;
+    }
+    if (character === "<") {
+      insideTag = true;
+      continue;
+    }
+    output += character;
+  }
+  return output.replace(/\\s+/g, " ").trim();
+}
 function countMatches(value: string, expression: RegExp) { return (value.match(expression) || []).length; }
 
 export function sameOriginPageCandidates(html: string, baseUrl: string, limit = 4): string[] {
@@ -235,7 +259,7 @@ export async function auditPublicWebsite(input: string): Promise<WebsiteAuditRes
   }
   const html = response.body;
   const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-  const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : null;
+  const title = titleMatch ? extractTextContent(titleMatch[1]) : null;
   const description = meta(html, "description");
   const canonicalTag = (html.match(/<link\b[^>]*>/gi) || []).find((tag) => (readAttribute(tag, "rel") || "").toLowerCase().split(/\s+/).includes("canonical"));
   const canonicalHref = canonicalTag ? readAttribute(canonicalTag, "href") : null;
@@ -265,7 +289,7 @@ export async function auditPublicWebsite(input: string): Promise<WebsiteAuditRes
       const type = String(page.headers["content-type"] || "").toLowerCase();
       if (!type.includes("text/html") && !type.includes("application/xhtml")) continue;
       const pageTitleMatch = page.body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-      const pageTitle = pageTitleMatch ? pageTitleMatch[1].replace(/<[^>]+>/g, "").trim() : null;
+      const pageTitle = pageTitleMatch ? extractTextContent(pageTitleMatch[1]) : null;
       const pageImages = page.body.match(/<img\b[^>]*>/gi) || [];
       const pageLinks = (page.body.match(/<a\b[^>]*href=["'][^"']+["'][^>]*>/gi) || [])
         .map((tag) => tag.match(/href=["']([^"']+)["']/i)?.[1]).filter((v): v is string => !!v);
