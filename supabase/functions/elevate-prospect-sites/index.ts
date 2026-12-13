@@ -16,7 +16,7 @@ const user=await a.json(),meta=user.app_metadata??{};if(!(meta.role==="owner"||m
 const b=await req.json(),website=publicHttps(b.website_url);if(!website)return json({error:"Enter a valid public HTTPS website address."},400);
 const name=typeof b.display_name==="string"?b.display_name.trim().slice(0,160):website.hostname;if(!name)return json({error:"Website name is required."},400);
 const db=createClient(hubUrl,service,{auth:{persistSession:false,autoRefreshToken:false}});
-const {data,error}=await db.from("analytics_properties").insert({property_kind:"elevate_prospect",display_name:name,canonical_url:website.toString(),owner_user_id:user.id,tracking_status:"not_installed",consent_required:true}).select("id,public_key,display_name,canonical_url,tracking_status,created_at").single();
+const {data,error}=await db.from("analytics_properties").insert({property_kind:"elevate_prospect",display_name:name,canonical_url:website.toString(),owner_user_id:user.id,tracking_status:"pending_consent",consent_required:true}).select("id,public_key,display_name,canonical_url,tracking_status,created_at").single();
 if(error)throw error;return json({property:data,audit_status:"not_run",notice:"No visitor data is collected from a URL alone. A public audit and authorised tracking installation are separate steps."},201);
 }catch(e){console.error("Prospect property creation failed",e);return json({error:"Prospect website could not be added."},500);}
 });
