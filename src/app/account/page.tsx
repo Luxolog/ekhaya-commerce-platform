@@ -151,6 +151,16 @@ export default function AccountPage() {
           window.location.href=destinations[accountType];
           return;
         }
+        if (mode === "signup") {
+          if (!session.user?.email_confirmed_at) {
+            setMessage("Your account has been created. Check your email and verify your address before signing in to Ekhaya Elevate.");
+            setMode("signin");
+            return;
+          }
+          const roles = await loadAccountRoles(session.access_token);
+          if (!roles.includes(accountType)) throw new Error("Your account was created, but Elevate access could not be confirmed. Please contact Ekhaya support.");
+          localStorage.setItem("ekhaya_session", JSON.stringify(session));
+        }
         window.location.href=destinations[accountType];
         return;
       } else {
