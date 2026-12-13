@@ -61,5 +61,18 @@ await check("admin cannot read foreign-store analytics", env.ELEVATE_TEST_ADMIN_
   "/api/elevate/tracking/analytics?site_id=" + encodeURIComponent(foreignSite) + "&days=7", [403, 404]);
 await check("staff cannot read foreign-store analytics", env.ELEVATE_TEST_STAFF_TOKEN,
   "/api/elevate/tracking/analytics?site_id=" + encodeURIComponent(foreignSite) + "&days=7", [403, 404]);
-console.log("\nTracking authorization smoke tests: " + (failed ? "FAILED (" + failed + ")" : "PASSED") + ".");
+
+const prospectId = env.ELEVATE_TEST_PROSPECT_ID;
+const foreignProspectId = env.ELEVATE_TEST_FOREIGN_PROSPECT_ID;
+if (prospectId && foreignProspectId) {
+  await check("owner can read own prospect CRM record", env.ELEVATE_TEST_OWNER_TOKEN,
+    "/api/elevate/prospects/" + encodeURIComponent(prospectId), [200]);
+  await check("different account cannot read owner's prospect CRM record", env.ELEVATE_TEST_OTHER_TOKEN,
+    "/api/elevate/prospects/" + encodeURIComponent(prospectId), [404]);
+  await check("owner cannot read another account's prospect CRM record", env.ELEVATE_TEST_OWNER_TOKEN,
+    "/api/elevate/prospects/" + encodeURIComponent(foreignProspectId), [404]);
+} else {
+  console.log("SKIP prospect CRM isolation checks — set ELEVATE_TEST_PROSPECT_ID and ELEVATE_TEST_FOREIGN_PROSPECT_ID.");
+}
+\nconsole.log("\nTracking authorization smoke tests: " + (failed ? "FAILED (" + failed + ")" : "PASSED") + ".");
 if (failed) process.exit(1);
