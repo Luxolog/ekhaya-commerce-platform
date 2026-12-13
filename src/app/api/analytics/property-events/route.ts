@@ -72,7 +72,11 @@ export async function POST(request: NextRequest) {
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
-      console.error("Property analytics RPC failed", response.status, (await response.text()).slice(0, 240));
+      const detail = (await response.text()).slice(0, 240);
+      if (detail.toLowerCase().includes("analytics property rate limit exceeded")) {
+        return fail("Analytics event rate limit exceeded.", 429, cors);
+      }
+      console.error("Property analytics RPC failed", response.status, detail);
       return fail("Analytics event could not be saved.", 502, cors);
     }
     return NextResponse.json({ ok: true }, { headers: cors });
