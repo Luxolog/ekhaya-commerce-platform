@@ -5,9 +5,11 @@ on:
     branches:
       - feature/ekhaya-elevate-ai-marketing
       - integration/elevate-unified
+      - feat/elevate-modular-subscriptions
   pull_request:
     branches:
       - main
+      - integration/elevate-unified
 
 permissions:
   contents: read
