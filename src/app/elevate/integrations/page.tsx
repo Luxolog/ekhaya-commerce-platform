@@ -1,4 +1,5 @@
 "use client";
+import ElevateWorkspaceNav from "@/components/ElevateWorkspaceNav";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -91,6 +92,7 @@ export default function ElevateIntegrationsPage() {
   return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
     <div style={{ maxWidth: 1000, margin: "0 auto" }}>
       <Link href="/elevate/" style={{ color: "#087FAE", fontWeight: 800, textDecoration: "none" }}>← Ekhaya Elevate</Link>
+      <ElevateWorkspaceNav />
       <p style={{ color: "#079BD3", fontSize: 11, fontWeight: 900, letterSpacing: ".18em", marginTop: 28 }}>CONNECTED SERVICES</p>
       <h1 style={{ fontSize: 40, margin: "8px 0" }}>Google Integrations</h1>
       <p style={{ color: "#60758A", lineHeight: 1.7, maxWidth: 720 }}>Connect the Google services your business already uses. You can sign in with a Google Account created using your existing business email address — a Gmail inbox is not required.</p>
