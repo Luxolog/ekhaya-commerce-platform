@@ -92,10 +92,10 @@ export default function ElevateContentPage() {
 
   const field: React.CSSProperties = { width: "100%", padding: "12px", border: "1px solid #CAD8E4", borderRadius: 7, background: "#fff", color: "#071B31", font: "inherit", boxSizing: "border-box" };
 
-  return <main style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
+  return <main className="elevate-workspace" style={{ minHeight: "100vh", background: "#F3F7FB", color: "#071B31", padding: "28px 18px 70px" }}>
     <div style={{ maxWidth: 1000, margin: "0 auto" }}>
       <Link href="/elevate/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>← Ekhaya Elevate</Link>
-      <h1 style={{ fontSize: 36, letterSpacing: "-.04em", margin: "24px 0 8px" }}>AI Marketing Studio</h1>
+      <h1 style={{ fontSize: 36, letterSpacing: "-.04em", margin: "24px 0 8px" }}>Elevate Marketing Studio</h1>
       <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 24px" }}>Create marketing drafts using your saved brand profile. Nothing is automatically published or sent.</p>
       {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 13, borderRadius: 7 }}>{error}</p>}
       {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 13, borderRadius: 7 }}>{notice}</p>}

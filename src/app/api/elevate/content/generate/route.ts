@@ -7,6 +7,7 @@ import {
   releaseElevateAiUsage,
   saveElevateGeneratedDraft,
   reserveElevateAiUsage,
+  type ElevateUsageReservation,
 } from "@/lib/elevate/usage";
 
 export const runtime = "nodejs";
@@ -17,6 +18,8 @@ function safeTokenCount(value: unknown): number | null {
 }
 
 export async function POST(request: NextRequest) {
+  let activeReservation: ElevateUsageReservation | null = null;
+  const activeModel = process.env.OPENAI_MARKETING_MODEL || "gpt-4.1-mini";
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "marketing_content"); if (denied) return denied;
     if (process.env.ELEVATE_AI_GENERATION_ENABLED !== "true" || !process.env.OPENAI_API_KEY) {
@@ -61,11 +64,12 @@ export async function POST(request: NextRequest) {
       LIMIT 20
     `;
 
-    const model = process.env.OPENAI_MARKETING_MODEL || "gpt-4.1-mini";
+    const model = activeModel;
     const requestId = randomUUID();
     let reservation;
     try {
       reservation = await reserveElevateAiUsage(user.id, requestId);
+      activeReservation = reservation;
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (code === "AI_QUOTA_EXCEEDED") {
@@ -114,6 +118,7 @@ export async function POST(request: NextRequest) {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         await releaseElevateAiUsage(reservation, model, `provider_http_${response.status}`);
+        activeReservation = null;
         return NextResponse.json({ error: "The AI provider could not complete this request. Please try again later." }, { status: 502 });
       }
       generated = typeof result.output_text === "string"
@@ -129,10 +134,12 @@ export async function POST(request: NextRequest) {
       outputTokens = safeTokenCount(result.usage?.output_tokens);
       if (!generated) {
         await releaseElevateAiUsage(reservation, model, "empty_provider_response");
+        activeReservation = null;
         return NextResponse.json({ error: "The AI provider returned an empty draft." }, { status: 502 });
       }
     } catch (error) {
       await releaseElevateAiUsage(reservation, model, "provider_request_failed").catch(() => undefined);
+      activeReservation = null;
       if (error instanceof Error && error.name === "TimeoutError") {
         return NextResponse.json({ error: "The AI request timed out. Please try again." }, { status: 504 });
       }
@@ -150,11 +157,16 @@ export async function POST(request: NextRequest) {
       body: generated,
       metadata: { model, language, content_type: contentType, source: "elevate_ai_generation", input_tokens: inputTokens, output_tokens: outputTokens },
     });
+    activeReservation = null;
     return NextResponse.json({ draft, usage: { input_tokens: inputTokens, output_tokens: outputTokens } }, { status: 201 });
   } catch (error) {
+    if (activeReservation) {
+      await releaseElevateAiUsage(activeReservation, activeModel, "draft_persistence_failed").catch(() => undefined);
+      console.error("Elevate AI draft persistence failed; usage reservation released.");
+    }
     const message = error instanceof Error ? error.message : "";
     if (message === "UNAUTHORIZED") return NextResponse.json({ error: "Sign in to generate Elevate content." }, { status: 401 });
     if (message === "AUTH_NOT_CONFIGURED" || message.includes("database is not configured")) return NextResponse.json({ error: "Ekhaya Elevate is not configured yet." }, { status: 503 });
-    return NextResponse.json({ error: "Unable to generate content right now." }, { status: 500 });
+    return NextResponse.json({ error: activeReservation ? "Your draft could not be saved. Your AI allowance has been restored; please try again." : "Unable to generate content right now. Please retry, and contact support if the problem continues." }, { status: 500 });
   }
 }
