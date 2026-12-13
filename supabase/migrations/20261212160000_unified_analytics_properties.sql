@@ -164,6 +164,30 @@ revoke all on public.analytics_property_rate_limits from anon, authenticated;
 grant all on public.analytics_property_rate_limits to service_role;
 
 
+create or replace function public.is_elevate_prospect_domain_verified(
+  p_owner_user_id uuid,
+  p_domain text
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $verify$
+  select exists (
+    select 1
+      from public.analytics_properties p
+     where p.property_kind = 'elevate_prospect'
+       and p.owner_user_id = p_owner_user_id
+       and p.verified_at is not null
+       and regexp_replace(lower(split_part(p.canonical_url, '/', 3)), '^www\.', '') =
+           regexp_replace(lower(p_domain), '^www\.', '')
+  );
+$verify$;
+
+revoke all on function public.is_elevate_prospect_domain_verified(uuid,text) from public;
+grant execute on function public.is_elevate_prospect_domain_verified(uuid,text) to anon, authenticated;
+
 create or replace function public.record_property_analytics_event(p_event jsonb)
 returns boolean
 language plpgsql
