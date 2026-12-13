@@ -16,7 +16,7 @@ Implemented on the integration branch:
 - Atomic per-site minute-bucket rate limit (1,200 events/minute).
 
 Still required:
-- Stream-bounded request-body reading (the collector currently checks Content-Length and post-read payload length).
+- Stream-bounded request-body reading is implemented: the collector reads incrementally and cancels once the 8 KB limit is exceeded.
 - Automated integration tests for DNS verification, consent, origin mismatch, pause/revoke and rate-limit boundaries.
 - Live browser validation with an actual domain and consent manager.
 
@@ -30,7 +30,8 @@ Implemented:
 - Empty periods return zero counts/no activity rather than estimated traffic.
 
 Still required:
-- A consolidated owner-wide cross-site analytics dashboard and explicit selectable date-range controls.
+- The existing Price Checker Owner Dashboard now has dedicated Hub Merchants, Website Analytics and POS Oversight tabs; the existing Sellers and Partners sections remain in place.
+- Website analytics includes owner-wide property selection and selectable Today, 7-day, 30-day and month-to-date ranges.
 - Browser-level tests proving cross-store and cross-owner access is denied.
 - Merchant-facing navigation entry point in the store workspace.
 
@@ -64,7 +65,11 @@ Required before acceptance:
 
 ## Current release status
 
-Not release-ready. The implementation is committed to `integration/elevate-unified`; migrations are files only and have not been applied. No deployment or production data change has been performed. CI runs on earlier commits are not evidence for the latest branch head; final acceptance requires green checks on one identical final commit.
+Not release-ready. The implementation is committed to `integration/elevate-unified`; migrations are files only and have not been applied to production. The latest owner-dashboard integration commit is undergoing CI validation. No deployment or production data change was performed as part of this work. Final acceptance requires green checks on one identical final commit, authenticated cross-tenant browser tests and verified runtime configuration.
+
+Production configuration inspection found that the platform has the Hub and POS upstream origins configured, and the Hub and POS production projects have ready deployments. The signed POS owner-reporting connection is not configured: `EKHAYA_POS_INTEGRATION_SECRET` is absent from the platform production environment and `EKHAYA_OWNER_PORTAL_API_SECRET` is absent from the POS production environment. These are owner-controlled secrets and must be configured before live POS reporting can work; they were not changed.
+
+The separate `ekhaya-technologies-portal` Vercel project has no production deployment or custom domain. It is not part of this release path; the existing Owner Dashboard in this repository remains the administration surface.
 
 
 Prospect tracking remains disabled until DNS TXT ownership is verified. After verification, the property is activated only for consent-gated events; the same verified property authorizes PageSpeed remote scans.
