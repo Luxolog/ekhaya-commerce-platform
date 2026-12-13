@@ -32,19 +32,29 @@ export default function AccountPage() {
     const userResponse=await fetch(supabaseUrl+"/auth/v1/user",{headers,cache:"no-store"});
     if(!userResponse.ok) throw new Error("Your sign-in session has expired. Please sign in again.");
     const user=await userResponse.json();
-    const partnerResponse=await fetch(supabaseUrl+"/rest/v1/partner_programs?select=id&partner_user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers,cache:"no-store"});
+    const [profileResponse,partnerResponse]=await Promise.all([
+      fetch(supabaseUrl+"/rest/v1/profiles?select=id&id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers,cache:"no-store"}),
+      fetch(supabaseUrl+"/rest/v1/partner_programs?select=id,status,login_blocked_at&partner_user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers,cache:"no-store"})
+    ]);
+    if(!profileResponse.ok) throw new Error("Could not verify your Price Checker seller permissions.");
     if(!partnerResponse.ok) throw new Error("Could not verify your partner permissions. Please contact Ekhaya support.");
+    const profiles=await profileResponse.json();
     const partners=await partnerResponse.json();
-    const roles=["seller"];
-    if(Array.isArray(partners)&&partners.length) roles.push("partner");
+    const roles:string[]=[];
+    // A Price Checker role exists only when this user has a seller profile.
+    if(Array.isArray(profiles)&&profiles.length) roles.push("seller");
+    // Partner access requires an active, unblocked partner assignment.
+    if(Array.isArray(partners)&&partners.some((p:{status?:string;login_blocked_at?:string|null})=>p.status==="active"&&!p.login_blocked_at)) roles.push("partner");
     const app=user.app_metadata??{};
-    if(app.role==="owner"||app.is_owner===true) roles.push("owner");
-    // Any authenticated Ekhaya account may enter its Elevate workspace; this does not grant owner administration rights.
-    roles.push("elevate");
+    // Owner and Elevate access are explicit server-managed grants, never inferred from authentication alone.
+    if(app.role==="owner"||app.is_owner===true||Array.isArray(app.roles)&&app.roles.includes("owner")) roles.push("owner");
+    if(app.role==="elevate"||Array.isArray(app.roles)&&app.roles.includes("elevate")) roles.push("elevate");
     return roles;
   }
   useEffect(()=>{
     const requestedRole = new URLSearchParams(window.location.search).get("role");
+    const requestedMode = new URLSearchParams(window.location.search).get("mode");
+    if (requestedMode === "signup" && (!requestedRole || requestedRole === "seller")) setMode("signup");
     if (requestedRole === "merchant") { window.location.replace("https://hub.ekhayatech.co.za/login"); return; }
     if (requestedRole === "seller" || requestedRole === "partner" || requestedRole === "owner" || requestedRole === "elevate") { setAccountType(requestedRole); setRoleChosen(true); if (requestedRole === "owner") setEmail("luxolog@ekhayatech.co.za"); } else { setAccountType("seller"); setRoleChosen(true); }
     const referral = new URLSearchParams(window.location.search).get("ref");
@@ -174,7 +184,7 @@ export default function AccountPage() {
       {!signedIn&&accountType==="merchant"&&<p role="status" style={{fontSize:12,lineHeight:1.7,color:"#76551A",background:"#FFF7E6",border:"1px solid #F2D9A6",padding:12,borderRadius:8}}>Hub merchant sign-in is not connected on this page yet. No merchant credentials should be entered here. Please return to the Ekhaya Hub page for current access information.</p> }
       {!signedIn&&accountType!=="merchant"&&<button onClick={submit} disabled={busy||(mode!=="new-password"&&mode!=="accept-partner"&&!email)||(mode!=="reset"&&password.length<8)||(mode==="accept-partner"&&partnerLinkCode.length<5)||(mode==="signup"&&accountType!=="seller")} style={{width:"100%",padding:14,background:"#079BD3",border:0,borderRadius:8,color:"#fff",fontWeight:700,marginTop:12,cursor:"pointer"}}>{busy?"Please wait…":mode==="signup"?"Create seller account":mode==="reset"?"Send reset link":mode==="new-password"?"Update password":mode==="accept-partner"?"Accept invitation & create account":"Sign in"}</button>}
       {!signedIn&&accountType!=="merchant"&&mode==="signin"&&<button onClick={()=>{setMode("reset");setMessage("");}} style={{width:"100%",padding:10,background:"transparent",border:0,color:"#079BD3",fontWeight:700,cursor:"pointer"}}>Forgot password?</button>}
-      {!signedIn&&accountType!=="merchant"&&mode!=="accept-partner"&&<button onClick={()=>{setMode(mode==="signup"?"signin":mode==="signin"?"signup":"signin");setMessage("");}} style={{width:"100%",padding:12,background:"transparent",border:0,color:"#079BD3",fontWeight:700,cursor:"pointer"}}>{mode==="signup"?"Already registered? Sign in":mode==="reset"||mode==="new-password"?"Back to sign in":accountType==="seller"?"New to Ekhaya? Create a seller account":"Partner and Owner access are invitation-only"}</button>}
+      {!signedIn&&accountType==="seller"&&mode!=="accept-partner"&&<button onClick={()=>{setMode(mode==="signup"?"signin":mode==="signin"?"signup":"signin");setMessage("");}} style={{width:"100%",padding:12,background:"transparent",border:0,color:"#079BD3",fontWeight:700,cursor:"pointer"}}>{mode==="signup"?"Already registered? Sign in":mode==="reset"||mode==="new-password"?"Back to sign in":accountType==="seller"?"New to Ekhaya? Create a seller account":"Partner and Owner access are invitation-only"}</button>}
       {signedIn&&<button onClick={signOut} style={{width:"100%",padding:10,border:"1px solid #DCE8F1",borderRadius:8,background:"#fff",color:"#071B31"}}>Sign out</button>}
       {message&&<p role="status" style={{fontSize:12,lineHeight:1.6,color:"#304B63",background:"#F4F8FC",padding:12,borderRadius:8}}>{message}</p>}
       <p style={{fontSize:10,color:"#71869A",lineHeight:1.6,marginTop:16}}>Use a unique password. Ekhaya never asks for your marketplace Seller Central password here.</p>

@@ -14,7 +14,7 @@ export default function SiteFooter() {
         <Link href="/privacy/">Privacy Notice</Link>
         <a href="mailto:hello@ekhayatech.co.za">Contact</a>
       </nav>
-      <small>© {new Date().getFullYear()} Ekhaya Technologies · South Africa</small>
+      <small className="site-footer-bottom">© {new Date().getFullYear()} Ekhaya Technologies · South Africa <Link href="/owner/login/" className="site-footer-owner-link">Owner login</Link></small>
     </footer>
   );
 }
