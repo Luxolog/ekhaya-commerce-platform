@@ -31,7 +31,7 @@ export default function ElevateModulePage(){
   if(meta?.readOnly) setSummary(data[meta.title==="Analytics"?"analytics":"usage"]||{});
   else {setItems(Array.isArray(data.items)?data.items:[]);if(module==="automations")setRuns(Array.isArray(data.runs)?data.runs:[]);}
  },[module,meta]);
- useEffect(()=>{if(!meta){setLoading(false);return;}try{const s=JSON.parse(localStorage.getItem("ekhaya_session")||"null");if(!s?.access_token){setError("Sign in with your Ekhaya seller account.");setLoading(false);return;}setToken(s.access_token);void load(s.access_token).catch(e=>setError(e.message||"Unable to load module.")).finally(()=>setLoading(false));}catch{setError("Please sign in again.");setLoading(false);}},[load,meta]);
+ useEffect(()=>{if(!meta){setLoading(false);return;}try{const s=JSON.parse(localStorage.getItem("ekhaya_elevate_session")||"null");if(!s?.access_token){setError("Sign in with your Ekhaya seller account.");setLoading(false);return;}setToken(s.access_token);void load(s.access_token).catch(e=>setError(e.message||"Unable to load module.")).finally(()=>setLoading(false));}catch{setError("Please sign in again.");setLoading(false);}},[load,meta]);
  async function save(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{
   const payload:Record<string,unknown>={...form};
   if(editingId) payload.id=editingId;
