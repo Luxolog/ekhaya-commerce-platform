@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
   const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return fail("Owner sign-in is required.", 401);
 
-  const authUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\\/+$/, "");
+  const authUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
   const authKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const adminKey = process.env.SUPABASE_SECRET_KEY;
   if (!authUrl || !authKey || !adminKey) return fail("Owner authentication is not configured.", 503);
