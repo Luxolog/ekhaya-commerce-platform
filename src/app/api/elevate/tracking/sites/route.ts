@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
     const sites = await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
       FROM elevate_tracking_sites WHERE owner_user_id=${user.id}
       ORDER BY created_at DESC LIMIT 200`;
-    return NextResponse.json({ sites, stores: [] });
+    return NextResponse.json({ sites, stores: [] }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return fail(error);
   }
@@ -47,7 +47,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
-    const body = await request.json() as Record<string, unknown>;
+    let body: Record<string, unknown>;
+    try { body = await request.json(); }
+    catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
     const name = clean(body.name, 180);
     const domain = domainOf(clean(body.domain, 260));
     if (!name || !domain) {
@@ -72,7 +74,9 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
-    const body = await request.json() as Record<string, unknown>;
+    let body: Record<string, unknown>;
+    try { body = await request.json(); }
+    catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
     const id = clean(body.id, 64);
     const status = clean(body.status, 24);
     if (!/^[0-9a-f-]{36}$/i.test(id) || !["paused", "active"].includes(status)) {
