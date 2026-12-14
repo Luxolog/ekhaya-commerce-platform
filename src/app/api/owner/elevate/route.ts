@@ -22,9 +22,11 @@ export async function GET(request: NextRequest) {
       signal: AbortSignal.timeout(8000),
     });
     if (!auth.ok) return fail("Your owner session is invalid or has expired.", 401);
-    const user = await auth.json() as { app_metadata?: Record<string, unknown> };
+    const user = await auth.json() as { email_confirmed_at?: string | null; app_metadata?: { role?: string; is_owner?: boolean; roles?: unknown } };
     const meta = user.app_metadata ?? {};
-    if (!(meta.role === "owner" || meta.is_owner === true)) return fail("Owner permission is required.", 403);
+    if (!user.email_confirmed_at) return fail("Verify your email address before using owner access.", 403);
+    const roles = Array.isArray(meta.roles) ? meta.roles : [];
+    if (!(meta.role === "owner" || meta.is_owner === true || roles.includes("owner"))) return fail("Owner permission is required.", 403);
 
     const sql = elevateDb();
     const [customers, subscriptions, billing, plans] = await Promise.all([
