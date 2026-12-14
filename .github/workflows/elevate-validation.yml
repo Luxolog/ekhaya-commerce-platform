@@ -8,6 +8,7 @@ on:
       - integration/harden-shared-analytics-config
       - integration/elevate-unified
       - feat/elevate-modular-subscriptions
+      - fix/elevate-auth-email-isolation
   pull_request:
     branches:
       - main
