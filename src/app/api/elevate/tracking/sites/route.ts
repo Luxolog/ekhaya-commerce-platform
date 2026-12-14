@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { requireElevateModuleAccess } from "@/lib/elevate/access";
@@ -15,7 +16,7 @@ function domainOf(input: string): string | null {
     const url = new URL(input.includes("://") ? input : "https://" + input);
     if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return null;
     const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
-    if (!hostname.includes(".") || hostname === "localhost") return null;
+    if (!hostname.includes(".") || isIP(hostname) || hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || hostname.endsWith(".internal")) return null;
     return hostname;
   } catch {
     return null;
@@ -81,6 +82,10 @@ export async function PATCH(request: NextRequest) {
     const status = clean(body.status, 24);
     if (!/^[0-9a-f-]{36}$/i.test(id) || !["paused", "active"].includes(status)) {
       return NextResponse.json({ error: "A valid site ID and status are required." }, { status: 400 });
+    }
+
+    if (status === "active") {
+      return NextResponse.json({ error: "Domain verification is not available yet. Tracking sites must remain inactive until ownership verification is implemented." }, { status: 409 });
     }
 
     const sql = elevateDb();
