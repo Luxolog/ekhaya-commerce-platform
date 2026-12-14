@@ -13,7 +13,7 @@ type OwnerUser = { id?: string; email_confirmed_at?: string | null; app_metadata
 async function requireOwner(request: NextRequest): Promise<OwnerUser> {
   const token = (request.headers.get("authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) throw new Error("UNAUTHORIZED");
-  const authUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\\/+$/, "");
+  const authUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
   const authKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
   if (!authUrl || !authKey) throw new Error("AUTH_NOT_CONFIGURED");
   const response = await fetch(new URL("/auth/v1/user", authUrl), {
