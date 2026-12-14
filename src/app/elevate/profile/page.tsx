@@ -113,6 +113,25 @@ export default function ElevateProfilePage() {
     setProfile(current => ({ ...current, [key]: value }));
   }
 
+  function readObject(value: string): Record<string, unknown> {
+    try {
+      const parsed: unknown = JSON.parse(value || "{}");
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {};
+    } catch { return {}; }
+  }
+
+  function updateSocialLink(key: string, value: string) {
+    const links = readObject(profile.social_links);
+    update("social_links", JSON.stringify({ ...links, [key]: value }));
+  }
+
+  function updateMarketingChannel(channel: string, checked: boolean) {
+    const preferences = readObject(profile.marketing_preferences);
+    const current = Array.isArray(preferences.channels) ? preferences.channels.filter((item): item is string => typeof item === "string") : [];
+    const channels = checked ? [...new Set([...current, channel])] : current.filter(item => item !== channel);
+    update("marketing_preferences", JSON.stringify({ ...preferences, channels }));
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setError(""); setNotice("");
@@ -167,8 +186,27 @@ export default function ElevateProfilePage() {
             </div>
             <label style={label}>Brand positioning<textarea rows={2} maxLength={1500} style={field} value={profile.brand_positioning} onChange={e => update("brand_positioning", e.target.value)} placeholder="What should customers remember about your brand?" /></label>
             <label style={label}>Brand guidelines<textarea rows={3} maxLength={3000} style={field} value={profile.brand_guidelines} onChange={e => update("brand_guidelines", e.target.value)} placeholder="Visual, language and messaging rules for your brand." /></label>
-            <label style={label}>Social links (JSON object)<textarea rows={3} style={field} value={profile.social_links} onChange={e => update("social_links", e.target.value)} placeholder='{"facebook":"https://...","instagram":"https://..."}' /></label>
-            <label style={label}>Marketing preferences (JSON object)<textarea rows={3} style={field} value={profile.marketing_preferences} onChange={e => update("marketing_preferences", e.target.value)} placeholder='{"channels":["facebook","whatsapp"],"cadence":"3 posts per week"}' /></label>
+            <fieldset style={{ border: "1px solid #DCE6EF", borderRadius: 9, padding: 16, display: "grid", gap: 12 }}>
+              <legend style={{ padding: "0 6px", color: "#29445B", fontSize: 12, fontWeight: 800 }}>Your social media links (optional)</legend>
+              {(["facebook", "instagram", "tiktok", "linkedin", "youtube"] as const).map(network => (
+                <label key={network} style={label}>{network[0].toUpperCase() + network.slice(1)}
+                  <input type="url" style={field} value={String(readObject(profile.social_links)[network] || "")}
+                    onChange={e => updateSocialLink(network, e.target.value)} placeholder={"https://" + network + ".com/your-page"} />
+                </label>
+              ))}
+            </fieldset>
+            <fieldset style={{ border: "1px solid #DCE6EF", borderRadius: 9, padding: 16, display: "grid", gap: 12 }}>
+              <legend style={{ padding: "0 6px", color: "#29445B", fontSize: 12, fontWeight: 800 }}>Where would you like to market?</legend>
+              <p style={{ margin: 0, color: "#60758A", fontSize: 12 }}>Choose the platforms you use. You can change these at any time.</p>
+              {(["facebook", "instagram", "tiktok", "linkedin", "whatsapp", "website"] as const).map(channel => {
+                const channels = readObject(profile.marketing_preferences).channels;
+                const checked = Array.isArray(channels) && channels.includes(channel);
+                return <label key={channel} style={{ display: "flex", alignItems: "center", gap: 9, color: "#29445B", fontSize: 13 }}>
+                  <input type="checkbox" checked={checked} onChange={e => updateMarketingChannel(channel, e.target.checked)} />
+                  {channel[0].toUpperCase() + channel.slice(1)}
+                </label>;
+              })}
+            </fieldset>
             <label style={label}>Who are your target customers?<textarea rows={2} maxLength={1000} style={field} value={profile.target_customers} onChange={e => update("target_customers", e.target.value)} /></label>
             <label style={label}>Target markets (comma separated)<input style={field} value={profile.target_markets.join(", ")} onChange={e => update("target_markets", e.target.value.split(",").map(x => x.trim()).filter(Boolean).slice(0,30))} /></label>
             <label style={label}>Brand voice and personality<textarea rows={2} maxLength={1000} style={field} value={profile.brand_voice} onChange={e => update("brand_voice", e.target.value)} placeholder="e.g. confident, friendly, professional, proudly South African" /></label>
