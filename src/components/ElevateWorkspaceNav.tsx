@@ -6,6 +6,7 @@ const workspaces = [
   { name: "Products & Services", href: "/elevate/products/" },
   { name: "Content Calendar", href: "/elevate/calendar/" },
   { name: "Campaigns", href: "/elevate/campaigns/" },
+  { name: "Automations", href: "/elevate/automations/" },
   { name: "Customer Contacts", href: "/elevate/contacts/" },
   { name: "Prospect Pipeline", href: "/elevate/prospects/" },
   { name: "Market Intelligence", href: "/elevate/intelligence/" },
