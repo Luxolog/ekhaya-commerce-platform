@@ -7,12 +7,6 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 type Entry = { id: string; platform: string; title: string; scheduled_for: string; status: string; notes: string; content_draft_id: string | null };
 const platforms = ["facebook", "instagram", "linkedin", "tiktok", "whatsapp", "website"];
 
-function localDateTime(value: string) {
-  const date = new Date(value);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
-}
-
 export default function ElevateCalendarPage() {
   const [token, setToken] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
