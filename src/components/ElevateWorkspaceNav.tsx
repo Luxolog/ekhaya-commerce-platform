@@ -3,10 +3,18 @@ import Link from "next/link";
 const workspaces = [
   { name: "Business Profile", href: "/elevate/profile/" },
   { name: "Marketing Studio", href: "/elevate/content/" },
-  { name: "Marketing Planner", href: "/elevate/calendar/" },
-  { name: "Customers & Leads", href: "/elevate/prospects/" },
-  { name: "Business Intelligence", href: "/elevate/intelligence/" },
+  { name: "Products & Services", href: "/elevate/products/" },
+  { name: "Content Calendar", href: "/elevate/calendar/" },
+  { name: "Campaigns", href: "/elevate/campaigns/" },
+  { name: "Customer Contacts", href: "/elevate/contacts/" },
+  { name: "Prospect Pipeline", href: "/elevate/prospects/" },
+  { name: "Market Intelligence", href: "/elevate/intelligence/" },
+  { name: "Website Intelligence", href: "/elevate/website-intelligence/" },
+  { name: "Competitor Intelligence", href: "/elevate/competitor-intelligence/" },
   { name: "Analytics", href: "/elevate/analytics/" },
+  { name: "Website Tracking", href: "/elevate/tracking/" },
+  { name: "Google Integrations", href: "/elevate/integrations/" },
+  { name: "Plans & Pricing", href: "/elevate/pricing/" },
 ];
 
 export default function ElevateWorkspaceNav() {
