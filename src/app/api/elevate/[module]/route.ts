@@ -276,7 +276,13 @@ export async function PATCH(request: NextRequest, context: Context) {
       const updatedEmail = "email" in body ? (text(body.email, 320) || null) : undefined;
       const updatedPhone = "phone" in body ? (text(body.phone, 40) || null) : undefined;
       if (updatedName !== null && !updatedName) return NextResponse.json({ error: "Contact name cannot be empty." }, { status: 400 });
-      if ((updatedEmail !== undefined || updatedPhone !== undefined) && !(updatedEmail ?? "") && !(updatedPhone ?? "")) return NextResponse.json({ error: "A contact must have an email address or phone number." }, { status: 400 });
+      if (updatedEmail !== undefined || updatedPhone !== undefined) {
+        const existing = await sql`SELECT email, phone FROM elevate_contacts WHERE id = ${id}::uuid AND owner_user_id = ${user.id} LIMIT 1`;
+        if (!existing.length) return NextResponse.json({ error: "Contact not found in your account." }, { status: 404 });
+        const effectiveEmail = updatedEmail !== undefined ? updatedEmail : existing[0].email;
+        const effectivePhone = updatedPhone !== undefined ? updatedPhone : existing[0].phone;
+        if (!effectiveEmail && !effectivePhone) return NextResponse.json({ error: "A contact must have an email address or phone number." }, { status: 400 });
+      }
       if (consent && !["unknown","consented","withdrawn"].includes(consent)) return NextResponse.json({ error: "Invalid consent status." }, { status: 400 });
       if (consent === "consented" && !text(body.consent_basis, 500)) return NextResponse.json({ error: "Record the consent basis before marking this contact as consented." }, { status: 400 });
       rows = await sql`
