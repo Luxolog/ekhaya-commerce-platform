@@ -7,7 +7,7 @@ export async function POST(request:NextRequest){
   const b=await request.json() as Record<string,unknown>;
   const email=typeof b.email==="string"?b.email.trim().toLowerCase():"";
   const password=typeof b.password==="string"?b.password:"";
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!password||password.length>1024) return NextResponse.json({error:"Enter a valid email and password."},{status:400});
+  if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)||!password||password.length>1024) return NextResponse.json({error:"Enter a valid email and password."},{status:400});
   const rows=await elevateDb()`SELECT id,email,password_hash,status,email_verified_at FROM elevate_users WHERE email_normalized=${email} LIMIT 1`;
   if(!rows.length||!verifyPassword(password,String(rows[0].password_hash))) return NextResponse.json({error:"Email or password is incorrect."},{status:401});
   if(!rows[0].email_verified_at||rows[0].status!=="active") return NextResponse.json({error:"Verify your Ekhaya Elevate email address before signing in."},{status:403});
