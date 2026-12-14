@@ -47,6 +47,17 @@ export default function ElevateModulePage(){
  function edit(item:Record<string,unknown>){
   const next:Record<string,string>={};
   for(const key of meta?.fields||[]){const value=item[key];next[key]=Array.isArray(value)?value.join(", "):value&&typeof value==="object"?JSON.stringify(value,null,2):["starts_at","ends_at","scheduled_for"].includes(key)&&value?new Date(String(value)).toISOString().slice(0,16):String(value??"");}
+  if(module==="automations"){
+   const trigger=item.trigger_config&&typeof item.trigger_config==="object"?item.trigger_config as Record<string,unknown>:{};
+   const action=item.action_config&&typeof item.action_config==="object"?item.action_config as Record<string,unknown>:{};
+   next.trigger_type=String(trigger.type||"manual");
+   next.action_type=String(action.type||"create_reminder");
+   next.status="paused";
+  }
+  if(module==="intelligence"){
+   const findings=item.findings&&typeof item.findings==="object"?item.findings as Record<string,unknown>:{};
+   next.source_notes=String(findings.notes||findings.source_notes||"");
+  }
   setForm(next);setEditingId(String(item.id||""));window.scrollTo({top:0,behavior:"smooth"});
  }
  async function analyzeMarket(){
