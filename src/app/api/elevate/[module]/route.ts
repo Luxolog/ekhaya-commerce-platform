@@ -11,7 +11,8 @@ type Context = { params: Promise<{ module: string }> };
 const modules = new Set(["products", "campaigns", "contacts", "calendar", "automations", "intelligence", "analytics", "usage"]);
 const text = (value: unknown, max = 2000) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const jsonValue = (value: unknown, fallback: unknown) => value && typeof value === "object" ? value : fallback;
-const numberValue = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : value === "" || value == null ? null : Number(value);
+const numberValue = (value: unknown) => value === "" || value == null ? null : typeof value === "number" ? (Number.isFinite(value) ? value : NaN) : typeof value === "string" && value.trim() ? Number(value) : NaN;
+const validDateOrNull = (value: unknown) => { if (value === "" || value == null) return null; if (typeof value !== "string" || Number.isNaN(Date.parse(value))) return undefined; return new Date(value).toISOString(); };
 
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "";
@@ -129,10 +130,15 @@ export async function POST(request: NextRequest, context: Context) {
         if (!owned.length) return NextResponse.json({ error: "Selected product was not found in your account." }, { status: 400 });
       }
       const status = ["draft", "planned", "active", "paused", "completed"].includes(text(body.status)) ? text(body.status) : "draft";
+      const budget = numberValue(body.budget_zar);
+      const startsAt = validDateOrNull(body.starts_at);
+      const endsAt = validDateOrNull(body.ends_at);
+      if (Number.isNaN(budget) || startsAt === undefined || endsAt === undefined) return NextResponse.json({ error: "Enter a valid campaign budget and start/end dates." }, { status: 400 });
+      if (startsAt && endsAt && Date.parse(endsAt) < Date.parse(startsAt)) return NextResponse.json({ error: "Campaign end date cannot be before its start date." }, { status: 400 });
       const rows = await sql`
         INSERT INTO elevate_campaigns (owner_user_id, campaign_name, objective, channel, status, budget_zar, starts_at, ends_at, target_audience, product_id, performance_metrics)
         VALUES (${user.id}, ${name}, ${text(body.objective, 2000)}, ${text(body.channel, 40)}, ${status},
-          ${numberValue(body.budget_zar)}, ${text(body.starts_at, 60) || null}, ${text(body.ends_at, 60) || null},
+          ${budget}, ${startsAt}, ${endsAt},
           ${text(body.target_audience, 1000)}, ${productId}::uuid,
           ${JSON.stringify(jsonValue(body.performance_metrics, {}))}::jsonb)
         RETURNING *
@@ -140,11 +146,15 @@ export async function POST(request: NextRequest, context: Context) {
       return NextResponse.json({ item: rows[0] }, { status: 201 });
     }
     if (module === "contacts") {
+      const fullName = text(body.full_name, 180);
+      const email = text(body.email, 320);
+      const phone = text(body.phone, 40);
+      if (!fullName || (!email && !phone)) return NextResponse.json({ error: "Enter the contact name and at least an email address or phone number." }, { status: 400 });
       const consent = ["unknown", "consented", "withdrawn"].includes(text(body.consent_status)) ? text(body.consent_status) : "unknown";
       if (consent === "consented" && !text(body.consent_basis, 500)) return NextResponse.json({ error: "Record the consent basis before marking this contact as consented." }, { status: 400 });
       const rows = await sql`
         INSERT INTO elevate_contacts (owner_user_id, full_name, email, phone, consent_status, consent_basis, consent_recorded_at, opted_out_at, tags, notes, contact_source)
-        VALUES (${user.id}, ${text(body.full_name, 180)}, ${text(body.email, 320) || null}, ${text(body.phone, 40) || null},
+        VALUES (${user.id}, ${fullName}, ${email || null}, ${phone || null},
           ${consent}, ${text(body.consent_basis, 500)}, ${consent === "consented" ? new Date().toISOString() : null},
           ${consent === "withdrawn" ? new Date().toISOString() : null},
           ${Array.isArray(body.tags) ? body.tags.filter((v): v is string => typeof v === "string").slice(0, 30) : []},
@@ -253,13 +263,18 @@ export async function PATCH(request: NextRequest, context: Context) {
       `;
     } else if (module === "contacts") {
       const consent = text(body.consent_status);
+      const updatedName = "full_name" in body ? text(body.full_name, 180) : null;
+      const updatedEmail = "email" in body ? (text(body.email, 320) || null) : undefined;
+      const updatedPhone = "phone" in body ? (text(body.phone, 40) || null) : undefined;
+      if (updatedName !== null && !updatedName) return NextResponse.json({ error: "Contact name cannot be empty." }, { status: 400 });
+      if ((updatedEmail !== undefined || updatedPhone !== undefined) && !(updatedEmail ?? "") && !(updatedPhone ?? "")) return NextResponse.json({ error: "A contact must have an email address or phone number." }, { status: 400 });
       if (consent && !["unknown","consented","withdrawn"].includes(consent)) return NextResponse.json({ error: "Invalid consent status." }, { status: 400 });
       if (consent === "consented" && !text(body.consent_basis, 500)) return NextResponse.json({ error: "Record the consent basis before marking this contact as consented." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_contacts SET
-          full_name = CASE WHEN ${"full_name" in body} THEN ${text(body.full_name, 180)} ELSE full_name END,
-          email = CASE WHEN ${"email" in body} THEN ${text(body.email, 320) || null} ELSE email END,
-          phone = CASE WHEN ${"phone" in body} THEN ${text(body.phone, 40) || null} ELSE phone END,
+          full_name = CASE WHEN ${updatedName !== null} THEN ${updatedName ?? ""} ELSE full_name END,
+          email = CASE WHEN ${updatedEmail !== undefined} THEN ${updatedEmail ?? null} ELSE email END,
+          phone = CASE WHEN ${updatedPhone !== undefined} THEN ${updatedPhone ?? null} ELSE phone END,
           consent_status = CASE WHEN ${"consent_status" in body} THEN ${consent} ELSE consent_status END,
           consent_basis = CASE WHEN ${"consent_basis" in body} THEN ${text(body.consent_basis, 500)} ELSE consent_basis END,
           consent_recorded_at = CASE WHEN ${consent === "consented"} THEN now() ELSE consent_recorded_at END,
