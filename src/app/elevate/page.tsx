@@ -23,7 +23,7 @@ const workspaces = [
     eyebrow: "CREATE CONTENT",
     description: "Create consistent marketing content using your business profile and verified product information.",
     tools: [
-      { name: "AI Marketing Studio", detail: "Social posts, captions and promotions", href: "/elevate/content/" },
+      { name: "Elevate Content Studio", detail: "Social posts, captions and promotions", href: "/elevate/content/" },
       { name: "Products & Services", detail: "Approved descriptions, prices and specifications", href: "/elevate/products/" },
     ],
   },
