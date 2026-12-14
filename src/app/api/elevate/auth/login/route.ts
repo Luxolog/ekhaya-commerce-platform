@@ -13,7 +13,7 @@ export async function POST(request:NextRequest){
   if(!rows[0].email_verified_at||rows[0].status!=="active") return NextResponse.json({error:"Verify your Ekhaya Elevate email address before signing in."},{status:403});
   const session=await createElevateSession(String(rows[0].id));
   const response=NextResponse.json({token:session.token,expiresAt:session.expiresAt,user:{id:rows[0].id,email:rows[0].email}});
-  response.cookies.set("elevate_session",session.token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/api/elevate",maxAge:604800});
+  response.cookies.set("elevate_session",session.token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:604800});
   return response;
  }catch{return NextResponse.json({error:"Unable to sign in to Ekhaya Elevate."},{status:503});}
 }
