@@ -35,13 +35,13 @@ export default function ProspectWebsites() {
     try {
       const session = JSON.parse(localStorage.getItem("elevate_session") ?? "null");
       if (!session?.access_token) {
-        window.location.replace("/elevate/elevate/account/");
+        window.location.replace("/elevate/account/");
         return;
       }
       setAccessToken(session.access_token);
       setAuthReady(true);
     } catch {
-      window.location.replace("/elevate/elevate/account/");
+      window.location.replace("/elevate/account/");
     }
   }, []);
 
