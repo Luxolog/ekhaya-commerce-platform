@@ -2,13 +2,14 @@
 
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 
-type Row = Record<string, string | number | null>;
+type Row = Record<string, string | number | boolean | null>;
 type Report = {
   customers: Row;
   subscriptions: Row;
   billing: Row;
   plans: Row[];
   modules: Row[];
+  prospects: Row;
   generatedAt: string;
 };
 
@@ -47,24 +48,26 @@ export default function OwnerElevatePanel() {
 
   const customers = report?.customers ?? {};
   const subscriptions = report?.subscriptions ?? {};
-  const billing = report?.billing ?? {};
+  const prospects = report?.prospects ?? {};
   const metrics = [
-    ["Elevate customers", customers.total, "Registered business accounts"],
-    ["New today", customers.new_today, "New business accounts today"],
+    ["Registered Elevate accounts", customers.total, "Accounts with a trusted Elevate role"],
+    ["Email verified", customers.verified, "Verified Elevate accounts"],
+    ["Awaiting verification", customers.unverified, "Accounts not yet email verified"],
+    ["New today", customers.new_today, "New registrations · South African time"],
     ["New this week", customers.new_7d, "Last 7 days"],
-    ["New this month", customers.new_month, "Month to date"],
-    ["Active subscriptions", subscriptions.active, "Elevate subscriptions"],
-    ["Active customers", subscriptions.active_customers, "Businesses with an active subscription"],
+    ["Business profiles", customers.business_profiles, "Profiles completed in Elevate"],
+    ["Active subscriptions", subscriptions.active, "Paid/active Elevate subscriptions"],
     ["Monthly recurring revenue", money(subscriptions.active_monthly_revenue_zar), "Active subscription value · not cash collected"],
-    ["Verified payments", money(billing.verified_revenue_zar), "Verified ZAR billing events"],
+    ["Active prospects", prospects.active_pipeline, "Open prospect pipeline"],
+    ["Converted prospects", prospects.converted, "Prospects marked converted"],
   ] as const;
 
   return <section style={{ display: "grid", gap: 14 }}>
     <div style={{ ...panel, display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
       <div>
         <div style={{ color: "#078FC4", fontSize: 10, fontWeight: 900, letterSpacing: 1.5 }}>EKHAYA ELEVATE · OWNER OVERSIGHT</div>
-        <h2 style={{ margin: "5px 0 3px", fontSize: 19 }}>Customers & subscriptions</h2>
-        <p style={{ ...muted, margin: 0 }}>Read-only Elevate customer, subscription and verified billing reporting. Other Ekhaya services remain separate.</p>
+        <h2 style={{ margin: "5px 0 3px", fontSize: 19 }}>Customers, prospects & subscriptions</h2>
+        <p style={{ ...muted, margin: 0 }}>Read-only Elevate account, prospect, module and subscription reporting. Hub, POS and Price Checker entitlements remain separate.</p>
       </div>
       <button type="button" onClick={() => void load()} disabled={loading} style={{ border: "1px solid #B8C9D8", borderRadius: 8, padding: "8px 12px", background: "#fff", color: "#10243A", fontWeight: 700 }}>{loading ? "Refreshing…" : "Refresh Elevate data"}</button>
     </div>
@@ -84,8 +87,10 @@ export default function OwnerElevatePanel() {
         </article>)}
       </div>
 
+      {customers.directory_truncated === true && <p role="status" style={{ ...muted, ...panel }}>The auth directory reached its safety page limit; account totals may be incomplete.</p>}
+
       <div style={{ ...panel, overflowX: "auto" }}>
-        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Subscriptions by service and status</h3>
+        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Subscriptions by package and status</h3>
         {!report.plans.length ? <p style={muted}>No Elevate subscriptions recorded.</p> : <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead><tr>{["Package", "Status", "Subscriptions", "Monthly amount"].map(x => <th key={x} style={{ textAlign: "left", padding: 10, background: "#10243A", color: "#fff" }}>{x}</th>)}</tr></thead>
           <tbody>{report.plans.map((row, i) => <tr key={String(row.package_type) + String(row.status) + i}>
@@ -97,7 +102,20 @@ export default function OwnerElevatePanel() {
         </table>}
       </div>
 
-      <p style={muted}>Last refreshed: {new Date(report.generatedAt).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" })}</p>
+      <div style={{ ...panel, overflowX: "auto" }}>
+        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Elevate modules</h3>
+        {!report.modules.length ? <p style={muted}>The module catalogue is not available.</p> : <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+          <thead><tr>{["Module", "Monthly price", "Included in Complete", "Availability"].map(x => <th key={x} style={{ textAlign: "left", padding: 10, background: "#10243A", color: "#fff" }}>{x}</th>)}</tr></thead>
+          <tbody>{report.modules.map(row => <tr key={String(row.module_code)}>
+            <td style={{ padding: 10, borderBottom: "1px solid #EDF1F5" }}>{row.display_name}</td>
+            <td style={{ padding: 10, borderBottom: "1px solid #EDF1F5" }}>{money(row.monthly_price_zar)}</td>
+            <td style={{ padding: 10, borderBottom: "1px solid #EDF1F5" }}>{row.included_in_complete ? "Yes" : "No"}</td>
+            <td style={{ padding: 10, borderBottom: "1px solid #EDF1F5" }}>{row.is_available ? "Available" : "Retired"}</td>
+          </tr>)}</tbody>
+        </table>}
+      </div>
+
+      <p style={muted}>Payment reporting is not yet available because Elevate payment callbacks have not been connected. Last refreshed: {new Date(report.generatedAt).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" })}</p>
     </>}
   </section>;
 }
