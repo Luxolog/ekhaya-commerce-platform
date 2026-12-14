@@ -37,7 +37,9 @@ async function authenticatedOwner(request: Request) {
   if (!response.ok) return { error: json({ error: "Elevate session is invalid or expired." }, 401) };
   const user = await response.json();
   if (!user.email_confirmed_at) return { error: json({ error: "Verify your email address before using Ekhaya Elevate." }, 403) };
-  if (user.user_metadata?.product !== "elevate") return { error: json({ error: "This account is not registered for Ekhaya Elevate." }, 403) };
+  const app = user.app_metadata ?? {};
+  const roles = Array.isArray(app.roles) ? app.roles : [];
+  if (app.role !== "elevate" && !roles.includes("elevate")) return { error: json({ error: "This account is not registered for Ekhaya Elevate." }, 403) };
   return { user };
 }
 
