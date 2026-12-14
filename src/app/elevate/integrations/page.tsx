@@ -28,7 +28,7 @@ export default function ElevateIntegrationsPage() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") || "null");
+      const session = JSON.parse(localStorage.getItem("elevate_session") || "null");
       if (!session?.access_token) {
         setError("Sign in with your Ekhaya account to manage integrations. Owner, merchant and seller workspaces use the same account identity.");
         setLoading(false);
@@ -98,7 +98,7 @@ export default function ElevateIntegrationsPage() {
       <p style={{ color: "#60758A", lineHeight: 1.7, maxWidth: 720 }}>Connect the Google services your business already uses. You can sign in with a Google Account created using your existing business email address — a Gmail inbox is not required.</p>
       {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 12, borderRadius: 7 }}>{error}</p>}
       {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 12, borderRadius: 7 }}>{notice}</p>}
-      {loading ? <p>Loading connections…</p> : !token ? <Link href="/account/">Sign in with your Ekhaya account</Link> : <div style={{ display: "grid", gap: 14, marginTop: 24 }}>
+      {loading ? <p>Loading connections…</p> : !token ? <Link href="/elevate/account/">Sign in with your Ekhaya account</Link> : <div style={{ display: "grid", gap: 14, marginTop: 24 }}>
         {services.map((service) => {
           const connection = connections.find((item) => item.service === service.id);
           return <section key={service.id} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 12, padding: 22, display: "grid", gap: 12 }}>
