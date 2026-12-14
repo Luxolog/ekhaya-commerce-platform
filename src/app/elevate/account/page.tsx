@@ -2,10 +2,10 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 export default function ElevateAccountPage(){
- const [mode,setMode]=useState<"signin"|"signup"|"reset"|"new-password">("signin");
+ const [mode,setMode]=useState<"signin"|"signup"|"reset"|"new-password">(()=>{if(typeof window==="undefined")return "signin";const q=new URLSearchParams(window.location.search);return q.get("token")&&q.get("mode")==="reset"?"new-password":q.get("mode")==="signup"?"signup":"signin";});
  const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
- const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [resetToken,setResetToken]=useState("");
- useEffect(()=>{const q=new URLSearchParams(window.location.search);if(q.get("mode")==="signup")setMode("signup");const token=q.get("token");const action=q.get("mode");if(token&&action==="reset"){setResetToken(token);setMode("new-password");}if(token&&action==="verify"){fetch("/api/elevate/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Verification failed.");setMessage("Your Ekhaya Elevate email is verified. You can now sign in.");setMode("signin");}).catch(e=>setError(e instanceof Error?e.message:"Verification failed."));}},[]);
+ const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [resetToken,setResetToken]=useState(()=>typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("mode")==="reset"?new URLSearchParams(window.location.search).get("token")||"": "");
+ useEffect(()=>{const q=new URLSearchParams(window.location.search);const token=q.get("token");const action=q.get("mode");if(token&&action==="verify"){fetch("/api/elevate/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Verification failed.");setMessage("Your Ekhaya Elevate email is verified. You can now sign in.");setMode("signin");}).catch(e=>setError(e instanceof Error?e.message:"Verification failed."));}},[]);
  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");try{
   const endpoint=mode==="signup"?"/api/elevate/auth/register":mode==="reset"||mode==="new-password"?"/api/elevate/auth/password-reset":"/api/elevate/auth/login";
   const payload=mode==="reset"?{action:"request",email}:mode==="new-password"?{action:"reset",token:resetToken,password}:{full_name:name,email,password};
