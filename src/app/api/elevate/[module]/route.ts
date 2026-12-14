@@ -111,11 +111,13 @@ export async function POST(request: NextRequest, context: Context) {
 
     if (module === "products") {
       const name = text(body.product_name, 180);
+      const price = numberValue(body.selling_price);
       if (!name) return NextResponse.json({ error: "Product name is required." }, { status: 400 });
+      if (Number.isNaN(price) || (price !== null && price < 0)) return NextResponse.json({ error: "Enter a valid non-negative selling price." }, { status: 400 });
       const rows = await sql`
         INSERT INTO elevate_products (owner_user_id, product_name, product_description, category, selling_price, verified_specifications, approved_benefits)
         VALUES (${user.id}, ${name}, ${text(body.product_description, 4000)}, ${text(body.category, 120)},
-          ${numberValue(body.selling_price)}, ${JSON.stringify(jsonValue(body.verified_specifications, {}))}::jsonb,
+          ${price}, ${JSON.stringify(jsonValue(body.verified_specifications, {}))}::jsonb,
           ${Array.isArray(body.approved_benefits) ? body.approved_benefits.filter((v): v is string => typeof v === "string").slice(0, 30) : []})
         RETURNING *
       `;
@@ -232,12 +234,14 @@ export async function PATCH(request: NextRequest, context: Context) {
     let rows: Record<string, unknown>[] = [];
 
     if (module === "products") {
+      const price = "selling_price" in body ? numberValue(body.selling_price) : undefined;
+      if (price !== undefined && (Number.isNaN(price) || (price !== null && price < 0))) return NextResponse.json({ error: "Enter a valid non-negative selling price." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_products SET
           product_name = CASE WHEN ${"product_name" in body} THEN ${text(body.product_name, 180)} ELSE product_name END,
           product_description = CASE WHEN ${"product_description" in body} THEN ${text(body.product_description, 4000)} ELSE product_description END,
           category = CASE WHEN ${"category" in body} THEN ${text(body.category, 120)} ELSE category END,
-          selling_price = CASE WHEN ${"selling_price" in body} THEN ${numberValue(body.selling_price)} ELSE selling_price END,
+          selling_price = CASE WHEN ${price !== undefined} THEN ${price ?? null} ELSE selling_price END,
           verified_specifications = CASE WHEN ${"verified_specifications" in body} THEN ${JSON.stringify(jsonValue(body.verified_specifications, {}))}::jsonb ELSE verified_specifications END,
           approved_benefits = CASE WHEN ${"approved_benefits" in body} AND jsonb_typeof(${JSON.stringify(body.approved_benefits ?? null)}::jsonb) = 'array' THEN ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(body.approved_benefits ?? [])}::jsonb)) ELSE approved_benefits END,
           updated_at = now()
@@ -245,6 +249,11 @@ export async function PATCH(request: NextRequest, context: Context) {
       `;
     } else if (module === "campaigns") {
       const productId = "product_id" in body ? (text(body.product_id, 80) || null) : undefined;
+      const budget = "budget_zar" in body ? numberValue(body.budget_zar) : undefined;
+      const startsAt = "starts_at" in body ? validDateOrNull(body.starts_at) : undefined;
+      const endsAt = "ends_at" in body ? validDateOrNull(body.ends_at) : undefined;
+      if (budget !== undefined && (Number.isNaN(budget) || (budget !== null && budget < 0)) || startsAt === undefined && "starts_at" in body || endsAt === undefined && "ends_at" in body) return NextResponse.json({ error: "Enter a valid non-negative campaign budget and valid start/end dates." }, { status: 400 });
+      if (startsAt && endsAt && Date.parse(endsAt) < Date.parse(startsAt)) return NextResponse.json({ error: "Campaign end date cannot be before its start date." }, { status: 400 });
       if (productId && !(await sql`SELECT id FROM elevate_products WHERE id = ${productId}::uuid AND owner_user_id = ${user.id}`).length) return NextResponse.json({ error: "Selected product was not found in your account." }, { status: 400 });
       rows = await sql`
         UPDATE elevate_campaigns SET
@@ -253,9 +262,9 @@ export async function PATCH(request: NextRequest, context: Context) {
           target_audience = CASE WHEN ${"target_audience" in body} THEN ${text(body.target_audience, 1000)} ELSE target_audience END,
           channel = CASE WHEN ${"channel" in body} THEN ${text(body.channel, 40)} ELSE channel END,
           status = CASE WHEN ${"status" in body} AND ${["draft","planned","active","paused","completed"].includes(text(body.status))} THEN ${text(body.status)} ELSE status END,
-          budget_zar = CASE WHEN ${"budget_zar" in body} THEN ${numberValue(body.budget_zar)} ELSE budget_zar END,
-          starts_at = CASE WHEN ${"starts_at" in body} THEN ${text(body.starts_at, 60) || null}::timestamptz ELSE starts_at END,
-          ends_at = CASE WHEN ${"ends_at" in body} THEN ${text(body.ends_at, 60) || null}::timestamptz ELSE ends_at END,
+          budget_zar = CASE WHEN ${budget !== undefined} THEN ${budget ?? null} ELSE budget_zar END,
+          starts_at = CASE WHEN ${startsAt !== undefined} THEN ${startsAt}::timestamptz ELSE starts_at END,
+          ends_at = CASE WHEN ${endsAt !== undefined} THEN ${endsAt}::timestamptz ELSE ends_at END,
           product_id = CASE WHEN ${productId !== undefined} THEN ${productId}::uuid ELSE product_id END,
           performance_metrics = CASE WHEN ${"performance_metrics" in body} THEN ${JSON.stringify(jsonValue(body.performance_metrics, {}))}::jsonb ELSE performance_metrics END,
           updated_at = now()
