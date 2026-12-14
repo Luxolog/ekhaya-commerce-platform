@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireElevateUser } from "@/lib/elevate/auth";
 import { requireElevateModuleAccess } from "@/lib/elevate/access";
-import { canManageElevateStore, getElevateStoreIds, getElevateStoreMemberships } from "@/lib/elevate/store-access";
 import { elevateDb } from "@/lib/elevate/db";
 
 export const runtime = "nodejs";
@@ -26,10 +25,8 @@ function domainOf(input: string): string | null {
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   const status = message === "UNAUTHORIZED" ? 401
-    : message === "AUTH_NOT_CONFIGURED" || message === "STORE_MEMBERSHIP_LOOKUP_FAILED" ||
-      message.includes("database is not configured") ? 503 : 500;
+    : message === "AUTH_NOT_CONFIGURED" || message.includes("database is not configured") ? 503 : 500;
   const detail = message === "UNAUTHORIZED" ? "Sign in to manage tracking sites."
-    : message === "STORE_MEMBERSHIP_LOOKUP_FAILED" ? "Could not verify your store permissions."
     : status === 503 ? "Ekhaya Elevate is not configured." : "Unable to manage tracking sites.";
   return NextResponse.json({ error: detail }, { status });
 }
@@ -37,28 +34,11 @@ function fail(error: unknown) {
 export async function GET(request: NextRequest) {
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
-    const storeIds = await getElevateStoreIds(request, user);
     const sql = elevateDb();
-    const own = await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
-      FROM elevate_tracking_sites WHERE owner_user_id=${user.id} AND store_id IS NULL
+    const sites = await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
+      FROM elevate_tracking_sites WHERE owner_user_id=${user.id}
       ORDER BY created_at DESC LIMIT 200`;
-    const shared = storeIds.length
-      ? await sql`SELECT id,name,domain,status,store_id,public_key,verification_token,created_at
-          FROM elevate_tracking_sites WHERE store_id = ANY(${storeIds}::uuid[])
-          ORDER BY created_at DESC LIMIT 500`
-      : [];
-    const memberships = await getElevateStoreMemberships(request, user);
-    const managerStoreIds = new Set(memberships
-      .filter(membership => membership.role === "owner" || membership.role === "admin")
-      .map(membership => membership.store_id));
-    const safeShared = shared.map(site => {
-      const { verification_token, ...publicSite } = site as Record<string, unknown> & { store_id: string; verification_token?: string };
-      return managerStoreIds.has(site.store_id) ? { ...publicSite, verification_token } : publicSite;
-    });
-    const sites = [...own, ...safeShared].filter((site, index, all) =>
-      all.findIndex(candidate => candidate.id === site.id) === index
-    );
-    return NextResponse.json({ sites, stores: memberships.map(({ store_id, store_name, role }) => ({ id: store_id, name: store_name || "Your store", role })) });
+    return NextResponse.json({ sites, stores: [] });
   } catch (error) {
     return fail(error);
   }
@@ -74,15 +54,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "A name and valid public website domain are required." }, { status: 400 });
     }
 
-    const storeId = clean(body.store_id, 64) || null;
-    if (storeId) {
-      if (!/^[0-9a-f-]{36}$/i.test(storeId)) {
-        return NextResponse.json({ error: "Invalid store." }, { status: 400 });
-      }
-      if (!await canManageElevateStore(request, user, storeId)) {
-        return NextResponse.json({ error: "Only store owners and admins can create tracking sites." }, { status: 403 });
-      }
-    }
+    const storeId = null;
 
     const key = randomBytes(24).toString("hex");
     const token = randomBytes(24).toString("hex");
@@ -109,19 +81,10 @@ export async function PATCH(request: NextRequest) {
 
     const sql = elevateDb();
     const sites = await sql`SELECT id,store_id FROM elevate_tracking_sites
-      WHERE id=${id} AND (owner_user_id=${user.id} OR store_id IS NOT NULL) LIMIT 1`;
+      WHERE id=${id} AND owner_user_id=${user.id} LIMIT 1`;
     if (!sites.length) return NextResponse.json({ error: "Tracking site not found." }, { status: 404 });
 
     const site = sites[0] as { id: string; store_id: string | null };
-    if (site.store_id) {
-      if (!await canManageElevateStore(request, user, site.store_id)) {
-        return NextResponse.json({ error: "Only store owners and admins can change tracking-site status." }, { status: 403 });
-      }
-    } else {
-      const own = await sql`SELECT id FROM elevate_tracking_sites
-        WHERE id=${id} AND owner_user_id=${user.id} LIMIT 1`;
-      if (!own.length) return NextResponse.json({ error: "Tracking site not found." }, { status: 404 });
-    }
 
     const rows = status === "active"
       ? await sql`UPDATE elevate_tracking_sites SET status='active',updated_at=now()
