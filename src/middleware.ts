@@ -13,6 +13,13 @@ function matchesPrefix(pathname: string, prefix: string) {
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
+  // Elevate authentication is independent; redirect legacy Elevate account links away from shared Supabase Auth.
+  if (pathname === "/account" && request.nextUrl.searchParams.get("role") === "elevate") {
+    const destination = new URL("/elevate/account/", request.url);
+    if (request.nextUrl.searchParams.get("mode") === "signup") destination.searchParams.set("mode", "signup");
+    return NextResponse.redirect(destination, 308);
+  }
+
   // Hub is hosted on its own subdomain. Preserve legacy /hub URLs and query strings.
   if (matchesPrefix(pathname, "/hub")) {
     const suffix = pathname.slice("/hub".length);
