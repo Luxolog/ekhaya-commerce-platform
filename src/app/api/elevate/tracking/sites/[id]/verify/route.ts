@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveTxt } from "node:dns/promises";
 import { requireElevateUser } from "@/lib/elevate/auth";
+import { requireElevateModuleAccess } from "@/lib/elevate/access";
 import { canManageElevateStore } from "@/lib/elevate/store-access";
 import { elevateDb } from "@/lib/elevate/db";
 
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const user = await requireElevateUser(request);
+    const accessError = await requireElevateModuleAccess(user.id, "tracking");
+    if (accessError) return accessError;
     const { id } = await context.params;
     if (!/^[0-9a-f-]{36}$/i.test(id)) {
       return NextResponse.json({ error: "Invalid tracking site." }, { status: 400 });
