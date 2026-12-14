@@ -20,6 +20,20 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(destination, 308);
   }
 
+  // Elevate workspace pages are private. Public landing, pricing, account and token-share pages remain accessible.
+  if (matchesPrefix(pathname, "/elevate") &&
+      pathname !== "/elevate" && pathname !== "/elevate/" &&
+      !matchesPrefix(pathname, "/elevate/account") &&
+      !matchesPrefix(pathname, "/elevate/pricing") &&
+      !matchesPrefix(pathname, "/elevate/share")) {
+    const session = request.cookies.get("elevate_session")?.value;
+    if (!session) {
+      const destination = new URL("/elevate/account/", request.url);
+      destination.searchParams.set("next", pathname + request.nextUrl.search);
+      return NextResponse.redirect(destination);
+    }
+  }
+
   // Hub is hosted on its own subdomain. Preserve legacy /hub URLs and query strings.
   if (matchesPrefix(pathname, "/hub")) {
     const suffix = pathname.slice("/hub".length);
