@@ -8,7 +8,7 @@ const headers = { "Cache-Control": "no-store, max-age=0" };
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status, headers });
 
 async function forward(request: NextRequest, method: "POST" | "PATCH") {
-  let user;
+  let user: Awaited<ReturnType<typeof requireElevateUser>>;
   try {
     user = await requireElevateUser(request);
     const accessError = await requireElevateModuleAccess(user.id, "intelligence");
