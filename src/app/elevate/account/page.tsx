@@ -7,8 +7,9 @@ export default function ElevateAccountPage(){
  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [resetToken,setResetToken]=useState("");
  useEffect(()=>{const q=new URLSearchParams(window.location.search);if(q.get("mode")==="signup")setMode("signup");const token=q.get("token");const action=q.get("mode");if(token&&action==="reset"){setResetToken(token);setMode("new-password");}if(token&&action==="verify"){fetch("/api/elevate/auth/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Verification failed.");setMessage("Your Ekhaya Elevate email is verified. You can now sign in.");setMode("signin");}).catch(e=>setError(e instanceof Error?e.message:"Verification failed."));}},[]);
  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");try{
-  const endpoint=mode==="signup"?"/api/elevate/auth/register":"/api/elevate/auth/login";
-  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({full_name:name,email,password})});
+  const endpoint=mode==="signup"?"/api/elevate/auth/register":mode==="reset"||mode==="new-password"?"/api/elevate/auth/password-reset":"/api/elevate/auth/login";
+  const payload=mode==="reset"?{action:"request",email}:mode==="new-password"?{action:"reset",token:resetToken,password}:{full_name:name,email,password};
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to continue.");
   if(mode==="signup"||mode==="reset"||mode==="new-password"){setMessage(data.message||(mode==="new-password"?"Your Elevate password has been reset. You can sign in now.":"Check your inbox for the next step."));if(mode==="new-password")setMode("signin");return;}
   localStorage.setItem("elevate_session",JSON.stringify({access_token:data.token,expires_at:Math.floor(Date.now()/1000)+604800,user:data.user}));
