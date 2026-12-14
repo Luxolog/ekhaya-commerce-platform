@@ -33,15 +33,15 @@ export default function ProspectWebsites() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      const session = JSON.parse(localStorage.getItem("elevate_session") ?? "null");
       if (!session?.access_token) {
-        window.location.replace("/account/?role=elevate");
+        window.location.replace("/elevate/elevate/account/");
         return;
       }
       setAccessToken(session.access_token);
       setAuthReady(true);
     } catch {
-      window.location.replace("/account/?role=elevate");
+      window.location.replace("/elevate/elevate/account/");
     }
   }, []);
 
