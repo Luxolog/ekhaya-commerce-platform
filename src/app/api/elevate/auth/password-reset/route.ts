@@ -15,7 +15,7 @@ export async function POST(request:NextRequest){
   }
   if(b.action==="reset"){
    const token=typeof b.token==="string"?b.token:"",password=typeof b.password==="string"?b.password:"";
-   if(!token||password.length<12)return NextResponse.json({error:"Use a valid reset link and a password of at least 12 characters."},{status:400});
+   if(!token||password.length<12||password.length>1024)return NextResponse.json({error:"Use a valid reset link and a password of at least 12 characters."},{status:400});
    const passwordHash=hashPassword(password);
    const rows=await sql`WITH consumed AS (
      UPDATE elevate_email_tokens SET consumed_at=now()
