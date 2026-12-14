@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
     const password = typeof body.password === "string" ? body.password : "";
     const name = typeof body.full_name === "string" ? body.full_name.trim().slice(0, 160) : "";
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || !name) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 1024 || !name) {
       return NextResponse.json(
         { error: "Enter your name, a valid email and a password of at least 12 characters." },
         { status: 400 },
