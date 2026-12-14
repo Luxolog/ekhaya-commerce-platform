@@ -9,7 +9,7 @@ const config: Record<string, {title:string; fields:string[]; readOnly?:boolean; 
  campaigns:{title:"Campaigns",description:"Plan campaigns without triggering spend or external messages.",fields:["campaign_name","objective","target_audience","channel","budget_zar","starts_at","ends_at","status","product_id","performance_metrics"]},
  contacts:{title:"Contacts",description:"Manage contacts and consent. Unknown consent is never permission to market.",fields:["full_name","email","phone","consent_status","consent_basis","tags","contact_source","notes"]},
  calendar:{title:"Content Calendar",description:"Plan and approve content internally. Nothing is published automatically.",fields:["title","platform","scheduled_for","status","notes","content_draft_id","campaign_id","product_id"]},
- automations:{title:"Automations",description:"New rules start paused. You can enable or pause a rule for draft-only internal workflows; no messages are sent and no content is published.",fields:["rule_name","trigger_config","action_config","status"]},
+ automations:{title:"Automations",description:"Set up internal reminders and workflow rules. Rules remain paused until a supported execution workflow is enabled.",fields:["rule_name","trigger_type","action_type","status"]},
  intelligence:{title:"Market Intelligence",description:"Research your market using your business profile and supplied evidence. Keep findings and sources organised in one report.",fields:["query","report_type","source_notes","findings","sources"]},
  analytics:{title:"Analytics",description:"Ekhaya first-party recorded activity only; not external platform reach or engagement.",fields:[],readOnly:true},
 };
@@ -28,14 +28,15 @@ export default function ElevateModulePage(){
  const load=useCallback(async (t:string)=>{
   const res=await fetch("/api/elevate/"+module,{headers:{Authorization:"Bearer "+t},cache:"no-store"});
   const data=await res.json(); if(!res.ok) throw new Error(data.error||"Unable to load module.");
-  if(meta?.readOnly) setSummary(data[meta.title==="Analytics"?"analytics":"usage"]||{});
+  if(meta?.readOnly) setSummary(data.analytics||data.usage||{});
   else {setItems(Array.isArray(data.items)?data.items:[]);if(module==="automations")setRuns(Array.isArray(data.runs)?data.runs:[]);}
  },[module,meta]);
  useEffect(()=>{if(!meta){setLoading(false);return;}try{const s=JSON.parse(localStorage.getItem("elevate_session")||"null");if(!s?.access_token){setError("Sign in with your Ekhaya seller account.");setLoading(false);return;}setToken(s.access_token);void load(s.access_token).catch(e=>setError(e.message||"Unable to load module.")).finally(()=>setLoading(false));}catch{setError("Please sign in again.");setLoading(false);}},[load,meta]);
  async function save(e:FormEvent){e.preventDefault();setSaving(true);setError("");setNotice("");try{
   const payload:Record<string,unknown>={...form};
+  if(module==="automations"){payload.trigger_config={type:form.trigger_type||"manual"};payload.action_config={type:form.action_type||"create_reminder"};delete payload.trigger_type;delete payload.action_type;delete payload.status;}
   if(editingId) payload.id=editingId;
-  for(const k of ["verified_specifications","trigger_config","action_config","findings","sources","performance_metrics"]){if(form[k]){try{payload[k]=JSON.parse(form[k]);}catch{throw new Error("Invalid JSON in "+label(k));}}}
+  for(const k of ["verified_specifications","findings","sources","performance_metrics"]){if(form[k]){try{payload[k]=JSON.parse(form[k]);}catch{throw new Error("Invalid JSON in "+label(k));}}}
   for(const k of ["approved_benefits","tags"]){if(form[k])payload[k]=form[k].split(",").map(v=>v.trim()).filter(Boolean);}
   for(const k of ["selling_price","budget_zar"]){if(form[k])payload[k]=Number(form[k]);}
   for(const k of ["starts_at","ends_at","scheduled_for"]){if(form[k])payload[k]=new Date(form[k]).toISOString();}
