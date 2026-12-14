@@ -93,7 +93,7 @@ export default function ElevatePage() {
         <Link href="/" style={{ color: "#071B31", textDecoration: "none", fontWeight: 900, letterSpacing: ".08em" }}>EKHAYA TECHNOLOGIES</Link>
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <a href="#pricing" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Plans & pricing ↓</a>
-          <Link href="/account/?role=elevate" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Elevate sign in →</Link>
+          <Link href="/elevate/account/" style={{ color: "#087FAE", textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Elevate sign in →</Link>
         </div>
       </header>
 
@@ -102,8 +102,8 @@ export default function ElevatePage() {
         <h1 style={{ maxWidth: 850, fontSize: "clamp(42px, 7vw, 76px)", lineHeight: 1.02, letterSpacing: "-.06em", margin: 0 }}>Make Your Brand <span style={{ color: "#079BD3" }}>Impossible to Ignore.</span></h1>
         <p style={{ maxWidth: 700, color: "#60758A", fontSize: 18, lineHeight: 1.8, margin: "24px 0 0" }}>One connected marketing workspace for South African businesses — from brand foundations and product facts to content planning, customer relationships and measurable activity.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 30 }}>
-          <Link href="/account/?role=elevate&mode=signup" style={{ background: "#071B31", color: "#fff", padding: "14px 20px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Create your free account</Link>\n          <Link href="/account/?role=elevate" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Sign in</Link>
-          <Link href="/account/?role=elevate&mode=signup" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Start your free business profile</Link>
+          <Link href="/elevate/account/?mode=signup" style={{ background: "#071B31", color: "#fff", padding: "14px 20px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Create your free account</Link>\n          <Link href="/elevate/account/" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Sign in</Link>
+          <Link href="/elevate/account/?mode=signup" style={{ border: "1px solid #C8D7E4", color: "#071B31", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontSize: 13, fontWeight: 800 }}>Start your free business profile</Link>
           <span style={{ border: "1px solid #C8D7E4", color: "#40566B", padding: "13px 18px", borderRadius: 7, fontSize: 13 }}>14-day free trial · No card to start</span>
         </div>
       </section>
@@ -177,7 +177,7 @@ export default function ElevatePage() {
             <h3 style={{ fontSize: 26, margin: "12px 0 6px" }}>Elevate Complete</h3>
             <div style={{ fontSize: 42, fontWeight: 900 }}>R{ELEVATE_COMPLETE_MONTHLY_PRICE_ZAR}<span style={{ fontSize: 14, color: "#C5D7E5" }}> / month</span></div>
             <p style={{ color: "#C5D7E5", lineHeight: 1.7, fontSize: 13 }}>All nine included tools across Marketing & Content, Campaigns & Customers, and Intelligence & Insights — organised into six simple workspaces.</p>
-            <Link href="/account/?role=elevate" style={{ display: "block", textAlign: "center", marginTop: "auto", border: "1px solid #6BCBF0", color: "#fff", textDecoration: "none", padding: 13, borderRadius: 7, fontWeight: 800 }}>Get started →</Link>
+            <Link href="/elevate/account/" style={{ display: "block", textAlign: "center", marginTop: "auto", border: "1px solid #6BCBF0", color: "#fff", textDecoration: "none", padding: 13, borderRadius: 7, fontWeight: 800 }}>Get started →</Link>
           </article>
         </div>
         <div style={{ background: "#E8F4FA", border: "1px solid #D3E7F1", borderRadius: 10, padding: "18px 20px", marginTop: 18 }}>
