@@ -22,7 +22,7 @@ const FEATURE_MODULE: Record<string, string> = {
 
 export type ElevateAccessDecision = {
   allowed: boolean;
-  reason: "active" | "legacy" | "cancelled" | "expired" | "past_due" | "module_not_included" | "owner_suspended";
+  reason: "active" | "legacy" | "cancelled" | "expired" | "past_due" | "module_not_included" | "owner_suspended" | "subscription_required";
   subscriptionStatus: string | null;
   publicBusinessVisible: boolean;
 };
@@ -30,8 +30,8 @@ export type ElevateAccessDecision = {
 /**
  * Subscription access is independent of Hub and Price Checker.
  * A scheduled cancellation retains access until the paid period ends.
- * Missing subscription rows remain temporarily grandfathered for legacy
- * customers until their historical billing commitments are reconciled.
+ * Legacy access must be represented by an explicit active `legacy` subscription row.
+ * A missing subscription row is not proof of a historical billing commitment and must deny access.
  */
 export async function getElevateAccessDecision(ownerUserId: string, feature?: string): Promise<ElevateAccessDecision> {
   const sql = elevateDb();
@@ -51,7 +51,7 @@ export async function getElevateAccessDecision(ownerUserId: string, feature?: st
 
   const subscription = rows[0];
   if (!subscription) {
-    return { allowed: true, reason: "legacy", subscriptionStatus: null, publicBusinessVisible: true };
+    return { allowed: false, reason: "subscription_required", subscriptionStatus: null, publicBusinessVisible: false };
   }
 
   const status = String(subscription.status ?? "pending");
