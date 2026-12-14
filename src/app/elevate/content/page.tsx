@@ -30,7 +30,7 @@ export default function ElevateContentPage() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") || "null") as { access_token?: string } | null;
+      const session = JSON.parse(localStorage.getItem("elevate_session") || "null") as { access_token?: string } | null;
       if (session?.access_token) {
         setToken(session.access_token);
         void load(session.access_token).catch(reason => setError(reason instanceof Error ? reason.message : "Unable to load drafts."));
@@ -101,7 +101,7 @@ export default function ElevateContentPage() {
       <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 24px" }}>Create marketing drafts using your saved brand profile. Nothing is automatically published or sent.</p>
       {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 13, borderRadius: 7 }}>{error}</p>}
       {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 13, borderRadius: 7 }}>{notice}</p>}
-      {loading ? <p>Loading your workspace…</p> : !token ? <Link href="/account/" style={{ display: "inline-block", background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none" }}>Sign in</Link> : <>
+      {loading ? <p>Loading your workspace…</p> : !token ? <Link href="/elevate/account/" style={{ display: "inline-block", background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none" }}>Sign in</Link> : <>
         <form onSubmit={generate} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 12, padding: 24, display: "grid", gap: 16 }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14 }}>
             <label style={{ display: "grid", gap: 7, fontSize: 12, fontWeight: 800 }}>Platform<select value={channel} onChange={e => setChannel(e.target.value)} style={field}><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="tiktok">TikTok</option><option value="whatsapp">WhatsApp</option><option value="website">Website</option></select></label>
