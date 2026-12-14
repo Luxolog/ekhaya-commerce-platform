@@ -84,7 +84,6 @@ export async function PATCH(request: NextRequest) {
       WHERE id=${id} AND owner_user_id=${user.id} LIMIT 1`;
     if (!sites.length) return NextResponse.json({ error: "Tracking site not found." }, { status: 404 });
 
-    const site = sites[0] as { id: string; store_id: string | null };
 
     const rows = status === "active"
       ? await sql`UPDATE elevate_tracking_sites SET status='active',updated_at=now()
