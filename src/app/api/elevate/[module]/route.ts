@@ -297,6 +297,8 @@ export async function PATCH(request: NextRequest, context: Context) {
     } else if (module === "calendar") {
       const status = text(body.status);
       if (status && !["draft","pending_approval","approved","cancelled"].includes(status)) return NextResponse.json({ error: "Invalid calendar status." }, { status: 400 });
+      const scheduledFor = "scheduled_for" in body ? validDateOrNull(body.scheduled_for) : undefined;
+      if (scheduledFor === undefined) return NextResponse.json({ error: "Enter a valid scheduled date." }, { status: 400 });
       const draftId = "content_draft_id" in body ? (text(body.content_draft_id, 80) || null) : undefined;
       const campaignId = "campaign_id" in body ? (text(body.campaign_id, 80) || null) : undefined;
       const productId = "product_id" in body ? (text(body.product_id, 80) || null) : undefined;
@@ -307,7 +309,7 @@ export async function PATCH(request: NextRequest, context: Context) {
         UPDATE elevate_content_calendar_entries SET
           title = CASE WHEN ${"title" in body} THEN ${text(body.title, 240)} ELSE title END,
           platform = CASE WHEN ${"platform" in body} THEN ${text(body.platform, 40)} ELSE platform END,
-          scheduled_for = CASE WHEN ${"scheduled_for" in body} THEN ${text(body.scheduled_for, 60)}::timestamptz ELSE scheduled_for END,
+          scheduled_for = CASE WHEN ${scheduledFor !== undefined} THEN ${scheduledFor}::timestamptz ELSE scheduled_for END,
           content_draft_id = CASE WHEN ${draftId !== undefined} THEN ${draftId}::uuid ELSE content_draft_id END,
           campaign_id = CASE WHEN ${campaignId !== undefined} THEN ${campaignId}::uuid ELSE campaign_id END,
           product_id = CASE WHEN ${productId !== undefined} THEN ${productId}::uuid ELSE product_id END,
