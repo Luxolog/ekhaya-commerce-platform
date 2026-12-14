@@ -298,7 +298,7 @@ export async function PATCH(request: NextRequest, context: Context) {
       const status = text(body.status);
       if (status && !["draft","pending_approval","approved","cancelled"].includes(status)) return NextResponse.json({ error: "Invalid calendar status." }, { status: 400 });
       const scheduledFor = "scheduled_for" in body ? validDateOrNull(body.scheduled_for) : undefined;
-      if (scheduledFor === undefined) return NextResponse.json({ error: "Enter a valid scheduled date." }, { status: 400 });
+      if ("scheduled_for" in body && scheduledFor === undefined) return NextResponse.json({ error: "Enter a valid scheduled date." }, { status: 400 });
       const draftId = "content_draft_id" in body ? (text(body.content_draft_id, 80) || null) : undefined;
       const campaignId = "campaign_id" in body ? (text(body.campaign_id, 80) || null) : undefined;
       const productId = "product_id" in body ? (text(body.product_id, 80) || null) : undefined;
