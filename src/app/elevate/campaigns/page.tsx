@@ -87,7 +87,7 @@ export default function ElevateCampaignsPage() {
             <label style={label}>Campaign name<input required maxLength={180} value={form.campaign_name} onChange={e => setForm(v => ({ ...v, campaign_name: e.target.value }))} style={field} /></label>
             <label style={label}>Channel<select value={form.channel} onChange={e => setForm(v => ({ ...v, channel: e.target.value }))} style={field}>{["facebook", "instagram", "linkedin", "tiktok", "whatsapp", "website", "email", "other"].map(x => <option key={x}>{x}</option>)}</select></label>
             <label style={label}>Planned budget (ZAR)<input type="number" min="0" step="0.01" value={form.budget_zar} onChange={e => setForm(v => ({ ...v, budget_zar: e.target.value }))} style={field} placeholder="Optional" /></label>
-            <label style={label}>Start date<input type="date" value={form.starts_at} onChange={e => setForm(v => ({ ...v, starts_at: e.target.value ? e.target.value + "T00:00:00+02:00" : "" }))} style={field} /></label>
+            <label style={label}>Start date<input type="date" value={form.starts_at.slice(0, 10)} onChange={e => setForm(v => ({ ...v, starts_at: e.target.value ? e.target.value + "T00:00:00+02:00" : "" }))} style={field} /></label>
             <label style={label}>End date<input type="date" value={form.ends_at ? form.ends_at.slice(0, 10) : ""} onChange={e => setForm(v => ({ ...v, ends_at: e.target.value ? e.target.value + "T23:59:59+02:00" : "" }))} style={field} /></label>
           </div>
           <label style={label}>Objective<textarea required rows={3} maxLength={3000} value={form.objective} onChange={e => setForm(v => ({ ...v, objective: e.target.value }))} style={field} placeholder="What should this campaign achieve?" /></label>
