@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
       sql`SELECT consent_status, COUNT(*)::int AS total FROM elevate_contacts WHERE owner_user_id = ${user.id} GROUP BY consent_status`,
       sql`SELECT used_requests, reserved_requests, monthly_limit, input_tokens, output_tokens FROM elevate_ai_usage_monthly WHERE owner_user_id = ${user.id} AND usage_month = date_trunc('month', now())::date LIMIT 1`,
     ]);
-    const sum = (rows: Array<{ total: number }>) => rows.reduce((n, row) => n + Number(row.total), 0);
+    const sum = (rows: Array<Record<string, unknown>>) => rows.reduce((n, row) => n + Number(row.total ?? 0), 0);
     return NextResponse.json({
       period: "Last 30 days",
       events,
