@@ -33,7 +33,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "marketing_content"); if (denied) return denied;
-    const body = await request.json();
+    let body: Record<string, unknown>;
+    try { body = await request.json(); }
+    catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
     const channel = typeof body.channel === "string" ? body.channel.trim().slice(0, 40) : "";
     const title = typeof body.title === "string" ? body.title.trim().slice(0, 240) : "";
     const content = typeof body.body === "string" ? body.body.trim().slice(0, 12000) : "";
