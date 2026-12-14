@@ -47,9 +47,9 @@ export default function ElevateProfilePage() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") || "null") as { access_token?: string } | null;
+      const session = JSON.parse(localStorage.getItem("elevate_session") || "null") as { access_token?: string } | null;
       if (session?.access_token) setToken(session.access_token);
-      else setError("Sign in with your Ekhaya seller account to create your business profile.");
+      else setError("Sign in with your Ekhaya Elevate account to create your business profile.");
     } catch {
       setError("Your seller session could not be read. Please sign in again.");
     }
@@ -152,25 +152,17 @@ export default function ElevateProfilePage() {
         <p style={{ color: "#60758A", lineHeight: 1.7, margin: "0 0 26px" }}>Give Elevate accurate information about your business. AI-generated marketing must use these facts and must not invent product claims, prices or credentials.</p>
         {error && <p role="alert" style={{ background: "#FFF1F0", color: "#9B2822", padding: 13, borderRadius: 7 }}>{error}</p>}
         {notice && <p role="status" style={{ background: "#EAF7F0", color: "#17643C", padding: 13, borderRadius: 7 }}>{notice}</p>}
-        {loading ? <p>Loading your profile…</p> : !token ? <Link href="/account/" style={{ display: "inline-block", marginTop: 10, background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontWeight: 800 }}>Sign in</Link> : (
+        {loading ? <p>Loading your profile…</p> : !token ? <Link href="/elevate/account/" style={{ display: "inline-block", marginTop: 10, background: "#071B31", color: "#fff", padding: "13px 18px", borderRadius: 7, textDecoration: "none", fontWeight: 800 }}>Sign in</Link> : (
           <form onSubmit={save} style={{ background: "#fff", border: "1px solid #DCE6EF", borderRadius: 12, padding: "clamp(18px, 4vw, 32px)", display: "grid", gap: 18 }}>
-            {stores.length === 0 ? <p role="alert" style={{ background: "#FFF7E8", color: "#80520A", padding: 13, borderRadius: 7 }}>Create or access your business in Ekhaya Hub first, then return here to connect it to Elevate. <Link href="/hub/" style={{ color: "#087FAE", fontWeight: 800 }}>Open Ekhaya Hub</Link></p> : (
-              <label style={label}>Existing Ekhaya Hub business
-                <select required value={profile.store_id} onChange={e => selectStore(e.target.value)} style={field}>
-                  <option value="">Choose the business Elevate should use</option>
-                  {stores.filter(store => ["owner", "admin", "manager"].includes(store.role)).map(store => <option key={store.store_id} value={store.store_id}>{store.name || "Unnamed business"} · {store.role}</option>)}
-                </select>
-              </label>
-            )}
-            <label style={label}>Business name<input required maxLength={160} style={field} value={profile.business_name} readOnly /></label>
-            <label style={label}>Business description<textarea rows={4} maxLength={3000} style={field} value={profile.business_description} readOnly /></label>
+            <label style={label}>Business name<input required maxLength={160} style={field} value={profile.business_name} onChange={e => update("business_name", e.target.value)} /></label>
+            <label style={label}>Business description<textarea rows={4} maxLength={3000} style={field} value={profile.business_description} onChange={e => update("business_description", e.target.value)} /></label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16 }}>
               <label style={label}>Industry<input maxLength={120} style={field} value={profile.industry} onChange={e => update("industry", e.target.value)} /></label>
               <label style={label}>Website URL<input type="url" maxLength={500} style={field} value={profile.website_url} onChange={e => update("website_url", e.target.value)} placeholder="https://" /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16 }}>
-              <label style={label}>Contact email<input type="email" maxLength={320} style={field} value={profile.contact_email} readOnly /></label>
-              <label style={label}>Contact phone<input maxLength={40} style={field} value={profile.contact_phone} readOnly /></label>
+              <label style={label}>Contact email<input type="email" maxLength={320} style={field} value={profile.contact_email} onChange={e => update("contact_email", e.target.value)} /></label>
+              <label style={label}>Contact phone<input maxLength={40} style={field} value={profile.contact_phone} onChange={e => update("contact_phone", e.target.value)} /></label>
               <label style={label}>WhatsApp number<input maxLength={40} style={field} value={profile.whatsapp_number} onChange={e => update("whatsapp_number", e.target.value)} /></label>
             </div>
             <label style={label}>Brand positioning<textarea rows={2} maxLength={1500} style={field} value={profile.brand_positioning} onChange={e => update("brand_positioning", e.target.value)} placeholder="What should customers remember about your brand?" /></label>
@@ -185,8 +177,8 @@ export default function ElevateProfilePage() {
             <label style={label}>Approved product facts and claims<textarea rows={3} maxLength={4000} style={field} value={profile.approved_product_facts} onChange={e => update("approved_product_facts", e.target.value)} /></label>
             <label style={label}>Claims AI must never make<textarea rows={3} maxLength={3000} style={field} value={profile.prohibited_claims} onChange={e => update("prohibited_claims", e.target.value)} /></label>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <span style={{ color: "#60758A", fontSize: 11 }}>Business identity and contact details are synced from your selected Hub store.</span>
-              <button disabled={saving || stores.length === 0 || !profile.store_id} type="submit" style={{ border: 0, borderRadius: 7, padding: "13px 20px", background: "#071B31", color: "#fff", fontWeight: 800, cursor: saving ? "wait" : "pointer" }}>{saving ? "Saving…" : "Save business profile"}</button>
+              <span style={{ color: "#60758A", fontSize: 11 }}>Your business profile is stored separately in Ekhaya Elevate.</span>
+              <button disabled={saving || !profile.business_name.trim()} type="submit" style={{ border: 0, borderRadius: 7, padding: "13px 20px", background: "#071B31", color: "#fff", fontWeight: 800, cursor: saving ? "wait" : "pointer" }}>{saving ? "Saving…" : "Save business profile"}</button>
             </div>
           </form>
         )}
