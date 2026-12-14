@@ -27,7 +27,19 @@ export function middleware(request: NextRequest) {
       !matchesPrefix(pathname, "/elevate/pricing") &&
       !matchesPrefix(pathname, "/elevate/share")) {
     const session = request.cookies.get("elevate_session")?.value;
-    if (!session) {
+    let authenticated = false;
+    if (session) {
+      try {
+        const check = await fetch(new URL("/api/elevate/auth/session", request.url), {
+          headers: { cookie: "elevate_session=" + encodeURIComponent(session) },
+          cache: "no-store",
+        });
+        authenticated = check.ok;
+      } catch {
+        return new NextResponse("Unable to verify your Ekhaya Elevate session. Please try again.", { status: 503 });
+      }
+    }
+    if (!authenticated) {
       const destination = new URL("/elevate/account/", request.url);
       destination.searchParams.set("next", pathname + request.nextUrl.search);
       return NextResponse.redirect(destination);
