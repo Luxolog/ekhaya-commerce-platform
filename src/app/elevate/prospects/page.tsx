@@ -33,7 +33,7 @@ export default function ProspectWebsites() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") ?? "null");
+      const session = JSON.parse(localStorage.getItem("ekhaya_elevate_session") ?? "null");
       if (!session?.access_token) {
         window.location.replace("/account/?role=elevate");
         return;
