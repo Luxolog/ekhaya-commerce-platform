@@ -9,7 +9,9 @@ import {
 
 export default function ElevatePricingPage() {
   const [selected, setSelected] = useState<string[]>(["marketing_content"]);
-  const [complete, setComplete] = useState(false);\n  const [busy, setBusy] = useState(false);\n  const [message, setMessage] = useState("");
+  const [complete, setComplete] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const total = useMemo(
     () => ELEVATE_MODULES.reduce((sum, module) => sum + (selected.includes(module.code) ? module.monthlyPrice : 0), 0),
     [selected],
