@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (token && paymentStatus === "COMPLETE") {
+    if (token && (paymentStatus === "COMPLETE" || paymentStatus === "FAILED" || paymentStatus === "CANCELLED")) {
       const subs = await sql`
         SELECT id, owner_user_id, current_period_end
         FROM elevate_subscriptions
@@ -107,18 +107,32 @@ export async function POST(request: NextRequest) {
         LIMIT 1
       `;
       if (subs[0]) {
-        const nextEnd = new Date(Math.max(Date.now(), new Date(String(subs[0].current_period_end ?? Date.now())).getTime()));
-        nextEnd.setMonth(nextEnd.getMonth() + 1);
-        await sql`
-          UPDATE elevate_subscriptions SET status = 'active', current_period_start = now(),
-            current_period_end = ${nextEnd.toISOString()}, updated_at = now()
-          WHERE id = ${subs[0].id}::uuid
-        `;
-        await sql`
+        const eventType = paymentStatus === "COMPLETE"
+          ? "payfast_sandbox_recurring_payment"
+          : paymentStatus === "FAILED" ? "payfast_sandbox_recurring_failed" : "payfast_sandbox_recurring_cancelled";
+        const inserted = await sql`
           INSERT INTO elevate_subscription_events (subscription_id, owner_user_id, event_type, amount_zar, details)
-          VALUES (${subs[0].id}::uuid, ${subs[0].owner_user_id}, 'payfast_sandbox_recurring_payment',
-            ${Number.isFinite(amountGross) ? amountGross : null}, ${JSON.stringify({ payfastPaymentId, token, sandbox: true })}::jsonb)
+          VALUES (${subs[0].id}::uuid, ${subs[0].owner_user_id}, ${eventType},
+            ${Number.isFinite(amountGross) ? amountGross : null},
+            ${JSON.stringify({ pf_payment_id: payfastPaymentId, token, sandbox: true })}::jsonb)
+          ON CONFLICT DO NOTHING
+          RETURNING id
         `;
+        if (inserted.length) {
+          if (paymentStatus === "COMPLETE") {
+            const nextEnd = new Date(Math.max(Date.now(), new Date(String(subs[0].current_period_end ?? Date.now())).getTime()));
+            nextEnd.setMonth(nextEnd.getMonth() + 1);
+            await sql`
+              UPDATE elevate_subscriptions SET status = 'active', current_period_start = now(),
+                current_period_end = ${nextEnd.toISOString()}, updated_at = now()
+              WHERE id = ${subs[0].id}::uuid
+            `;
+          } else if (paymentStatus === "FAILED") {
+            await sql`UPDATE elevate_subscriptions SET status = 'past_due', updated_at = now() WHERE id = ${subs[0].id}::uuid`;
+          } else {
+            await sql`UPDATE elevate_subscriptions SET cancel_at_period_end = true, updated_at = now() WHERE id = ${subs[0].id}::uuid`;
+          }
+        }
       }
     }
     return new NextResponse("OK", { status: 200 });
