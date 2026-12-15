@@ -20,3 +20,8 @@ CREATE INDEX IF NOT EXISTS elevate_payfast_owner_created_idx
   ON elevate_payfast_transactions(owner_user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS elevate_payfast_token_idx
   ON elevate_payfast_transactions(subscription_token);
+
+-- A retried recurring ITN must never extend a paid period twice.
+CREATE UNIQUE INDEX IF NOT EXISTS elevate_subscription_events_payfast_payment_once_idx
+  ON elevate_subscription_events (event_type, (details->>'pf_payment_id'))
+  WHERE details ? 'pf_payment_id' AND details->>'pf_payment_id' <> '';
