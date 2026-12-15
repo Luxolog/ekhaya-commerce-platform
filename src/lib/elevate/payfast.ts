@@ -52,3 +52,68 @@ export async function validatePayFastITN(fields: PayFastFields) {
   if (!response.ok) return false;
   return (await response.text()).trim() === "VALID";
 }
+
+
+const PAYFAST_SANDBOX_IP_RANGES = [
+  ["197.97.145.144", 28],
+  ["41.74.179.192", 27],
+  ["102.216.36.0", 28],
+  ["102.216.36.128", 28],
+  ["144.126.193.139", 32],
+] as const;
+
+function ipv4ToNumber(address: string): number | null {
+  const octets = address.split(".").map(Number);
+  if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return null;
+  return (((octets[0] << 24) >>> 0) + (octets[1] << 16) + (octets[2] << 8) + octets[3]) >>> 0;
+}
+
+export function isPayFastSandboxIp(address: string) {
+  const ip = ipv4ToNumber(address.trim());
+  if (ip === null) return false;
+  return PAYFAST_SANDBOX_IP_RANGES.some(([network, prefix]) => {
+    const base = ipv4ToNumber(network);
+    if (base === null) return false;
+    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    return ((ip & mask) >>> 0) === ((base & mask) >>> 0);
+  });
+}
+
+function payfastApiSignature(values: Record<string, string>, passphrase: string) {
+  const sorted = Object.entries({ ...values, passphrase }).sort(([a], [b]) => a.localeCompare(b));
+  const parameterString = sorted
+    .filter(([, value]) => value !== "")
+    .map(([key, value]) => `${key}=${encode(value)}`)
+    .join("&");
+  return createHash("md5").update(parameterString).digest("hex");
+}
+
+/** Cancel the PayFast Sandbox subscription at the provider, not only locally. */
+export async function cancelPayFastSandboxSubscription(token: string) {
+  const merchantId = process.env.PAYFAST_SANDBOX_MERCHANT_ID;
+  const passphrase = process.env.PAYFAST_SANDBOX_PASSPHRASE;
+  if (!merchantId || !passphrase) throw new Error("PAYFAST_SANDBOX_NOT_CONFIGURED");
+
+  const timestamp = new Date().toISOString();
+  const signature = payfastApiSignature({
+    "merchant-id": merchantId,
+    timestamp,
+    version: "v1",
+  }, passphrase);
+  const response = await fetch(`https://api.payfast.co.za/subscriptions/${encodeURIComponent(token)}/cancel?testing=true`, {
+    method: "PUT",
+    headers: {
+      "merchant-id": merchantId,
+      version: "v1",
+      timestamp,
+      signature,
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
+  const result = await response.json().catch(() => null) as { status?: string; data?: { response?: boolean; message?: string } } | null;
+  if (!response.ok || result?.status !== "success" || result?.data?.response !== true) {
+    throw new Error(result?.data?.message || "PAYFAST_SUBSCRIPTION_CANCELLATION_FAILED");
+  }
+  return true;
+}
