@@ -20,11 +20,12 @@ export async function POST(request: NextRequest) {
         AND status = 'active'
         AND cancel_at_period_end = true
         AND current_period_end > now()
+        AND billing_provider <> 'payfast_sandbox'
       RETURNING id, status, current_period_end
     `;
     if (!rows.length) {
       return NextResponse.json({
-        error: "No scheduled cancellation can be reversed. Expired subscriptions require a successful renewal payment.",
+        error: "PayFast Sandbox cancellations are final at the payment provider. When the paid period expires, choose a new Elevate subscription. Other provider cancellations may be reversed before expiry.",
         code: "REACTIVATION_PAYMENT_REQUIRED",
       }, { status: 409 });
     }
