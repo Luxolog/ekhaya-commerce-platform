@@ -85,9 +85,11 @@ export default function EkhayaOwnerDashboard() {
       if (session.expires_at && session.expires_at <= Math.floor(Date.now() / 1000)) throw new Error("Your owner session has expired. Please sign in again.");
       const identityResponse = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: KEY, Authorization: "Bearer " + session.access_token }, cache: "no-store" });
       if (!identityResponse.ok) throw new Error("Your owner session is invalid or has expired. Please sign in again.");
-      const identity = await identityResponse.json() as { app_metadata?: Record<string, unknown> };
+      const identity = await identityResponse.json() as { email_confirmed_at?: string | null; app_metadata?: { role?: string; is_owner?: boolean; roles?: unknown } };
       const metadata = identity.app_metadata ?? {};
-      if (!(metadata.role === "owner" || metadata.is_owner === true)) throw new Error("This account does not have Ekhaya owner permissions.");
+      const roles = Array.isArray(metadata.roles) ? metadata.roles : [];
+      if (!identity.email_confirmed_at) throw new Error("Verify your email address before using owner access.");
+      if (!(metadata.role === "owner" || metadata.is_owner === true || roles.includes("owner"))) throw new Error("This account does not have Ekhaya owner permissions.");
       const response = await fetch(API, {
         method: "POST",
         headers: { apikey: KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },

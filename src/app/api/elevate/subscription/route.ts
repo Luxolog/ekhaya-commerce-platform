@@ -31,8 +31,10 @@ export async function GET(request: NextRequest) {
       modules,
       subscription: subscriptions[0] ?? null,
       access,
-      checkoutAvailable: false,
-      message: "You can review the available modules and prices. Subscription checkout will be enabled after payment approval and testing."
+      checkoutAvailable: Boolean(process.env.PAYFAST_SANDBOX_MERCHANT_ID && process.env.PAYFAST_SANDBOX_MERCHANT_KEY && process.env.PAYFAST_SANDBOX_PASSPHRASE),
+      paymentProvider: "PayFast Sandbox",
+      sandboxOnly: true,
+      message: "You can review the available modules and prices. PayFast Sandbox checkout is available when sandbox credentials are configured."
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";

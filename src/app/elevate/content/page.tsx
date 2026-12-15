@@ -30,7 +30,7 @@ export default function ElevateContentPage() {
 
   useEffect(() => {
     try {
-      const session = JSON.parse(localStorage.getItem("ekhaya_session") || "null") as { access_token?: string } | null;
+      const session = JSON.parse(localStorage.getItem("ekhaya_elevate_session") || "null") as { access_token?: string } | null;
       if (session?.access_token) {
         setToken(session.access_token);
         void load(session.access_token).catch(reason => setError(reason instanceof Error ? reason.message : "Unable to load drafts."));

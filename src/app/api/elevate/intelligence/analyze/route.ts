@@ -24,6 +24,26 @@ function readProviderText(result: ProviderResult): string {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export async function GET(request: NextRequest) {
+  try {
+    const user = await requireElevateUser(request);
+    const denied = await requireElevateModuleAccess(user.id, "intelligence_insights");
+    if (denied) return denied;
+    const reports = await elevateDb()`
+      SELECT id, report_type, query, findings, sources, evidence_type, created_at
+      FROM elevate_marketing_research_reports
+      WHERE owner_user_id = ${user.id}
+      ORDER BY created_at DESC LIMIT 50
+    `;
+    return NextResponse.json({ reports }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "UNAUTHORIZED") return NextResponse.json({ error: "Sign in to view your market research." }, { status: 401 });
+    if (message === "AUTH_NOT_CONFIGURED" || message.includes("database is not configured")) return NextResponse.json({ error: "Ekhaya Elevate is not configured yet." }, { status: 503 });
+    return NextResponse.json({ error: "Unable to load market research reports." }, { status: 500 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const user = await requireElevateUser(request); const denied = await requireElevateModuleAccess(user.id, "intelligence_insights"); if (denied) return denied;
