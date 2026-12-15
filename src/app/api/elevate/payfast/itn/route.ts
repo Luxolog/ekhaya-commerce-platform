@@ -76,10 +76,10 @@ export async function POST(request: NextRequest) {
         const subscriptionId = subscriptionRows[0].id;
         const moduleCodes = transaction.module_codes as string[];
         await sql`DELETE FROM elevate_subscription_modules WHERE subscription_id = ${subscriptionId}::uuid`;
-        for (const module of ELEVATE_MODULE_PRICE_ROWS(moduleCodes)) {
+        for (const moduleCode of ELEVATE_MODULE_PRICE_ROWS(moduleCodes)) {
           await sql`
             INSERT INTO elevate_subscription_modules (subscription_id, module_code, monthly_price_zar)
-            VALUES (${subscriptionId}::uuid, ${module.code}, ${module.price})
+            VALUES (${subscriptionId}::uuid, ${moduleCode.code}, ${moduleCode.price})
             ON CONFLICT (subscription_id, module_code) DO UPDATE SET monthly_price_zar = EXCLUDED.monthly_price_zar
           `;
         }
