@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
       item_name: "Ekhaya Elevate subscription",
       item_description: `Elevate ${moduleCodes.join(", ")} — setup and first month`,
       subscription_type: "1",
-      billing_date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      billing_date: (() => { const date = new Date(); date.setMonth(date.getMonth() + 1); return date.toISOString().slice(0, 10); })(),
       recurring_amount: monthlyAmount.toFixed(2),
       frequency: "3",
       cycles: "0",
