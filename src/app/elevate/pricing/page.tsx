@@ -9,7 +9,7 @@ import {
 
 export default function ElevatePricingPage() {
   const [selected, setSelected] = useState<string[]>(["marketing_content"]);
-  const [complete, setComplete] = useState(false);
+  const [complete, setComplete] = useState(false);\n  const [busy, setBusy] = useState(false);\n  const [message, setMessage] = useState("");
   const total = useMemo(
     () => ELEVATE_MODULES.reduce((sum, module) => sum + (selected.includes(module.code) ? module.monthlyPrice : 0), 0),
     [selected],
@@ -65,8 +65,34 @@ export default function ElevatePricingPage() {
               <p style={{ color: "#344B60", fontSize: 13, marginBottom: 0, marginTop: 8 }}>Once-off setup fee: <strong>R{ELEVATE_SETUP_FEE_ZAR}</strong></p>
             </div>
             <div style={{ maxWidth: 400 }}>
-              <button type="button" disabled style={{ background: "#DCE6EF", color: "#60758A", border: 0, padding: "14px 20px", borderRadius: 7, fontWeight: 800, width: "100%", cursor: "not-allowed" }}>Subscription checkout not yet available</button>
-              <p style={{ color: "#60758A", fontSize: 11, lineHeight: 1.6, marginBottom: 0 }}>Payment and subscription management are still being prepared. No payment will be taken here.</p>
+              <button type="button" disabled={busy || selected.length === 0} onClick={async () => {
+                setBusy(true); setMessage("");
+                try {
+                  const raw = localStorage.getItem("ekhaya_elevate_session");
+                  const session = raw ? JSON.parse(raw) as { access_token?: string } : null;
+                  if (!session?.access_token) throw new Error("Please sign in to your Ekhaya Elevate account before subscribing.");
+                  const response = await fetch("/api/elevate/subscription/checkout", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+                    body: JSON.stringify({ modules: selected, complete }),
+                  });
+                  const data = await response.json();
+                  if (!response.ok) throw new Error(data.error || "Unable to start PayFast Sandbox checkout.");
+                  const form = document.createElement("form");
+                  form.method = "POST";
+                  form.action = data.action;
+                  Object.entries(data.fields as Record<string, string>).forEach(([name, value]) => {
+                    const input = document.createElement("input");
+                    input.type = "hidden"; input.name = name; input.value = value; form.appendChild(input);
+                  });
+                  document.body.appendChild(form); form.submit();
+                } catch (error) {
+                  setMessage(error instanceof Error ? error.message : "Unable to start checkout.");
+                  setBusy(false);
+                }
+              }} style={{ background: busy ? "#DCE6EF" : "#087FAE", color: busy ? "#60758A" : "#fff", border: 0, padding: "14px 20px", borderRadius: 7, fontWeight: 800, width: "100%", cursor: busy ? "wait" : "pointer" }}>{busy ? "Connecting to PayFast…" : "Continue to PayFast Sandbox"}</button>
+              <p style={{ color: "#60758A", fontSize: 11, lineHeight: 1.6, marginBottom: 0 }}>Sandbox test checkout only. No real money is collected. The first payment includes the R99 setup fee and first month; recurring billing is R{monthlyAmount.toFixed(2)} monthly.</p>
+              {message && <p role="alert" style={{ color: "#A12D2D", fontSize: 12, lineHeight: 1.5 }}>{message}</p>}
             </div>
           </div>
         </section>
