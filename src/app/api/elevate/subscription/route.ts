@@ -31,7 +31,9 @@ export async function GET(request: NextRequest) {
       modules,
       subscription: subscriptions[0] ?? null,
       access,
-      checkoutAvailable: Boolean(process.env.PAYFAST_SANDBOX_MERCHANT_ID && process.env.PAYFAST_SANDBOX_MERCHANT_KEY && process.env.PAYFAST_SANDBOX_PASSPHRASE),\n      paymentProvider: "PayFast Sandbox",\n      sandboxOnly: true,
+      checkoutAvailable: Boolean(process.env.PAYFAST_SANDBOX_MERCHANT_ID && process.env.PAYFAST_SANDBOX_MERCHANT_KEY && process.env.PAYFAST_SANDBOX_PASSPHRASE),
+      paymentProvider: "PayFast Sandbox",
+      sandboxOnly: true,
       message: "You can review the available modules and prices. PayFast Sandbox checkout is available when sandbox credentials are configured."
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
