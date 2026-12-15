@@ -12,10 +12,11 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireElevateUser(request);
     const body = await request.json() as { modules?: unknown; complete?: unknown };
-    const complete = body.complete === true;
     const requested = Array.isArray(body.modules) ? body.modules.filter((x): x is string => typeof x === "string") : [];
     const validCodes = ELEVATE_MODULES.map((module) => module.code);
-    const moduleCodes = complete ? validCodes : [...new Set(requested)];
+    const requestedCodes = [...new Set(requested)];
+    const complete = body.complete === true || validCodes.every((code) => requestedCodes.includes(code));
+    const moduleCodes = complete ? validCodes : requestedCodes;
     if (!moduleCodes.length || moduleCodes.some((code) => !validCodes.includes(code as typeof validCodes[number]))) {
       return NextResponse.json({ error: "Select at least one valid Elevate module." }, { status: 400 });
     }
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
       INSERT INTO elevate_payfast_transactions
         (owner_user_id, merchant_payment_id, package_type, module_codes, initial_amount_zar, recurring_amount_zar, status, payer_email)
       VALUES
-        (${user.id}, ${paymentId}, ${complete ? "complete" : "individual"},
+        (${user.id}, ${paymentId}, ${complete ? "complete" : moduleCodes.length === 1 ? "individual" : "custom"},
          ${JSON.stringify(moduleCodes)}::jsonb, ${initialAmount}, ${monthlyAmount}, 'pending', ${user.email ?? null})
     `;
 
