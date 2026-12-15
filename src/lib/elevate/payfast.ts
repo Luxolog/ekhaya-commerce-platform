@@ -74,7 +74,7 @@ export function isPayFastSandboxIp(address: string) {
   return PAYFAST_SANDBOX_IP_RANGES.some(([network, prefix]) => {
     const base = ipv4ToNumber(network);
     if (base === null) return false;
-    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    const mask = (0xffffffff << (32 - prefix)) >>> 0;
     return ((ip & mask) >>> 0) === ((base & mask) >>> 0);
   });
 }
