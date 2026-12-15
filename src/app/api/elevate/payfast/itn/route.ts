@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { elevateDb } from "@/lib/elevate/db";
-import { validatePayFastITN, type PayFastFields } from "@/lib/elevate/payfast";
+import { isPayFastSandboxIp, validatePayFastITN, type PayFastFields } from "@/lib/elevate/payfast";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
+    const sourceIp = request.headers.get("x-real-ip")?.trim() ?? "";
+    if (!sourceIp || !isPayFastSandboxIp(sourceIp)) {
+      return new NextResponse("Untrusted PayFast notification source", { status: 403 });
+    }
     const form = await request.formData();
     const fields: PayFastFields = {};
     for (const [key, value] of form.entries()) {
@@ -14,6 +18,9 @@ export async function POST(request: NextRequest) {
     }
     if (!(await validatePayFastITN(fields))) {
       return new NextResponse("Invalid PayFast notification", { status: 400 });
+    }
+    if (fields.merchant_id !== process.env.PAYFAST_SANDBOX_MERCHANT_ID) {
+      return new NextResponse("PayFast merchant did not match", { status: 400 });
     }
 
     const sql = elevateDb();
@@ -101,12 +108,16 @@ export async function POST(request: NextRequest) {
 
     if (token && (paymentStatus === "COMPLETE" || paymentStatus === "FAILED" || paymentStatus === "CANCELLED")) {
       const subs = await sql`
-        SELECT id, owner_user_id, current_period_end
+        SELECT id, owner_user_id, current_period_end, monthly_amount_zar
         FROM elevate_subscriptions
         WHERE billing_provider = 'payfast_sandbox' AND provider_reference = ${token}
         LIMIT 1
       `;
       if (subs[0]) {
+        if (paymentStatus === "COMPLETE" &&
+            (!Number.isFinite(amountGross) || Math.abs(amountGross - Number(subs[0].monthly_amount_zar)) > 0.01)) {
+          return new NextResponse("Recurring payment amount did not match", { status: 400 });
+        }
         const eventType = paymentStatus === "COMPLETE"
           ? "payfast_sandbox_recurring_payment"
           : paymentStatus === "FAILED" ? "payfast_sandbox_recurring_failed" : "payfast_sandbox_recurring_cancelled";
