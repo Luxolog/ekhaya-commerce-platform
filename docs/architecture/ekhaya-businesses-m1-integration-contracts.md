@@ -162,7 +162,7 @@ Requirements:
 |---|---|---|
 | Control-plane physical placement | Existing `owner_portal` schema is inside the Price Checker Supabase project. | Confirm schema-level isolation and retain this placement, or document an approved alternative. No new project by default. |
 | Hub database authority | Hub configuration points to `rlylfwvxxdxzmicxjbiy`; `bbhuplohlpxhyqvoiwel` has a divergent Hub-like schema. | Treat configured project as authoritative; keep the other project untouched until its purpose is established. |
-| Elevate canonical code owner | Standalone Elevate repository and legacy Elevate implementation in Price Checker/Owner Portal repo both exist. | Select one canonical product implementation and define the other repository's compatibility/owner-portal responsibilities. |
+| Elevate canonical code owner | Standalone Elevate repository and legacy Elevate implementation in Price Checker/Owner Portal repo both exist. | **ACCEPTED:** `Luxolog/ekhaya-elevate` is the canonical Elevate application repository. The Elevate components in `Luxolog/ekhaya-commerce-platform` are limited to the existing Owner Portal integration, oversight/reporting, and compatibility responsibilities. They must not become a second standalone Elevate product implementation. |
 | POS role and loyalty model | Main POS schema is single-owner; draft PR #23 has staff/cashier and customer loyalty structures on isolated preview. | Review PR #23 and its tests as the candidate implementation; exclude unapproved staff-reward scope. |
 | Hub booking model | Configured Hub database uses `service_bookings`, `service_booking_hours` and `service_booking_blackouts`; the duplicate project has a different service/staff catalogue model. | Define the reusable Hub service catalogue and staff-availability contract against the authoritative Hub database. |
 
@@ -189,4 +189,14 @@ This draft does not:
 - [ ] Approve loyalty, discounts, receipts and notification ownership/contracts.
 - [ ] Record unresolved dependencies, test environments and rollback plans.
 
-**M1 status: Draft prepared; not accepted. M2 implementation remains gated on these architecture decisions and the required migration approvals.**
+### Accepted M1 decision — Elevate ownership
+
+On 16 December 2026, the owner confirmed:
+
+- `Luxolog/ekhaya-elevate` is the canonical application repository for Ekhaya Elevate.
+- `Luxolog/ekhaya-commerce-platform` retains only the existing Owner Portal integration, oversight/reporting and compatibility responsibilities for Elevate.
+- New standalone Elevate product features, business workflows and operational data changes belong in `Luxolog/ekhaya-elevate`, not in the Price Checker / Owner Portal repository.
+- Cross-repository integration must use the central business/workspace mapping and explicit server-side contracts; do not duplicate Elevate business logic or operational records.
+- This decision does not authorise merges, database migrations, secrets/configuration changes or deployments.
+
+**M1 status: Elevate ownership decision accepted; remaining M1 architecture decisions and M0 reconciliation evidence are still outstanding. M2 implementation remains gated on those decisions and the required migration approvals.**
