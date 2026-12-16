@@ -259,6 +259,8 @@ Elevate must not query Hub/POS databases directly from the browser. Use scoped s
 
 Price Checker owns search requests, provider calls, cached marketplace results, supplier comparisons and search history. The control plane owns the entitlement decision and subscription access state where that is already part of the central registry.
 
+Existing Price Checker schema already includes user-level `profiles`, `subscriptions`, `billing_plans`, `user_daily_usage`, `user_monthly_search_usage`, `user_free_search_usage`, `plan_search_allowances`, `search_credit_events`, `search_credit_allocations`, `api_usage_ledger` and `price_search_rate_limits`, as well as marketplace cache/history and refresh-queue structures. These existing objects remain Price Checker-owned. Do not replace them with a new central usage ledger. M1 must define how a central workspace entitlement is mapped to an existing Price Checker native user/subscription and how a single user's searches are attributed where that user belongs to multiple workspaces.
+
 Every billable search must:
 1. authenticate the user and resolve workspace;
 2. check active Price Checker entitlement and quota;
@@ -391,7 +393,7 @@ Known candidate migrations:
 
 - Is the `owner_portal` schema exposed through Data API configuration, and which schemas are exposed?
 - What are the actual Supabase backup/PITR and restore settings for the central/Price Checker project and Hub project?
-- What exact entitlement/subscription objects currently exist in `owner_portal` and Price Checker?
+- What exact entitlement/subscription objects currently exist in `owner_portal`, and how do existing Price Checker user-level subscriptions/allowances/credit ledgers map to workspace entitlements?
 - What is the exact Hub booking RPC overload and its full security/availability semantics in the configured project?
 - What are the full POS PR #23 migrations and acceptance test outcomes, including redemption, refunds and discount cases?
 - Which Elevate identity model is canonical in the development branch, and what migration/backfill is required to preserve legacy users/businesses?
