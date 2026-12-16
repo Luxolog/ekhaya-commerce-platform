@@ -103,3 +103,19 @@ Inspected migrations:
 ## 5. Evidence limits
 
 This pass did not execute anonymous HTTP/API requests, browser journeys, a live EFT order, a live PayFast transaction, or any write operation. The database evidence is a read-only catalog/privilege/function-definition inspection; source evidence is from the named repository branch. Runtime reachability and any deployment-specific consumers still require testing.
+
+
+## 6. Additional live EFT confirmation-path finding
+
+Read-only inspection of the private implementation behind `confirm_manual_eft_payment(uuid)` found:
+
+- It derives the actor from `auth.uid()` and checks store ownership or owner/admin/manager membership.
+- It requires the store's `storefront_appearance.eft_enabled` value to be true **and** a legacy account number at `settings.payment.eft.account_number`.
+- It requires a submitted proof-of-payment row, locks the order and proof rows, approves the proof, creates a succeeded manual transaction, commits reserved stock and marks the order paid.
+- It uses SECURITY DEFINER with fixed `search_path = public, private, pg_temp`; the public wrapper is executable by authenticated/service_role, not anon.
+
+The separate `confirm_store_eft_payment(uuid,uuid)` path checks a different EFT configuration condition: it requires an enabled row in `public.store_eft_settings`, verifies the owner/manager, locks the order and pending manual EFT transaction, checks amount equality, commits stock and marks the order paid.
+
+**New finding:** the live database contains two merchant EFT confirmation paths with different configuration sources and proof requirements. One depends on legacy JSON settings plus proof-of-payment; the other depends on `store_eft_settings` plus a pending manual transaction. This is a configuration/flow divergence risk. Do not consolidate or remove either path until deployed consumers, existing orders, proof records and intended customer journey are mapped.
+
+**Required follow-up:** inspect RLS/grants for `store_eft_settings`, `eft_payment_proofs` and `payment_transactions`; identify all callers of both confirmation RPCs; choose one canonical EFT order/payment lifecycle; create compatibility and data-preservation tests for existing orders/proofs before proposing a migration.
