@@ -85,3 +85,58 @@ Existing POS sales are business-scoped and include idempotency key, request hash
 
 ## 5. Evidence limits
 This pass used live read-only Supabase catalog/function inspection, Neon information_schema inspection and source/schema inventory. It did not execute browser journeys, anonymous API calls, test bookings, checkout/payment transactions, POS sales, data backfills or migrations. The findings are not a pilot-readiness sign-off.
+
+## 6. Elevate identity inventory — read-only aggregate result
+
+A follow-up read-only inventory was executed against both existing Elevate Neon branches:
+
+- Legacy main: br-ancient-mouse-bhvpmdlq.
+- Current development milestone-1-dev: br-soft-wind-bhdckhmu.
+
+The legacy branch contains the older elevate_users, businesses, elevate_business_profiles, business_profiles and subscriptions structures. The development branch contains users, auth_sessions, businesses, business_memberships, business_profiles and subscriptions.
+
+Aggregate counts returned zero for every inspected data category on both branches:
+
+| Metric | Legacy main | Development |
+|---|---:|---:|
+| Native users | 0 | 0 |
+| Businesses | 0 | 0 |
+| Legacy Elevate profiles | 0 | — |
+| Legacy profiles with Hub store reference | 0 | — |
+| Business memberships | — | 0 |
+| Business profiles | — | 0 |
+| Subscriptions | 0 | 0 |
+| Duplicate normalized emails | 0 | 0 |
+| Users with multiple businesses | — | 0 |
+| Businesses with multiple members | — | 0 |
+| Orphan memberships | — | 0 |
+| Businesses without memberships | — | 0 |
+| Legacy owner references without matching user | 0 | — |
+
+**Interpretation:** no existing Elevate customer/business rows were present in either inspected branch at the time of this query. This means there are no current row-level identity collisions to classify in these two branches. It does not prove that there are no users in other branches, external systems, auth providers or newer commits. The result is not permission to merge schemas or backfill mappings.
+
+**M1 decision:** retain both native schema histories. The development model is the candidate forward application model, but do not merge or migrate the legacy branch as part of central integration without an explicit, separately reviewed migration plan. Central mapping remains an additive contract. Preserve any Hub store-reference capability if legacy records are later discovered.
+
+## 7. POS PR #23 preview schema inventory — read-only result
+
+The isolated PR preview database bold-violet-98046572 / br-solitary-bird-bgkfdgci was rechecked. Its public base-table inventory includes:
+
+- Core POS: businesses, business_memberships, products, sales, sale_items, inventory_movements, invoice_counters.
+- Staff and shifts: staff_profiles, cashier_shifts.
+- Customer loyalty: loyalty_customers, loyalty_points_ledger, loyalty_settings.
+- Staff points: staff_points_ledger.
+- Additional preview structures: quotations, subscription_payments, owner_portal_api_nonces, plus Neon Auth and existing subscription/webhook tables.
+
+The production/default POS project remains a separate Neon project patient-fire-76916232; its inspected default branch does not contain the staff/shift/customer-loyalty tables above.
+
+**Interpretation:** the preview schema is materially ahead of the production schema, but table presence alone does not prove complete workflows or migration compatibility. PR #23 remains isolated and unmerged. The acceptance gaps already recorded remain: customer points redemption, refund/void reversal, complete configurable discount coverage, receipt end-to-end configuration, browser-authenticated checkout and cross-tenant role tests. Do not merge or apply preview migrations to production without the required review and approval.
+
+## 8. Updated M1 disposition
+
+- Elevate identity collision inventory for the two inspected branches: **Completed read-only; zero rows found**.
+- POS preview-vs-default schema inventory: **Completed read-only; schema delta confirmed**.
+- Hub EFT exposure, dual EFT configuration paths, public confirmation and booking travel mismatch: **Open remediation design and acceptance tests**.
+- Central four-product constraints and entitlement/mapping design: **Open proposal; no migration executed**.
+- Price Checker central entitlement bridge: **Open implementation contract; native ledger preserved**.
+
+M1 remains **In progress**, not accepted. M2 remains gated. No database writes, migrations, data backfills, merges or deployments were performed in this follow-up.
