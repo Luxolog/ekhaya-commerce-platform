@@ -413,3 +413,29 @@ Further commit-diff inspection recovered additional migration SQL and matched th
 This pass recovers seven further SQL source files and exact or name-based live-ledger matches, in addition to the historical filename corrections in Sections 19–20. Do not mechanically subtract seven from the earlier 92 unmatched count: some of these names were already counted among the 32 found by suffix, and the delivery-address/rate-limit/analytics/revenue source filenames may already have been present in the branch directory inventory. The authoritative unresolved count must be recalculated from a complete per-row register containing live version, live name, source path, commit SHA, blob SHA, and exact SQL content hash.
 
 The repository commit search is not exhaustive evidence of every historical commit or branch. A full 124-row register, including rows already matched, remains outstanding. No production database changes, migration repair/replay, merges or deployments were performed. M1 remains NOT accepted.
+
+
+
+## 22. Seventh-pass live function-definition comparison
+
+Read-only live catalog inspection on Hub project `rlylfwvxxdxzmicxjbiy` retrieved the deployed definitions and effective EXECUTE checks for five functions recovered from migration history.
+
+### 22.1 Source-to-live findings
+
+| Function | Live definition / ACL observation | Assessment |
+|---|---|---|
+| `consume_demo_login_attempt(text)` | SECURITY DEFINER, pinned empty search_path; not executable by anon/authenticated; executable by service_role. Live body includes stale-row cleanup (bounded to 100 rows) in addition to the 10-minute/10-attempt window observed in the recovered source patch. | Intended server-only boundary is evidenced. The cleanup addition indicates the deployed body may be a later revision than the first recovered patch; exact deployed SQL blob remains to be located. |
+| `sync_hub_store_analytics_property(uuid)` | SECURITY DEFINER, search_path public/pg_temp; not executable by anon/authenticated; executable by service_role. Live body synchronizes one property per store and selects verified primary custom domain, otherwise the Hub storefront URL. | Server-only execution boundary is evidenced. Review trigger caller and trusted service-side call paths; no direct browser access. |
+| `is_elevate_prospect_domain_verified(uuid,text)` | SECURITY DEFINER, search_path public/pg_temp; not executable by anon/authenticated; executable by service_role. | Live ACL agrees with the later source commit that revoked anon/authenticated and granted service_role. This closes the specific EXECUTE-grant discrepancy for this function. |
+| `record_property_analytics_event(jsonb)` | SECURITY DEFINER, search_path public/pg_temp; executable by anon and authenticated as well as service_role. Live body requires explicit consent, validates UUIDs/property key, origin and store path, limits event types, applies per-property rate limiting and deduplicates by event_id. | This is a deliberate public event-ingestion RPC rather than an internal server-only function. Retain as a separate public-facing security review item; validate origin parsing, payload bounds, abuse controls and event privacy. |
+| `owner_portal_revenue_summary()` | SECURITY DEFINER, search_path public/pg_temp; not executable by anon/authenticated; executable by service_role. Live body returns order counts and confirmed ZAR revenue only. | Live definition and ACL agree with recovered source and its service-role-only intent. |
+
+### 22.2 Security interpretation
+This live comparison narrows two important questions:
+- The later service-role-only grant for `is_elevate_prospect_domain_verified` is present in the live ACL.
+- The owner revenue summary is not directly browser-executable, while the analytics ingestion RPC is intentionally browser-callable and performs its own consent, property, origin, path, event-type and rate-limit checks.
+
+The live demo login rate-limit function includes bounded cleanup not visible in the first retrieved patch excerpt, so the deployed body is not yet proven byte-for-byte identical to the recovered commit version. Continue historical commit/path recovery and hash comparison rather than assuming semantic similarity is exact provenance.
+
+### 22.3 Remaining gap
+This is a targeted five-function comparison, not the required full 92-function SECURITY DEFINER review. It does not close the overall Hub RPC, trigger, grants, view or migration reconciliation. No function, grant, table, trigger or policy was changed. M1 remains NOT accepted.
