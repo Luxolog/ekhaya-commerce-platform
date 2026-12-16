@@ -475,3 +475,55 @@ The fetched diff for commit `e09b9139aa64bfb058f2b85fca15506f2882ea0a` contains 
 ### 23.6 Acceptance status
 
 This pass improves the source-history record and confirms the live ledger remains at 124 rows. It does not close the complete 124-row source register, exact SQL hash comparison, full live/source object diff, or full RPC/trigger/grant review. M1 remains NOT accepted. No production SQL, migration, data, policy, grant, branch merge or deployment was changed.
+
+
+
+## 24. Ninth-pass targeted live SECURITY DEFINER RPC and booking/checkout review
+
+### 24.1 Function exposure classification
+
+A fresh live catalog query enumerated SECURITY DEFINER functions in the Hub `public` and `private` schemas that have effective EXECUTE for anon or authenticated. It separated trigger-returning functions from callable RPC/helper functions so trigger invocation grants are not automatically described as public RPC exposure.
+
+Callable functions in this result include public booking submission/availability/origin, storefront checkout/order confirmation, free-plan enquiry, analytics ingestion, domain resolution, merchant payment/SMTP settings and payment confirmation functions. Five trigger-returning functions also had browser-role EXECUTE in the catalog. Trigger-returning functions are not ordinary client-callable RPCs; their trigger attachment and execution context must be reviewed separately. This pass is targeted and should not be used as a replacement for the full function inventory and ACL register.
+
+### 24.2 Booking RPC findings
+
+Live `public.create_public_service_booking` has two overloads:
+- The older 8-argument version is not executable by anon or authenticated.
+- The current 11-argument version is executable by anon and authenticated, uses `search_path = pg_catalog, public, private`, validates customer fields, published store/service, service duration and booking brand, requires an address and positive travel estimate when travel is enabled, adds a 15-minute travel buffer, snapshots the origin/address/estimate and rechecks the slot under an advisory transaction lock.
+
+The current booking submission function also rejects overlaps against existing bookings' travel windows. However, `get_public_service_booking_slots` currently filters candidate slots only against the booked service interval and blackout windows; it does not include the stored travel window in its availability query. As a result, a slot can be shown as available by the public slots RPC and then rejected by booking submission because of travel-window overlap. This is a confirmed read-only code-path inconsistency and a booking UX correctness defect to resolve in a later approved change.
+
+The public `get_public_service_booking_origin` RPC returns the configured `origin_address` for any published store slug when travel booking is configured. This may be required by the current client-side route-estimation flow, but it exposes the business's exact configured origin address to anonymous callers. Confirm that public disclosure is intentional; consider a privacy-preserving server-side distance estimate or a less precise public origin if it is not. No change was made.
+
+### 24.3 Checkout/payment RPC findings
+
+The current `public.place_storefront_order_v2` RPC is executable by anon and authenticated and:
+- validates delivery versus collection, delivery address, store fulfilment settings and selected payment method;
+- for delivery-quote orders, refuses payment selection until the merchant confirms the fee;
+- checks the configured payment secret row for the selected provider and currently accepts connection states `verified` **or** `not_tested`;
+- creates the order unpaid, snapshots fulfilment details and inserts order items;
+- decrements tracked product inventory and relies on the reservation trigger to create reservation records.
+
+The acceptance of `not_tested` provider credentials is a payment-readiness policy question: it permits checkout/order creation even when a merchant credential has not been tested. It does not prove that a payment will succeed or that the provider is correctly connected. The intended policy should be made explicit before changing it.
+
+`record_storefront_eft_order` is publicly executable but requires a matching published store, enabled EFT, an unpaid order with EFT selected, and then creates a pending manual transaction and extends reservation expiry. The authenticated payment-confirmation functions reviewed derive the actor from `auth.uid()`, verify store owner/manager membership, check transaction/order state, commit reservations and write audit/payment records. The older offline-payment RPC also blocks its use where the store's EFT proof workflow is enabled and rejects orders with online payment attempts.
+
+### 24.4 Credential retrieval boundary
+
+`get_store_payment_secret` and `get_store_smtp_settings` are authenticated-only SECURITY DEFINER functions. Both call `private.is_store_manager(p_store_id)` before returning credential material; the returned values are encrypted ciphertext/IV/authentication tag rather than plaintext secrets. This is a meaningful tenant authorization boundary, but the application-side encryption-key custody, decrypting service path and audit/rotation controls still need review. No credential values were queried.
+
+### 24.5 Public order confirmation
+
+`get_storefront_order_confirmation` is anon/authenticated executable and returns only order number, grand total, currency, payment status and status after matching order ID to the published store slug. It does not return customer details or line items in the inspected definition. The use of an unguessable order UUID is still important; the RPC does not itself require a customer verification token.
+
+### 24.6 Remediation queue — no changes applied
+
+Record these as review/remediation candidates for an approved implementation phase:
+1. Align public booking slot availability with travel-window conflict logic so displayed availability matches submission acceptance.
+2. Decide whether the configured booking origin address is intentionally public.
+3. Decide whether `not_tested` payment credentials should permit order creation or require verified provider readiness.
+4. Review public order-confirmation access and whether an additional customer possession/verification token is required.
+5. Complete the remaining SECURITY DEFINER body, caller, ACL, trigger and view review.
+
+No live function, grant, trigger, policy, table or data was changed. M1 remains NOT accepted.
