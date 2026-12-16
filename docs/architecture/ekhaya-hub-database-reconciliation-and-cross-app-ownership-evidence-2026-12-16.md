@@ -259,3 +259,51 @@ The four SECURITY DEFINER functions must be reviewed individually for safe `sear
 
 ### 16.3 Security acceptance rule
 Do not interpret “RLS enabled” as sufficient security evidence. M1 must retain a per-table policy/grant matrix, a per-function SECURITY DEFINER/EXECUTE/search_path review, and a per-view security-invoker/definer review for Hub and Central. For private-schema tables with RLS disabled, first verify whether the schema is exposed and what grants exist; then prepare least-privilege remediation with service-side compatibility tests. No production security remediation was applied during this audit.
+
+
+## 17. Third-pass Hub function, view, trigger and private-table ACL evidence
+
+Read-only catalog inspection was extended to function configuration, API-role EXECUTE privileges, view options and selected private-table grants.
+
+### 17.1 SECURITY DEFINER function configuration
+
+For application functions in Hub public and private schemas:
+- 92 SECURITY DEFINER functions were returned.
+- All 92 have an explicit function-level search_path setting; none in these two schemas were found without a pinned path.
+- 21 are executable by anon and 41 by authenticated (counts overlap).
+- EXECUTE privilege is not itself proof of exposure: schema USAGE, PostgREST exposure, argument validation and function-body authorization must also be evaluated. Internal trigger functions with API-role EXECUTE rights may have unnecessary privileges and should be assessed for revocation.
+- Functions using named paths such as public/private or pg_catalog/public/private require object-shadowing and schema-creation privilege review. A pinned path is necessary but not sufficient for SECURITY DEFINER safety.
+
+Classify every executable SECURITY DEFINER function by intended caller (public storefront, authenticated merchant, service-role worker, trigger-only, owner/admin), verify actor identity from trusted context rather than caller-supplied IDs, and compare EXECUTE grants to that classification. No grants were changed.
+
+### 17.2 Hub views
+
+The live Hub has eight ordinary views in public/private:
+- Seven have security_invoker=true.
+- public.storefront_eft_settings has no explicit security_invoker=true option and requires definer-context review.
+- All seven security-invoker views are SELECT-granted to anon and authenticated, except owner_portal_store_product_counts, which has neither role's SELECT privilege.
+- storefront_eft_settings is SELECT-granted to both anon and authenticated. Its definition returns bank name, account name, account number, branch code, account type and payment instructions for enabled EFT settings belonging to published stores.
+
+This may be intentional for a public storefront's EFT instructions, but it exposes bank-account details by design. Confirm every field is intended for public display, merchants are clearly warned, and the view's definer context cannot bypass an unintended row boundary. Do not remove or alter the view until the storefront EFT requirement is confirmed. This is an explicit M1 security/privacy acceptance item.
+
+### 17.3 Hub triggers
+
+The live Hub catalog returned 45 non-internal triggers across public/private. Selected critical workflow triggers include order payment/fulfilment event enqueue and notification queueing; order stock reservation and revenue-gate enforcement; PayFast transaction/order-state guard; product plan/image limit enforcement; store owner/status guard and account store-limit enforcement; and store-domain entitlement and analytics-property synchronization.
+
+The catalog confirms trigger presence, not end-to-end correctness. M1 still requires trigger-to-function source review and isolated regression tests for duplicate delivery, transaction rollback, status transitions, stock reservation/release, payment callbacks and tenant boundary enforcement.
+
+### 17.4 Hub private-table RLS and grants
+
+The direct catalog query reports RLS disabled on private.demo_login_rate_limits, private.demo_preview_tokens and private.demo_username_accounts; RLS enabled on private.demo_store_admins and private.storefront_enquiry_rate_limits. The three RLS-disabled demo tables have no direct SELECT or INSERT grants for anon or authenticated in the inspected ACL check. private.demo_store_admins also has no direct SELECT/INSERT grants for those roles.
+
+Therefore RLS-disabled does not currently establish direct browser-role table access. However, schema USAGE for private is granted to both API roles in the inspected database. Review exposed schema configuration, all table privileges (including UPDATE/DELETE/REFERENCES/TRIGGER), function EXECUTE rights and trusted server-side paths before closing this finding. Keep the RLS-disabled tables flagged until that full privilege review is complete.
+
+### 17.5 Central private-table grants
+
+For the three RLS-disabled Central/Price Checker tables (private.payment_webhook_events, private.billing_notification_queue, private.partner_support_search_usage), direct SELECT and INSERT grants to anon and authenticated were false. This reduces evidence of direct browser-role access but does not close the issue: inspect all privileges, schema exposure, SECURITY DEFINER call paths and service-role access before accepting the design.
+
+### 17.6 Updated security acceptance status
+
+The third pass narrows the RLS concern: the inspected private tables do not have direct browser-role SELECT/INSERT grants, while both projects grant API-role USAGE on the private schema. The remaining review must include complete ACLs and function/view-mediated access; do not state that these tables are publicly readable based solely on RLS being disabled.
+
+M1 remains NOT accepted. No live policy, grant, function, view, trigger or table was changed.
