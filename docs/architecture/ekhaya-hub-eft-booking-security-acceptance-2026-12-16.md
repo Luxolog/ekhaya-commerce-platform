@@ -46,3 +46,35 @@ For every case record environment/branch, migration revision, SQL/browser test c
 
 ## Exit criteria
 All privacy, tenant-isolation, payment idempotency and travel-integrity cases pass in isolation; deployed schema/function definitions match the tested revision; browser checkout and booking journeys pass; rollback is rehearsed. Until then Hub M1 remains open.
+
+
+## G. Gateway-based Instant EFT — PayFast and Paystack
+
+The confirmed product direction is PayFast and Paystack as gateway providers, with Instant EFT/Pay-by-Bank offered only where the merchant's provider account and EFT channel are approved and enabled. Static merchant bank details/manual proof-of-payment are a legacy compatibility path, not the assumed primary new checkout journey.
+
+### PayFast
+- Sandbox redirect and dummy-wallet payment must complete successfully.
+- Verify ITN authenticity, signature, merchant binding, amount, order/store binding and idempotency.
+- Test duplicate/concurrent ITNs, invalid signature, wrong amount/reference/merchant, failure-after-success and success-after-failure.
+- PayFast's official sandbox documentation says sandbox uses a dummy wallet and does not simulate the live payment-method selection experience. Mark real Instant EFT bank-selection as not tested by sandbox.
+- Live Instant EFT availability must be confirmed for the merchant account; PayFast describes Instant EFT as Aggregator-only.
+
+### Paystack
+- Use the South African Instant EFT channel through Ozow (`eft.provider=ozow`) where enabled.
+- Initiate charge server-side in ZAR; redirect to the returned provider URL.
+- Verify asynchronous webhook/transaction result before marking the order paid or committing stock.
+- Test webhook signature/authenticity, duplicate/replayed/delayed events, amount/currency/reference/store/order mismatch and concurrent callbacks.
+- Keep test and live keys/webhook URLs isolated. Test mode does not mean live EFT KYC approval.
+- If EFT is unavailable in test account pending approval, test the provider state machine using documented fixtures/mocks and record real EFT redirect as blocked, not passed.
+
+### Shared gateway invariants
+1. Customer return URL alone never marks an order paid.
+2. Provider/channel availability is server-enforced; tampered client payload cannot select a disabled/unapproved method.
+3. Each payment attempt binds provider, environment, merchant/store, amount, currency, order and unique reference.
+4. PayFast and Paystack adapters never share credentials or verification logic.
+5. Only verified provider notification/authoritative verification can commit stock.
+6. Provider failure/timeout/abandonment leaves a recoverable pending/failed attempt; retry must not duplicate orders or charges.
+7. Sandbox success is not live-money acceptance.
+
+### Compatibility with existing manual EFT
+Preserve existing manual EFT orders, proof records and confirmation history during migration. Do not drop either legacy confirmation RPC or static EFT settings until all callers and outstanding records are reconciled and a separate migration is approved. The public full-account-number view remains a security blocker and must be replaced with a deliberately scoped public interface or removed after consumer verification.
