@@ -68,3 +68,28 @@ M2 implementation remains blocked until M1 acceptance. No action in this update 
 - Hub: do not treat PR #38 CI as proof that the anonymous EFT account-number exposure is fixed in live DB; no production confirmation without read-only verification of the actual deployed view.
 - POS: do not treat preview-only staff/loyalty tables as production capability; PR #23 remains draft.
 - Price Checker: do not add central checks after native credit reservation; entitlement must be checked before any provider request or reservation.
+
+
+## Payment gateway decision update — 16 December 2026
+
+Owner direction confirmed: Hub checkout will use **PayFast and Paystack**, with Instant EFT/Pay-by-Bank enabled only where the merchant's provider channel is approved. Sandbox testing is acceptable and preferred while approvals are pending.
+
+New decision record:
+- `docs/architecture/ekhaya-hub-payfast-paystack-instant-eft-decision-2026-12-16.md`
+- Commit: `6b12c8beab45d7572e0a21e119aea279fd27ff60`
+
+Hub acceptance addendum updated:
+- `docs/architecture/ekhaya-hub-eft-booking-security-acceptance-2026-12-16.md`
+- Commit: `916bfdd328ab1ca4c1372fc561f9189db769d746`
+
+Provider documentation checked:
+- PayFast sandbox supports isolated dummy-wallet tests and ITNs, but does not simulate the live payment-method selection / Instant EFT bank-selection experience. PayFast describes its Instant EFT availability as Aggregator-only. (PayFast developer docs and Instant EFT product page.)
+- Paystack South African Instant EFT is via Ozow (`eft.provider=ozow`) and confirms asynchronously by webhook. Paystack states Instant EFT needs additional KYC approval; test mode and live mode are separate. (Paystack ZA Instant EFT, Pay with Bank and test-payment docs.)
+
+Implementation consequences:
+- PayFast and Paystack require separate provider adapters, credentials, environment settings, reference binding and webhook verification.
+- Customer return URL is never proof of payment.
+- Only verified provider callbacks/authoritative verification may mark paid and commit stock.
+- If Paystack test EFT is not exposed before KYC, test the state machine with documented fixtures/mocks and mark the real EFT redirect blocked—not passed.
+- Preserve legacy manual EFT orders and proofs until consumers and outstanding records are reconciled. Do not leave the anonymous full-account-number view exposed; it remains a security blocker.
+- No provider credentials, merchant settings, webhook URLs, database objects, checkout code, merges or deployments were changed in this update.
