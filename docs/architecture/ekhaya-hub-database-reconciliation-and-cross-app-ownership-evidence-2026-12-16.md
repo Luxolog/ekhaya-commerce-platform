@@ -117,3 +117,103 @@ Use central `business_id` and `workspace_id` as cross-app references, while pres
 
 ## 10. Change-control record
 This addendum is documentation only. No database changes, data backfills, account merges, sync jobs, schema migrations, PR merges, deployments, paid upgrades or secret changes were performed. M2 implementation remains blocked pending M1 acceptance and explicit owner approval for any operational change.
+
+
+## 11. Second-pass repository and live migration evidence
+
+### 11.1 Git branch relationship
+GitHub compare for `main` versus `architecture/ekhaya-central-platform` reports:
+- Status: `diverged`.
+- Architecture branch is 31 commits ahead of `main`.
+- Architecture branch is 189 commits behind `main`.
+- Merge base: `f7f06ae18559e96d6ddd67f301bd02041f15d9fc`.
+
+This is a substantial branch divergence, not a simple linear feature branch. Do not merge either direction or rebase/reset either branch as part of this audit.
+
+### 11.2 Exact migration-directory comparison
+The inspected migration directories contain:
+- `main`: 33 SQL migration files.
+- `architecture/ekhaya-central-platform`: 14 SQL migration files.
+- 10 files have identical names and identical blob SHAs.
+- 23 files exist only on `main`.
+- 4 files exist only on the architecture branch.
+- No same-named migration files with different blob content were found.
+
+Files only on `main`:
+- `20261130110000_storefront_orders_and_notification_queue.sql`
+- `20261130113000_capture_storefront_delivery_address.sql`
+- `20261130114000_remove_legacy_order_rpc_overload.sql`
+- `20261130150000_add_order_fulfillment_tracking.sql`
+- `20261130151000_preserve_tracking_on_status_update.sql`
+- `20261130160000_domain_status_constraints.sql`
+- `20261130180000_store_smtp_settings_secure_vault.sql`
+- `20261130183000_store_smtp_settings_secure_rpc_access.sql`
+- `20261130200000_payment_credentials_vault.sql`
+- `20261130210000_payfast_transaction_confirmation.sql`
+- `20261130220000_payfast_failed_notifications.sql`
+- `20261130230000_resolve_verified_store_domains.sql`
+- `20261201072654_restrict_merchant_credential_vault_rpcs.sql`
+- `20261201072914_retire_legacy_storefront_order_rpc.sql`
+- `20261213080000_demo_store_management.sql`
+- `20261213090000_elevate_prospect_conversion_intake.sql`
+- `20261213100000_elevate_prospect_secure_provisioning.sql`
+- `20261213103000_demo_username_claim_preview.sql`
+- `20261213110000_harden_demo_manager_permissions.sql`
+- `20261213120000_demo_username_login_rate_limit.sql`
+- `20261213130000_revoke_demo_preview_tokens.sql`
+- `20261213140000_unified_analytics_properties.sql`
+- `20261213150000_owner_portal_revenue_summary.sql`
+
+Files only on `architecture/ekhaya-central-platform`:
+- `20261130053000_secure_storefront_order_confirmation.sql`
+- `20261130070000_add_invoicing_and_order_events.sql`
+- `20261130071000_queue_order_emails_and_issue_invoices.sql`
+- `20261130072000_harden_order_event_trigger.sql`
+
+The four architecture-only files are not automatically obsolete: compare their SQL effects with the later `main` migrations and live function/trigger definitions before deciding whether their behavior was superseded, reimplemented or lost.
+
+### 11.3 Live migration ledger mismatch
+A read-only query of Hub's `supabase_migrations.schema_migrations` reports **124 applied migration records**, from `20261126192423` through `20261216000000`. The latest recorded migration is `preserve_service_booking_customer_address` (version `20261216000000`). The repository `main` migration directory contains only 33 files at the inspected ref.
+
+This is a major reconciliation gap. The live ledger includes later booking, Premium Touch seed/configuration and other migrations not present in the inspected 33-file directory listing. Some historical migrations may have been applied from a different source, a different repo state, or another migration path; that provenance has not yet been established.
+
+**Do not run Supabase db push, migration repair, reset, replay or schema diff apply.** First recover the complete 124-file migration source history and compare each version/name/content hash against the live ledger and repository refs. A ledger row is not a substitute for its SQL source.
+
+## 12. Central control-plane data readiness
+
+The existing `owner_portal` schema on `itxxnhcjjiynrmivexcb` contains 12 tables and all 12 report RLS enabled. The inspected row counts show:
+- `portal_profiles`: 1 row.
+- `portal_audit_events`: 1 row.
+- `portal_integrations`: 2 rows.
+- `business_products`: 5 rows.
+- `portal_account_links`: 0 rows.
+- `businesses`: 0 rows.
+- `business_workspaces`: 0 rows.
+- `workspace_members`: 0 rows.
+- `workspace_modules`: 0 rows.
+- `application_mappings`: 0 rows.
+
+This means the central catalogue and control-plane scaffolding exist, but no central business/workspace/membership/application mapping records were present in the inspected snapshot. Cross-application identity linkage and workspace authorization are therefore **not evidenced as operational** for Hub or POS. Do not infer that Hub merchant accounts are centrally linked, and do not auto-link by matching email.
+
+The inspected `portal_integrations.product_key` and `portal_account_links.product_key` checks currently allow only `ekhaya_hub` and `price_checker`, despite `business_products` containing `ekhaya_pos` and `ekhaya_elevate`. The existing M1 contract correctly identifies this as a compatibility gap to address only after M1 acceptance and approved migration planning.
+
+## 13. Additional Central/Price Checker RLS finding
+The live project `itxxnhcjjiynrmivexcb` reports RLS disabled on:
+- `private.payment_webhook_events`
+- `private.billing_notification_queue`
+- `private.partner_support_search_usage`
+
+Catalog inspection confirms `relrowsecurity=false` for all three. The Supabase table-inspection advisory classifies this as critical and warns of exposure through API roles. The `private` schema name alone does not prove that the schema is excluded from the Data API; schema exposure and grants still need direct verification.
+
+The owner_portal tables all report RLS enabled, but `force_rls=false`; policy definitions, schema exposure, grants and server-side access paths remain separate acceptance checks. Do not enable RLS on the three private tables without first inspecting their legitimate service-role consumers and designing policies or a server-only access boundary. No policy changes were made.
+
+## 14. Updated M1 blockers
+1. Recover and reconcile the source SQL for all 124 applied Hub migration-ledger entries; explain why only 33 migration files exist on `main`.
+2. Produce a complete object-level comparison of live Hub tables, columns, constraints, indexes, views, functions/RPCs, triggers, policies, grants and storage configuration against the recovered canonical source.
+3. Resolve the 31-ahead/189-behind branch divergence without merging, rebasing or rewriting either branch until a reviewed integration strategy exists.
+4. Determine the fate of the four architecture-only migrations by SQL effect comparison, not filename inference.
+5. Verify the three RLS-disabled private tables in the Central/Price Checker project and the three RLS-disabled private tables in Hub (`demo_login_rate_limits`, `demo_preview_tokens`, `demo_username_accounts`). The `private.demo_store_admins` table was reported RLS enabled in the direct catalog query, differing from an earlier tool advisory; use the direct catalog result as the current observation and investigate the advisory discrepancy.
+6. Populate no central business/workspace mappings until an approved, authenticated linking/provisioning flow and duplicate-account safeguards are implemented and tested.
+7. Resolve the POS single-location scope before any multi-branch integration design is promoted to implementation.
+
+M1 remains NOT accepted. This second-pass update is read-only evidence and design documentation only.
