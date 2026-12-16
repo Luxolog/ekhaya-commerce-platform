@@ -527,3 +527,57 @@ Record these as review/remediation candidates for an approved implementation pha
 5. Complete the remaining SECURITY DEFINER body, caller, ACL, trigger and view review.
 
 No live function, grant, trigger, policy, table or data was changed. M1 remains NOT accepted.
+
+
+
+## 25. Tenth-pass live object inventory and POS branch confirmation
+
+### 25.1 Hub live relation inventory
+
+Read-only catalog inspection on Hub project `rlylfwvxxdxzmicxjbiy` returned:
+- **48 public base tables**, all with RLS enabled; none has FORCE ROW LEVEL SECURITY.
+- **5 private base tables**, of which 2 have RLS enabled and 3 do not; none has FORCE ROW LEVEL SECURITY.
+- **8 public views** and no additional public/private materialized views or foreign tables in the inspected relation-kind count.
+- **51 public RLS policies**: 8 include the anon role, all 51 include authenticated, and 24 are write policies. No private-schema policies were returned in the policy inventory.
+
+The three private tables without RLS are `demo_login_rate_limits`, `demo_preview_tokens` and `demo_username_accounts`. Earlier direct privilege checks found no direct anon/authenticated SELECT or INSERT on these objects, but that does not replace a full ACL/default-privilege and SECURITY DEFINER call-path review.
+
+### 25.2 View security review reconfirmed
+
+Seven of eight public views are configured with `security_invoker=true`. `public.storefront_eft_settings` remains the exception:
+- `security_invoker=false`;
+- SELECT is granted to anon and authenticated;
+- its definition returns bank name, account name, account number, branch code, account type and payment instructions for enabled EFT settings on published stores.
+
+This is confirmed public exposure by the current view definition and effective table privilege. It may be intended to display merchant bank details to customers choosing EFT, but it is a deliberate data disclosure and requires explicit product/privacy acceptance. Do not change the view until that intended storefront behaviour is confirmed.
+
+### 25.3 Hub policy and table-security interpretation
+
+The inventory confirms RLS is enabled on every public base table, but RLS alone does not establish that policies are correct. The 51 policies still need a table-by-table tenant isolation review, including permissive/restrictive composition, role coverage, USING/WITH CHECK symmetry, membership-role correctness, and whether any SECURITY DEFINER helper creates an unintended bypass. FORCE RLS is not enabled on these tables, so owner/service-role execution contexts must be considered separately.
+
+### 25.4 POS Neon branch re-inspected
+
+Read-only Neon branch inspection confirms:
+- project `patient-fire-76916232`, database `ekhaya_pos`;
+- default branch `main`, branch ID `br-gentle-bar-bhcb7974`, PostgreSQL 17, state `ready`;
+- the business/operational schema includes `businesses`, `business_memberships`, `products`, `sales`, `sale_items`, `inventory_movements`, `invoice_counters`, `subscriptions`, `subscription_events` and `webhook_events`, alongside Neon Auth and migration tables;
+- existing uniqueness index `business_memberships_one_business_per_user_idx` enforces the current one-business-per-user membership model;
+- `sales_business_id_idempotency_key_key` and `inventory_movements_business_idempotency_unique` provide existing idempotency constraints in the POS operational domain.
+
+This confirms the current POS schema is business-scoped and has no evidenced multi-branch/location model in this catalog snapshot. A platform-wide business workspace model cannot simply assume POS already supports multiple branches or staff roles. The intended POS membership/branch scope remains a product decision before integration implementation.
+
+### 25.5 Central Supabase inspection access limitation
+
+A read-only attempt to inspect the Central/Price Checker Supabase project `itxxnhcjjiynrmivexcb` through the linked account returned a permission-denied response. No schema result was obtained in this pass. This is an access limitation, not evidence that the project is empty or missing objects. The prior verified Central findings remain limited to the already inspected `owner_portal` inventory and mappings documented earlier. The Central project inspection must be repeated once the connected account has read access.
+
+### 25.6 Current reconciliation boundary
+
+This pass provides a live Hub relation/security inventory and reconfirms the POS Neon structure. It still does not provide:
+- the complete 124-row migration-to-source/blob/hash register;
+- a complete source-vs-live table/column/default/constraint/index comparison;
+- the full per-policy tenant-isolation assessment;
+- complete trigger definitions and invocation graph;
+- full ACL/default-privilege and all SECURITY DEFINER body/caller review;
+- Central project schema reinspection and provenance resolution for the second Hub-shaped Supabase project.
+
+M1 remains NOT accepted. No production SQL, migration, data, policy, grant, branch merge or deployment was changed.
