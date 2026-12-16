@@ -404,3 +404,56 @@ Known candidate migrations:
 ## 18. M1 completion rule
 
 This design is not, by itself, proof of M1 completion. M1 remains `In progress` until the M0 evidence register is complete, open questions are resolved or explicitly deferred with owner/risk, all required contracts are internally consistent, and the acceptance matrix records actual evidence. M2 may be prepared but no database writes or implementation migrations may start without separate approval.
+
+
+### 16.1 Exact Owner Portal application-key constraint migration specification (not executed)
+
+Read-only catalog inspection confirmed these exact constraint names and current definitions:
+- `portal_account_links_product_key_check` on `owner_portal.portal_account_links`: allows `ekhaya_hub`, `price_checker`.
+- `portal_integrations_product_key_check` on `owner_portal.portal_integrations`: allows `ekhaya_hub`, `price_checker`.
+
+The `owner_portal.business_products` catalogue already contains `ekhaya_hub`, `ekhaya_pos`, `ekhaya_elevate`, `price_checker` and `ekhaya_businesses`. The proposed forward change is limited to expanding the two CHECK constraints; do not rename product keys or alter existing rows.
+
+Proposed forward SQL for a separately approved migration:
+
+```sql
+ALTER TABLE owner_portal.portal_account_links
+  DROP CONSTRAINT portal_account_links_product_key_check;
+ALTER TABLE owner_portal.portal_account_links
+  ADD CONSTRAINT portal_account_links_product_key_check
+  CHECK (product_key = ANY (ARRAY[
+    'ekhaya_hub'::text,
+    'ekhaya_pos'::text,
+    'ekhaya_elevate'::text,
+    'price_checker'::text
+  ]));
+
+ALTER TABLE owner_portal.portal_integrations
+  DROP CONSTRAINT portal_integrations_product_key_check;
+ALTER TABLE owner_portal.portal_integrations
+  ADD CONSTRAINT portal_integrations_product_key_check
+  CHECK (product_key = ANY (ARRAY[
+    'ekhaya_hub'::text,
+    'ekhaya_pos'::text,
+    'ekhaya_elevate'::text,
+    'price_checker'::text
+  ]));
+```
+
+Preflight:
+- Confirm both exact constraints still exist with the definitions above.
+- Confirm no unexpected product_key values exist in either table.
+- Confirm the business_products catalogue contains all four target app keys.
+- Confirm there are no pending code paths that still expect only two products.
+
+Post-validation:
+- Read `pg_get_constraintdef` for both constraints and confirm all four keys are permitted.
+- Attempt inserts for each app key only in a disposable isolated test database, never production.
+- Confirm current Hub/Price Checker rows remain unchanged.
+- Confirm POS/Elevate link records still require proof verification and active status.
+
+Rollback:
+- Only revert the two CHECK constraints to the original two-key set if there are no POS/Elevate rows in either affected table. If such rows exist, rollback must first retire/remove them through an approved, audited workflow; never force a constraint rollback that strands active account links or integrations.
+- This change does not create a central entitlement table, invitation tokens or any application mappings.
+
+No migration has been applied.
