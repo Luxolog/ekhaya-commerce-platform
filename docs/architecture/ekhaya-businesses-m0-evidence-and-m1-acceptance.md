@@ -30,7 +30,7 @@ Repository default branch names and complete commit inventories for all reposito
 - Account-link and portal-integration product-key constraints did not permit POS and Elevate values at inspection time.
 - Core registry tables had no direct row policies. The intended access pattern must therefore be server-mediated and must be proven.
 - Four SECURITY DEFINER registry functions were observed as service_role-only, with active owner-profile checks and actor ID arguments. Caller identity must be derived from trusted session context, not caller-controlled input.
-- Price Checker operational data remains in `public`, logically separate from `owner_portal`.
+- Price Checker operational data remains in `public`, logically separate from `owner_portal`. Further table inventory identified `profiles`, `subscriptions`, `billing_plans`, `user_daily_usage`, `user_monthly_search_usage`, `user_free_search_usage`, `plan_search_allowances`, `search_credit_events`, `search_credit_allocations`, `api_usage_ledger`, `price_search_rate_limits`, marketplace cache/history and provider refresh queue tables. These are existing Price Checker operational/usage foundations; the central entitlement contract must bridge to them rather than replace them.
 
 ### Status
 - Registry schema foundation: **Partial**.
@@ -39,7 +39,7 @@ Repository default branch names and complete commit inventories for all reposito
 - Tenant-isolation acceptance: **Unverified**.
 - Project Data API exposure and schema exposure configuration: **Unverified**.
 - Backup/PITR/restore evidence: **Unverified**.
-- Price Checker usage/entitlement reconciliation against central access: **Unverified**.
+- Price Checker has existing user-level subscription, plan, daily/monthly usage and search-credit ledger structures: **Working as schema inventory only**. Cross-workspace entitlement mapping and server-side quota enforcement against central identity: **Unverified**.
 
 ## 3. Hub
 
@@ -136,7 +136,7 @@ This is recorded as a scope gap only. Master v1.2 says not to add new industries
 | 5 | Application mapping spec | Drafted | Verify cardinality and exact existing mapping columns/constraints. |
 | 6 | Hub/POS product and stock event contract | Drafted | Verify native SKU/branch structures and reservation requirements. |
 | 7 | Elevate reporting contract | Drafted | Verify actual source API and metric availability. |
-| 8 | Price Checker entitlement/usage contract | Drafted | Inspect current quota tables, RPCs and plan linkage. |
+| 8 | Price Checker entitlement/usage contract | Drafted | Preserve existing user-level plan/usage/credit ledger; inspect exact RPCs and define central workspace-to-native-user entitlement bridge. |
 | 9 | Booking/service contract | Drafted | Inspect full RPC definitions and staff/service requirements. |
 | 10 | Loyalty ledger contract | Drafted | Review PR #23 complete migrations; redemption/refund remain unproven. |
 | 11 | Discount rules contract | Drafted | No complete rule engine evidenced; define schema/API and calculation tests. |
