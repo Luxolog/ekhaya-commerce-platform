@@ -439,3 +439,39 @@ The live demo login rate-limit function includes bounded cleanup not visible in 
 
 ### 22.3 Remaining gap
 This is a targeted five-function comparison, not the required full 92-function SECURITY DEFINER review. It does not close the overall Hub RPC, trigger, grants, view or migration reconciliation. No function, grant, table, trigger or policy was changed. M1 remains NOT accepted.
+
+
+
+## 23. Eighth-pass live ledger refresh and early checkout source recovery
+
+### 23.1 Live migration ledger refreshed
+
+A fresh read-only query of `supabase_migrations.schema_migrations` on Hub project `rlylfwvxxdxzmicxjbiy` again returned **124 applied migration rows**, ordered from `20261126192423_initial_ecommerce_platform_schema` through `20261216000000_preserve_service_booking_customer_address`. The ledger includes the full December 15 service-booking sequence and the December 16 customer-address preservation migration. This refresh confirms the ledger count and current endpoint at the time of this pass; it does not itself map all 124 rows to source SQL blobs.
+
+### 23.2 Early storefront order/notification SQL recovered
+
+Direct inspection of commit `d2fdfdc26d18a6f263c174ceea42b4587cc6e625` recovered a 188-line migration patch titled **Add reproducible storefront order and notification migration**. Its SQL:
+- creates a deduplication index for notification queue entries;
+- defines a public `place_storefront_order` SECURITY DEFINER RPC callable by anon and authenticated;
+- validates customer email, cart size, duplicate products, product ownership/publication and quantity;
+- creates/updates the customer and creates an order with payment status `unpaid`;
+- decrements tracked product inventory at order placement when backorders are not allowed;
+- queues customer and merchant email notifications through an after-insert trigger.
+
+The commit's recovered SQL explicitly states that payment is not collected by that function and new orders remain unpaid. This is historical source evidence, not a claim that this exact RPC remains deployed. Later live ledger entries include secure checkout/order-placement, payment state guards, stock reservations, fulfilment dispatch and payment confirmation migrations. The current deployed checkout flow must be assessed from the final live RPC definitions and trigger chain, not inferred from this early migration.
+
+### 23.3 Delivery-address source and checkout fee boundary
+
+Commit `f5c131c1a54b8d96f2a6928c3c3f38eb36785f66` recovers the later `place_storefront_order` overload that accepts a shipping-address JSON object and stores it on the order. The SQL validates required address fields but explicitly leaves shipping-fee calculation outside that migration; the comment says the merchant confirms delivery charges separately. The corresponding live ledger row is `20261130103805_capture_storefront_shipping_address`, while the repository source filename is timestamped `20261130113000`. The function body and exact applied SQL hash are not yet proven identical.
+
+### 23.4 Theme entitlement source alignment
+
+The live ledger row `20261126194134_add_storefront_theme_entitlements` has a matching current migration path `supabase/migrations/20261126194134_add_storefront_theme_entitlements.sql` on Hub `main`. The file blob SHA is `e8bc43ef307acbac45300879c6765a222a3e0078`; the same blob SHA is present on the older `architecture/ekhaya-central-platform` branch. A historical earlier-timestamp theme migration was removed, as documented in Section 20.3. This establishes current branch blob identity and name/version alignment, but a production SQL hash comparison against the applied ledger is not available from the migration ledger table alone.
+
+### 23.5 Payment-vault commit limitation
+
+The fetched diff for commit `e09b9139aa64bfb058f2b85fca15506f2882ea0a` contains only a one-line SQL comment about encrypted merchant payment credentials. It does not establish a complete vault schema or implementation. Do not cite this commit as proof that the credential vault was implemented; continue from the current migration file, live catalog and provider vault metadata.
+
+### 23.6 Acceptance status
+
+This pass improves the source-history record and confirms the live ledger remains at 124 rows. It does not close the complete 124-row source register, exact SQL hash comparison, full live/source object diff, or full RPC/trigger/grant review. M1 remains NOT accepted. No production SQL, migration, data, policy, grant, branch merge or deployment was changed.
