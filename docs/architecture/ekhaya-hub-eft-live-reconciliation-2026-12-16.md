@@ -119,3 +119,15 @@ The separate `confirm_store_eft_payment(uuid,uuid)` path checks a different EFT 
 **New finding:** the live database contains two merchant EFT confirmation paths with different configuration sources and proof requirements. One depends on legacy JSON settings plus proof-of-payment; the other depends on `store_eft_settings` plus a pending manual transaction. This is a configuration/flow divergence risk. Do not consolidate or remove either path until deployed consumers, existing orders, proof records and intended customer journey are mapped.
 
 **Required follow-up:** inspect RLS/grants for `store_eft_settings`, `eft_payment_proofs` and `payment_transactions`; identify all callers of both confirmation RPCs; choose one canonical EFT order/payment lifecycle; create compatibility and data-preservation tests for existing orders/proofs before proposing a migration.
+
+
+## 7. Underlying EFT table access and RLS evidence
+
+Live read-only catalog checks confirmed RLS is enabled on `store_eft_settings`, `eft_payment_proofs` and `payment_transactions`; FORCE ROW LEVEL SECURITY is not enabled on these tables.
+
+- `store_eft_settings`: anon has no direct SELECT/INSERT; authenticated has SELECT and INSERT privileges, constrained by policies for store managers (read policy uses `private.is_store_manager(store_id)`; insert policy uses the same manager check). Authenticated UPDATE is policy-scoped to store managers.
+- `eft_payment_proofs`: anon and authenticated have no direct SELECT/INSERT table privileges in the inspected grants.
+- `payment_transactions`: anon has no direct SELECT/INSERT; authenticated has SELECT privilege with a policy scoped to `private.is_store_member(store_id)`; no authenticated INSERT privilege was observed.
+- The earlier public view is a distinct bypass surface: its SELECT is effective for anon/authenticated/service_role even though the underlying EFT settings table itself is not directly readable by anon.
+
+**Disposition:** underlying RLS is a positive control, but it does not neutralise the public SECURITY DEFINER view. Preserve the manager-scoped policies; test the view independently and replace its public surface with a scoped interface before removing the existing view.
