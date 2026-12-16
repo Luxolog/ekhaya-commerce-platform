@@ -16,31 +16,52 @@ This record captures the owner's instruction to proceed with the recommendations
 | Loyalty | Keep Hub and POS loyalty ledgers separate for v1 | No shared wallet, cross-channel balance, or implied cross-app redemption. |
 | Notifications | Reuse existing approved SMTP and WhatsApp provider arrangements only | No new paid provider, sender, account, or subscription. Do not change credentials or configuration without explicit approval. If existing provider details are unavailable or delivery is not verified, mark notifications as unverified and do not claim delivery. |
 
-## 2. Required technical follow-through
+## 2. Execution evidence captured
 
-### M1 contract
-- Record POS owner-only pilot as the first-release access boundary.
-- Keep the central identity model multi-business and multi-member capable, while native POS access remains owner-only for the pilot.
-- Keep branch/location as a future extension, not a current implementation requirement.
-- Keep loyalty app-scoped.
-- Require privacy-preserving booking-origin and EFT disclosure.
-- Treat provider status `not_tested` as ineligible for online payment checkout.
-- Keep notification provider reuse conditional on verified existing configuration and delivery.
+### POS production Neon — verified read-only
+Project: `patient-fire-76916232`; database: `ekhaya_pos`; branch: `br-gentle-bar-bhcb7974` (`main`).
 
-### M0/M1 verification tasks
-1. Restore authorized read-only access to the canonical Central Supabase project and verify the live `owner_portal` schema, RLS policies, grants, constraints and application registry. The last attempted read was denied; no workaround or account change is authorised.
+- Production table inventory contains `businesses`, `business_memberships`, `auth_user`, `auth_session`, `sales`, `products`, `sale_items` and `inventory_movements`.
+- `business_memberships_one_business_per_user_idx` is a unique index on `user_id`: a user cannot currently belong to multiple POS businesses.
+- `business_memberships_role_check` enforces `role = 'owner'`; no manager/cashier role is accepted by this production constraint.
+- `businesses.owner_user_id` is required. Membership also references a user ID and business ID.
+- `sales` has a unique `(business_id, idempotency_key)` constraint, and inventory movements have a business/idempotency uniqueness index.
+- No branch/location table appeared in the inspected production table inventory.
+
+**Conclusion:** The accepted one-business, one-location, owner-only POS pilot matches the inspected production schema constraints. This is meaningful database evidence, but not a complete application authorization audit: API route guards, session validation and all write paths still require code review and authenticated negative tests. No POS production writes were made.
+
+### Hub — PR descriptions reviewed, implementation not yet verified
+The Hub repository's open PR descriptions report:
+- Checkout work for collection/delivery, unpaid delivery quotes, PayFast/EFT selection, reservation handling, payment-confirmed fulfilment and existing SMTP notifications.
+- Merchant profile/checkout work that explicitly states its branch is draft, no production migration/deployment was performed, and RLS/grants, payment sandbox and email tests remain required.
+- A separate collection/delivery checkout PR says its migration must be applied before end-to-end use and calls for integration tests.
+
+These are PR-authored claims, not proof that the code is merged, deployed or safe in production. The PRs remain unmerged. In particular, the public EFT disclosure, booking-origin disclosure, slot/travel parity and `not_tested` provider behaviour still need exact source-code and live RPC review before a remediation change can be safely prepared.
+
+### Central Supabase — blocked
+Canonical project: `itxxnhcjjiynrmivexcb`. The connected Supabase account returned a permission error on the read-only SQL attempt. The live `owner_portal` schema, policies, grants, constraints and application registry therefore remain unverified in this execution. No account or permission changes were attempted.
+
+### Repository and CI evidence
+Branch discovery succeeded for the canonical Hub, POS, Elevate and central repositories. Commit detail and CI status calls returned GitHub API 404 responses for the queried commit references. Do not interpret this as passing CI. Fresh exact branch-head and PR-head references plus status checks remain required.
+
+### Notifications
+No provider settings or secrets were inspected or changed. Existing SMTP/WhatsApp provider configuration and delivery receipts remain unverified. No delivery claim is made.
+
+## 3. Required technical follow-through
+
+1. Restore authorized read-only access to the canonical Central Supabase project and verify the live `owner_portal` schema, RLS policies, grants, constraints and application registry. No workaround or account change is authorised.
 2. Inspect Hub's anonymous EFT and booking-origin RPC/view paths and produce a precise remediation specification, including order/customer authentication and travel-slot calculation parity.
 3. Verify Hub checkout provider status handling and define a fail-closed test matrix for `verified`, `not_tested`, `failed`, `revoked` and missing connections.
-4. Confirm POS owner-only access is enforced in the current production code/schema; do not rely on UI hiding.
+4. Complete POS application code review of session-to-membership checks and authenticated negative tests; database role constraints alone do not prove route-level enforcement.
 5. Verify current SMTP/WhatsApp configuration and delivery evidence without printing or exposing secrets. If provider status cannot be verified, report the gap.
-6. Capture current exact repository heads and CI status for the canonical repositories and active PRs before any integration implementation is proposed.
+6. Capture exact current branch heads, PR head SHAs and CI status for the canonical repositories before any integration implementation is proposed.
 
-## 3. M1 acceptance gate
+## 4. M1 acceptance gate
 
 M1 can be proposed for acceptance only when:
 - canonical identity, app mapping and entitlement constraints are verified against the live Central project;
 - native tenant boundaries are documented and tested;
-- POS owner-only pilot access is evidenced;
+- POS owner-only pilot access is evidenced at both database and application layers;
 - Hub booking travel availability matches booking submission validation;
 - public EFT and booking-origin disclosures are privacy-safe;
 - checkout blocks untested online payment providers;
