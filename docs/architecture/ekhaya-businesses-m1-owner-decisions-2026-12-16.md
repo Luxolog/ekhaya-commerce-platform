@@ -59,3 +59,25 @@ Branch discovery succeeded, but prior commit detail and CI calls returned 404 fo
 M1 can be proposed for acceptance only when central identity/app mapping/entitlements are verified; native tenant boundaries are tested; POS owner-only access is evidenced at DB and app layers; Hub booking travel availability matches submission validation; EFT and booking-origin disclosure is privacy-safe; untested payment providers are blocked; event signing/replay/idempotency/tenant validation are tested or have explicitly accepted residual risks; provider delivery claims are evidenced; and exact source commit/CI snapshots are recorded.
 
 Documentation acceptance does not equal production readiness. M2 implementation remains gated by explicit approval for code/schema changes. No database migration, deployment, merge, provider/secret/DNS change, or data movement is authorised by this record.
+
+
+## 5. Follow-up source review — 16 December 2026
+
+### Hub PR #38 — exact changed-file patches reviewed
+Repository `Luxolog/Ekhaya-ecommerce-`, PR #38, draft/unmerged. Changed-file list was retrieved and exact patches were inspected for PayFast start, PayFast ITN, checkout page/client and the two EFT/checkout hardening migrations.
+
+- PayFast start now requires an order in `unpaid` or `pending` state, requires `payment_method='payfast'`, and accepts a provider connection only when `connection_status='verified'` or the stored environment is `sandbox`. It reuses a pending transaction or recovers a concurrent insert. This is source-level evidence only; sandbox transaction acceptance remains unverified.
+- PayFast ITN now checks stored order existence, ZAR currency and transaction/order amount equality before its database confirmation RPC. It validates the callback source by resolving PayFast host IPv4 addresses and comparing against the request's `x-real-ip`; deployment proxy/header trust and real callback behaviour still require verification. It attempts customer email delivery after confirmation; this does not prove SMTP delivery.
+- Checkout page reads EFT settings from the public `storefront_eft_settings` view and selects configured payment methods. Checkout RPC source in PR #38's migration checks provider readiness and separately handles manual EFT.
+- **EFT privacy remains unresolved:** migration `20261215140000_harden_public_eft_view_and_indexes.sql` sets `security_invoker=true`, but grants `anon` column-level SELECT on the base EFT settings including bank name, account name, account number, branch code and payment instructions, and creates a public policy for enabled EFT settings on published stores. This still exposes merchant bank details to anonymous visitors. It does not satisfy the accepted rule that bank details are revealed only in a validated pending-EFT payment flow. Treat as a release blocker; design a safe order-bound disclosure path before approval.
+- Migration `20261215150000_revoke_legacy_checkout_and_trigger_rpc_grants.sql` revokes anon/authenticated access to the legacy checkout function and selected trigger helpers. It does not by itself prove the full RPC ACL set is safe.
+- No PR merge, migration application, deployment or live checkout test was performed.
+
+### POS repository boundary wording
+The current `development` README in `Luxolog/Ekhaya-POS` describes POS as a standalone application and explicitly says “It is not part of Ekhaya Hub.” It separately confirms Neon is isolated, server-side ownership checks are required, and signed read-only Owner Portal reporting endpoints are intended. Preserve the separate Neon operational database, but reconcile the product documentation and integration contract with the accepted Central Platform model: POS remains its own operational application/database while participating in the connected Ekhaya Businesses ecosystem. Do not collapse its database into Hub or imply that a read-only Owner Portal API provides full Hub/POS operational integration.
+
+### Follow-up status
+- Central Supabase read-only access was retried and again returned a permission error; no access changes attempted.
+- GitHub code search returned no indexed results for the queried Elevate/POS terms; no source paths or guards are inferred from empty search results.
+- Hub PR #38 exact changed-file list and selected patches are now confirmed; PR remains unmerged.
+- Elevate identity migration preflight remains blocked on exact source migration and auth-flow comparison, account-claim design, native-ID mapping, session handling, collision plan, backfill preview and rollback evidence.
