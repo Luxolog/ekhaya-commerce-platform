@@ -351,3 +351,18 @@ Additional Price Checker inventory confirmed existing user-level `profiles`, `su
 - M2: planning only; implementation and database changes remain gated.
 
 **M0 status: In progress. M1 status: In progress.** The design package is substantially drafted but cannot truthfully be marked Completed while central project isolation/backup evidence, full identity reconciliation, exact migration specifications, and required contract/tenant tests remain outstanding.
+
+
+## 14. Exact central schema reconciliation — 16 December 2026
+
+A subsequent verbose read-only inventory of the existing `owner_portal` tables confirmed:
+
+- `business_products` already contains `ekhaya_businesses`, `ekhaya_hub`, `ekhaya_pos`, `ekhaya_elevate` and `price_checker`. All four operational app product keys therefore exist in the catalogue; the control-plane product is additional.
+- `portal_integrations.product_key` and `portal_account_links.product_key` CHECK constraints currently permit only `ekhaya_hub` and `price_checker`. The exact future change is to expand both constraints to include `ekhaya_pos` and `ekhaya_elevate`, preserving current values.
+- `workspace_members` already contains the owner/admin/manager/staff/cashier/viewer role set and invited/active/disabled states. It does not contain invitation token or expiry fields in the inspected schema.
+- `businesses` and `business_workspaces` already contain onboarding/active/suspended/closed and provisioning/active/suspended/archived lifecycle states respectively.
+- `application_mappings` is keyed by `workspace_id` and `product_key`, with external tenant/workspace references. It does not contain a direct `business_id`; business identity is resolved through the workspace relationship.
+- `workspace_modules` is a module enablement/configuration table, not a complete app-level subscription entitlement ledger. No dedicated central entitlement/subscription table was found in the inspected `owner_portal` schema.
+- `user_id` in current Owner Portal relationships references Supabase Auth `auth.users.id`. Account linking to app-local user identities remains explicit and must not be based on email matching.
+
+The M1 detailed contract and evidence register have been updated to reflect these actual schema facts. No database change has been applied.
