@@ -233,3 +233,29 @@ This does not prove that the 92 missing migrations are absent from every branch,
 The complete 92-name unmatched set is recoverable from the live ledger query and must be retained in the reconciliation workpaper. The key consequence is unchanged: **do not repair, replay, reset or push migrations until the original SQL source for each applied migration has been recovered or its effect has been independently reconstructed and verified.**
 
 Also, the earlier migration-directory comparison remains valid as a filename/blob comparison (10 identical files, 23 main-only, 4 architecture-only). That comparison is separate from the ledger-name comparison and must not be conflated with it.
+
+
+## 16. Second-pass security catalog evidence
+
+### 16.1 Hub catalog summary
+Read-only PostgreSQL catalog queries on the live Hub project returned:
+- 51 RLS policies across `public` and `private`.
+- 92 SECURITY DEFINER functions across those schemas.
+- 8 ordinary views and no materialized views.
+- Three private tables with RLS disabled: `demo_login_rate_limits`, `demo_preview_tokens`, `demo_username_accounts`.
+- `private.demo_store_admins` reports RLS enabled in the direct `pg_class.relrowsecurity` query, contrary to the earlier table-list advisory. The direct catalog result is the latest observation; reconcile the discrepancy and inspect its policy/grant state.
+
+These aggregate counts do not prove policy correctness or SECURITY DEFINER safety. The 92 functions require per-function review of search_path pinning, caller/actor derivation, EXECUTE grants, ownership and privilege escalation paths. The eight views require invoker/definer and grant review. No function or policy was changed.
+
+### 16.2 Central control-plane catalog summary
+On `itxxnhcjjiynrmivexcb`:
+- The `owner_portal` schema has 4 RLS policies and 4 SECURITY DEFINER functions.
+- All 12 `owner_portal` tables have RLS enabled, but `force_rls=false`.
+- The four observed policies deny browser-role access to `portal_account_links`, `portal_audit_events` and `portal_integrations`; `portal_profiles` permits an authenticated user to read only their own profile.
+- No policies were returned for `businesses`, `business_workspaces`, `workspace_members`, `workspace_modules` or `application_mappings`. This is consistent with a server-mediated control-plane design, but it makes it essential to verify that all access occurs through trusted server functions with correct actor checks and narrow grants.
+- The same project has three private tables with RLS disabled as listed in Section 13.
+
+The four SECURITY DEFINER functions must be reviewed individually for safe `search_path`, minimal EXECUTE grants, verified actor derivation and controlled mutation scope. Existing M1 notes identify service_role-only grants and active owner-profile checks for the inspected functions, but those must be revalidated against current definitions and ACLs before acceptance.
+
+### 16.3 Security acceptance rule
+Do not interpret “RLS enabled” as sufficient security evidence. M1 must retain a per-table policy/grant matrix, a per-function SECURITY DEFINER/EXECUTE/search_path review, and a per-view security-invoker/definer review for Hub and Central. For private-schema tables with RLS disabled, first verify whether the schema is exposed and what grants exist; then prepare least-privilege remediation with service-side compatibility tests. No production security remediation was applied during this audit.
