@@ -236,7 +236,7 @@ The configured Hub database has:
 - public booking-slot/origin and booking-creation RPCs, with the extended public booking-creation overload accepting address and travel values;
 - store-level RLS policies for member/manager access, with public booking creation mediated through a `SECURITY DEFINER` RPC.
 
-It does **not** currently have the duplicate project's separate `store_services`, `store_service_staff`, `store_service_hours` or `store_service_staff_hours` tables. Therefore the configured Hub foundation is useful but incomplete for reusable service-led industries: service catalogue/duration, staff assignment and per-staff availability still need an agreed design. Do not silently treat the duplicate database's schema as deployed Hub functionality.
+It does **not** currently have the duplicate project's separate `store_services`, `store_service_staff`, `store_service_hours` or `store_service_staff_hours` tables. The current Hub booking RPC treats published products with `product_type` `service` or `booking` as service offerings and reads `duration_minutes` and `brand_code` from product metadata; this is a usable initial service catalogue pattern, but it is not yet a dedicated service/staff model. The extended public booking RPC records travel estimates and applies a 15-minute travel buffer when travel is enabled. Staff assignment and per-staff availability remain unimplemented in the configured schema and need an agreed reusable design. Do not silently treat the duplicate database's schema as deployed Hub functionality.
 
 Hub also has orders, invoices with transaction snapshots, notification queue, store SMTP settings and order email events. The current schema inventory does not show a customer-loyalty ledger or a configurable discount-rule engine; `orders.discount_total` is a transaction amount field, not proof of a rules engine. Email queue/configuration foundations exist, but live email delivery remains a separate acceptance test. No shared WhatsApp adapter or verified WhatsApp delivery has been evidenced.
 
@@ -257,6 +257,18 @@ The PR #23 CI workflow run for head `372a962cea2bd7d82ecfa5f63cc54af0b2d0042d` c
 The standalone Elevate Neon main branch currently contains both the original Elevate tables and a larger set of `elevate_*` operational tables for campaigns, contacts, content, analytics, AI usage, automation, tracking, integrations and audit. This is an existing operational data set and must be preserved.
 
 The Price Checker / Owner Portal PR #102 changes a broad set of `/elevate` pages and APIs in `Luxolog/ekhaya-commerce-platform`, in addition to Owner Portal integration panels and conversion/oversight endpoints. Following the accepted canonical-repository decision, that PR must not be merged wholesale as a second Elevate application. Retain only the clearly scoped Owner Portal integration, oversight/reporting and compatibility work; standalone Elevate product pages, business workflows and operational data remain in `Luxolog/ekhaya-elevate`. Any extraction or PR restructuring requires review and must not merge automatically.
+
+
+
+### 11.4 Elevate identity and business-record reconciliation
+
+Further inspection of Elevate's default Neon `main` branch found multiple existing identity/business structures:
+- `elevate_users` is a legacy application-local email/password identity table.
+- `businesses` and `business_profiles` form one business/profile model, with `business_profiles.business_id` referencing `businesses.id`.
+- `elevate_business_profiles` is a second profile model keyed uniquely by `owner_user_id`; it includes a nullable `store_id` whose schema comment explicitly identifies Hub's `public.stores.id` as the canonical Hub store reference.
+- The separate Elevate development branch `milestone-1-dev` contains the newer `users`, `auth_sessions`, `email_verification_tokens`, `password_reset_tokens` and `business_memberships` tables introduced by the standalone Elevate M1 work. Those tables are not present on default `main` at the time of inspection.
+
+This means Elevate's authentication and business identity are not yet a single reconciled model across its default and development branches. Before central linking, M1 must specify which identity model is canonical for the standalone app, how existing `elevate_users` and business/profile records are retained or linked, and how the Hub store reference maps to the central business/workspace without duplicating Hub-owned legal/contact data. Do not merge or apply the development-branch identity migrations to default `main` as part of this audit.
 
 ### 11.5 Evidence status and remaining gates
 
