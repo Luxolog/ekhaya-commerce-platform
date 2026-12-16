@@ -217,3 +217,19 @@ The owner_portal tables all report RLS enabled, but `force_rls=false`; policy de
 7. Resolve the POS single-location scope before any multi-branch integration design is promoted to implementation.
 
 M1 remains NOT accepted. This second-pass update is read-only evidence and design documentation only.
+
+
+## 15. Corrected migration-ledger name reconciliation
+A second pass compared the 124 live ledger rows to migration filenames by the migration **name suffix**, rather than requiring the repository filename timestamp to equal the live ledger version. This is the correct comparison because some repository migration filenames use timestamps that differ from the applied ledger version.
+
+Results across the union of the two inspected repository branches:
+- Live migration ledger rows: 124.
+- Distinct migration names found in either inspected branch by exact suffix: 32.
+- Live ledger names with no exact matching migration filename in either inspected branch: 92.
+- Duplicate migration names in the live ledger: none.
+
+This does not prove that the 92 missing migrations are absent from every branch, PR, archived source, or external migration bundle. It proves only that their exact migration names are not present in the two inspected migration directories. The 33-file `main` directory and 14-file architecture directory are insufficient on their own to reconstruct the full live migration history.
+
+The complete 92-name unmatched set is recoverable from the live ledger query and must be retained in the reconciliation workpaper. The key consequence is unchanged: **do not repair, replay, reset or push migrations until the original SQL source for each applied migration has been recovered or its effect has been independently reconstructed and verified.**
+
+Also, the earlier migration-directory comparison remains valid as a filename/blob comparison (10 identical files, 23 main-only, 4 architecture-only). That comparison is separate from the ledger-name comparison and must not be conflated with it.
