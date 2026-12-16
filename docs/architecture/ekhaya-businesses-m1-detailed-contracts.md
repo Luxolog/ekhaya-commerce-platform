@@ -457,3 +457,29 @@ Rollback:
 - This change does not create a central entitlement table, invitation tokens or any application mappings.
 
 No migration has been applied.
+
+
+### 16.2 Missing central entitlement and invitation structures — target specification
+
+The inspected schema does not contain a dedicated app subscription/entitlement table or single-use invitation-token table. `workspace_modules` is not a substitute for either.
+
+Proposed logical entitlement record (exact table name and DDL subject to final M1 acceptance):
+- `id` UUID primary key (`entitlement_id`).
+- `workspace_id` FK to `business_workspaces.id`.
+- `product_key` FK to `business_products.product_key`.
+- `plan_key` and optional `source_subscription_ref`.
+- `status`: `trialing`, `active`, `past_due`, `suspended`, `cancelled`, `expired`.
+- `starts_at`, `ends_at`, `grace_ends_at`.
+- `limits` and `features` as validated JSON configuration, not trusted client-supplied claims.
+- `created_at`, `updated_at`, `created_by`, and audit reference.
+- Unique active entitlement policy per (workspace_id, product_key) unless a documented multi-subscription model is approved.
+- Indexes on (workspace_id, product_key, status) and ends_at.
+- RLS enabled; no direct browser writes. Server-mediated reads/writes with actor and workspace checks.
+
+Proposed invitation record:
+- `id`, `workspace_id`, `invited_email`, `invited_role`, `token_hash` (never plaintext token), `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`, `created_by`, `created_at`.
+- Single-use token hash, expiry and email/identity proof enforced server-side.
+- Invitation acceptance creates/activates the corresponding `workspace_members` row; invitation token is consumed atomically.
+- Avoid duplicate active membership for same user/workspace.
+
+Before adding either structure, inspect whether an equivalent subscription/invitation capability exists in application code or another central table. If found, map/reuse it rather than create a duplicate. No DDL has been executed.
