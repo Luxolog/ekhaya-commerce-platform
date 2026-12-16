@@ -178,3 +178,79 @@ Read-only Neon inspection returned:
 This is evidence that no Neon snapshots or automatic schedules were returned by the inspected APIs at this time. It does not establish whether provider-level point-in-time recovery or another backup mechanism is available. Do not enable/change schedules or create/restore snapshots without a separately approved recovery plan and cost/retention review.
 
 **Updated recovery status:** Neon project snapshots and default-branch automatic schedules are not evidenced; provider PITR/restore capability remains to be checked. Supabase backup/PITR remains unverified.
+
+
+## 10. Application source audit — 16 December 2026
+
+This section records source-level inspection only. It does not establish runtime acceptance or replace live permission/SQL inspection.
+
+### 10.1 Hub public storefront and EFT view discrepancy
+
+Inspected:
+- `src/app/s/[slug]/page.tsx` reads only `storefront_stores`, `storefront_products`, `storefront_collections`, and `storefront_product_images` through the cookie-aware publishable-key server client.
+- Migration `20261126194535_secure_public_storefront_data.sql` defines those storefront views with `security_invoker = true`, explicitly limits the anonymous column grants on base tables, and filters the views to published stores/products/collections.
+- The migration inventory on the inspected `main` branch does not contain a definition for `storefront_eft_settings`.
+
+**Finding:** the inspected public storefront page does not consume `storefront_eft_settings`; the known SECURITY DEFINER view therefore appears to be database drift, another uninspected consumer, or a later migration not present in the inspected branch. This is not enough evidence to revoke it safely.
+
+**Required next step:** reconcile the live view definition and grants against the complete migration history and all deployed consumers. Until that is done, retain the EFT-view security blocker. Do not change or drop the view. Test the public EFT flow and confirm whether the full account number is intentionally public.
+
+### 10.2 Hub privileged payment path
+
+Inspected `src/app/api/payments/payfast/itn/route.ts`:
+- Uses the server-only Supabase admin client.
+- Looks up a payment transaction by provider and merchant payment reference.
+- Loads the merchant's encrypted credential fields and environment for that store.
+- Checks the configured merchant ID, validates the PayFast signature and performs PayFast server-side ITN validation.
+- Checks the gross amount against the stored transaction amount.
+- Delegates failed and completed payment state changes to database RPCs.
+
+**Positive controls observed:** transaction reference binding, merchant credential binding, signature validation, provider validation and amount comparison are present in source.
+
+**Open verification:** the source trusts `x-real-ip` for production PayFast source-range filtering; verify the hosting proxy overwrites this header and cannot be client-spoofed. Sandbox mode intentionally bypasses the source-IP allowlist, so sandbox credentials/environment must remain isolated. The RPC implementations must still be checked for transaction locking, replay/idempotency, store/order binding and one-time state transition. No live payment was run.
+
+### 10.3 Hub-to-Elevate prospect provisioning integration
+
+Inspected `src/app/api/integrations/elevate/prospects/route.ts`:
+- Uses a shared HMAC secret, timestamp window, UUID nonce, constant-time signature comparison and a nonce table to reject replayed requests.
+- Uses the admin client for prospect conversion lookup and provisioning.
+- Finds the Hub Auth user by paginating Auth users and comparing normalized email addresses; requires that account's email to be verified before calling `provision_elevate_prospect_store`.
+
+**Finding:** this is a signed, replay-protected integration, but the account match is still email-based. Verified email is a useful proof of mailbox control; it is not a durable cross-application identity mapping and does not resolve duplicate accounts or account relinking. It must not become the central platform's identity contract.
+
+**Required remediation design:** resolve a pre-established, verified application mapping tied to the canonical central `business_id`/`workspace_id` and native Hub user/store IDs. If no mapping exists, return an explicit linking/claim state rather than selecting a user solely by email. Preserve the current prospect conversion rows and Hub records; no backfill until duplicate and multi-account cases are classified.
+
+### 10.4 Elevate active development branch
+
+Inspected `milestone-1-foundation` (not the legacy `main` scaffold):
+- Authentication uses an opaque 32-byte session token, stores only its SHA-256 hash, checks expiry/revocation and active user status, and sets an HttpOnly, SameSite=Lax cookie scoped to `/elevate/`.
+- Registration validates input, hashes passwords with bcrypt, applies IP/email attempt limits, creates a verification token hash, and sends a verification email.
+- Login requires verified email and active account before creating a session.
+- Business onboarding obtains the user from the server session and transactionally creates the business, owner membership, profile, trial subscription and activity log.
+- Business records are created with app-local UUIDs. The inspected business onboarding payload does not accept a central `business_id` or `workspace_id`.
+
+**Finding:** the active branch has a materially more complete auth/onboarding foundation than `main`, but it remains an independent Elevate identity/business domain. No central identity/workspace binding is evidenced in the inspected onboarding route or schema. The session cookie path is appropriately scoped to `/elevate/`; verify reverse-proxy path routing and logout/revocation journeys in browser tests.
+
+**Required remediation design:** add an explicit immutable mapping contract between the central workspace/business and Elevate's native business ID and user/membership IDs. Keep Elevate's own profile, content, audit and subscription records in Neon. Central entitlements should gate app access; do not silently replace Elevate's native billing/subscription history without a separate commercial migration decision.
+
+### 10.5 Price Checker owner endpoint and tenancy
+
+The previously inspected Owner Portal Edge Function validates the bearer token against the central Supabase Auth endpoint, checks owner privileges from trusted `app_metadata`, and supplies the verified Auth `user.id` as the actor argument to the subscription-change RPC. This is a positive example of deriving actor identity from the verified session rather than request JSON.
+
+The inspected `src/lib/tenancy.ts` is a contract/type helper only; it explicitly states production must enforce tenant scope in database queries/RLS and must not rely on client-provided store IDs. It does not implement a Price Checker workspace entitlement bridge. The native Price Checker usage/credit ledger remains the consumption authority.
+
+**Finding:** Owner Portal actor authentication has positive source evidence; Price Checker central workspace entitlement enforcement and explicit native-user mapping are not evidenced by this helper. Do not mark entitlement integration complete based on the Owner Portal dashboard function.
+
+### 10.6 Source audit disposition and tests still required
+
+| Area | Source-level disposition | Required acceptance evidence |
+|---|---|---|
+| Hub storefront | Scoped public views and published-state filters observed | Anonymous published/unpublished/foreign-store regression tests |
+| Hub EFT | View not found in inspected branch migrations or storefront page consumer | Live view/grant/consumer reconciliation; public EFT visibility test |
+| Hub PayFast | Multiple verification controls observed | Spoofed proxy-header test; sandbox isolation; duplicate ITN and RPC concurrency tests |
+| Hub↔Elevate | HMAC and nonce replay protection observed; email-based account match remains | Verified central mapping and duplicate/multi-account tests |
+| Elevate auth | Strong session-token and verification foundations observed | Full registration, verify, login, logout, revoke, CSRF and cookie-path browser tests |
+| Elevate business | Transactional native onboarding observed; no central ID binding | Explicit workspace/business mapping and data-preservation tests |
+| Price Checker | Owner actor identity derived from verified token | Workspace entitlement deny/allow tests and verified native account-link tests |
+
+No code patch, SQL change, backfill, merge or deployment was made as part of this source audit.
