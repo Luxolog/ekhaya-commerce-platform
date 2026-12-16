@@ -167,3 +167,14 @@ No operational database writes, migrations, data backfills, secret/config change
 4. Inspect the Elevate canonical repo branches and identity schemas; prepare a preservation-first mapping plan.
 5. Inspect Price Checker entitlement enforcement paths and Hub server routes against this contract.
 6. Update the M0 evidence register with findings and evidence references before M1 sign-off.
+
+
+## 9. Additional recovery inspection — 16 December 2026
+
+Read-only Neon inspection returned:
+- POS project `patient-fire-76916232`: no project snapshots listed; default `main` branch `br-gentle-bar-bhcb7974` has an empty automatic snapshot schedule.
+- Elevate project `polished-sky-43270479`: no project snapshots listed; default `main` branch `br-ancient-mouse-bhvpmdlq` has an empty automatic snapshot schedule. Multiple development/acceptance branches exist, but these are not a substitute for a verified backup/restore policy.
+
+This is evidence that no Neon snapshots or automatic schedules were returned by the inspected APIs at this time. It does not establish whether provider-level point-in-time recovery or another backup mechanism is available. Do not enable/change schedules or create/restore snapshots without a separately approved recovery plan and cost/retention review.
+
+**Updated recovery status:** Neon project snapshots and default-branch automatic schedules are not evidenced; provider PITR/restore capability remains to be checked. Supabase backup/PITR remains unverified.
