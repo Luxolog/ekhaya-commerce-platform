@@ -385,3 +385,31 @@ Further direct inspection of migration-related commit diffs in `Luxolog/Ekhaya-e
 These findings improve the history/provenance record but do not yet close the 92-name unmatched set from Section 15. Some commits explain timestamp changes or removed/replaced files; others confirm source files whose names already match. No complete enumeration of every historical path, SQL blob SHA, and live ledger row has yet been produced. Do not reduce the unmatched count until each row is mapped with exact evidence.
 
 No database SQL was applied, no migration was repaired or replayed, and no branch was merged or rewritten. M1 remains NOT accepted.
+
+
+
+## 21. Sixth-pass recovery: additional exact SQL sources and applied ledger matches
+
+Further commit-diff inspection recovered additional migration SQL and matched the source names to rows in the live Hub migration ledger retrieved in this audit. These are source-history matches; the source files were not applied by this audit.
+
+| Live ledger version/name | Repository source path | Evidence commit | Reconciliation note |
+|---|---|---|---|
+| `20261126192423_initial_ecommerce_platform_schema` | `supabase/migrations/20261126192423_initial_ecommerce_platform_schema.sql` | `215a2e757c828e8042f5c044420a450beb561d84` | Exact version and name match; initial 452-line schema source recovered. |
+| `20261126193630_enforce_account_wide_product_quotas` | `supabase/migrations/20261126193630_enforce_account_wide_product_quotas.sql` | `9f5b721d02ac2e2c649af90531022d92e0df24cb` | Exact version/name match; trigger function enforces account-wide product/digital quotas. |
+| `20261130103805_capture_storefront_shipping_address` | `supabase/migrations/20261130113000_capture_storefront_delivery_address.sql` | `f5c131c1a54b8d96f2a6928c3c3f38eb36785f66` | Name match; repository timestamp differs from live ledger version. SQL extends checkout with delivery-address capture and explicitly leaves delivery fee confirmation separate. |
+| `20261130170000_free_merchant_onboarding` | `supabase/migrations/20261130170000_free_merchant_onboarding.sql` | `084d9183ec22167af67289ae6f0c2eeac41dffed` | Original SQL source recovered. Later removal commit is documented in Section 20.2; subsequent onboarding migrations and live definitions must be compared before deciding whether it is superseded. |
+| `20261213120911_demo_username_login_rate_limit` | `supabase/migrations/20261213120000_demo_username_login_rate_limit.sql` | `2d7916f8768e3f3182f2cb4f5146f9dc710a1c8a` | Name match; filename timestamp differs. Source stores a keyed identity digest and applies a 10-minute/10-attempt window. Function ACL and caller validation still require live comparison. |
+| `20261213120922_unified_analytics_properties` | `supabase/migrations/20261213140000_unified_analytics_properties.sql` | `22a37c923863a93ea19a2d8077be5e4042f93fc6` | Name match; filename timestamp differs. Source creates property registry and analytics event ingestion/synchronization. |
+| `20261213125346_owner_portal_revenue_summary` | `supabase/migrations/20261213150000_owner_portal_revenue_summary.sql` | `b5eb5bca6de1695989e24fbcd1c3da22ad2105a1` | Name match; source defines service-role-only owner revenue summary, with CI acceptance SQL for paid/pending/failed and ZAR-only revenue. |
+
+### 21.1 Important follow-up from the recovered sources
+- The free onboarding migration was originally added and later removed. Its SQL seeds/updates the Free plan, creates `handle_new_user()`, and provisions Free subscriptions for existing users without active/trialing subscriptions. The later live ledger includes `free_first_verified_store_onboarding` and `add_free_plan_tier`; their source SQL and current live trigger/function definitions must be compared before asserting semantic equivalence.
+- The storefront delivery-address migration source filename is timestamped `20261130113000`, while the live ledger version is `20261130103805`. This reinforces that a migration name match is not enough to prove the exact applied SQL blob. Recover the exact deployed file/blob from the commit that produced the ledger version, then compare SQL hashes.
+- The demo username login rate-limit migration source filename is timestamped `20261213120000`, while the live ledger version is `20261213120911`. The source commit establishes the SQL body but not by itself the exact deployed blob/version correspondence.
+- The analytics migration was subsequently amended by commit `f3753a7019bebc485ee85560bfa487a24f4c1c18` to revoke anon/authenticated execution of `is_elevate_prospect_domain_verified(uuid,text)` and grant execution to `service_role`. This is a security-relevant source revision that must be reconciled with the live function ACL.
+- The owner revenue migration is explicitly tested in CI for repeat application and ZAR-only confirmed revenue. CI source evidence does not substitute for production behavior validation.
+
+### 21.2 Recovery count and limitation
+This pass recovers seven further SQL source files and exact or name-based live-ledger matches, in addition to the historical filename corrections in Sections 19–20. Do not mechanically subtract seven from the earlier 92 unmatched count: some of these names were already counted among the 32 found by suffix, and the delivery-address/rate-limit/analytics/revenue source filenames may already have been present in the branch directory inventory. The authoritative unresolved count must be recalculated from a complete per-row register containing live version, live name, source path, commit SHA, blob SHA, and exact SQL content hash.
+
+The repository commit search is not exhaustive evidence of every historical commit or branch. A full 124-row register, including rows already matched, remains outstanding. No production database changes, migration repair/replay, merges or deployments were performed. M1 remains NOT accepted.
