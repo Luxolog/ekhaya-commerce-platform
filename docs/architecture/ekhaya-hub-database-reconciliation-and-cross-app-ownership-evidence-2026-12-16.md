@@ -326,3 +326,25 @@ The next recovery pass must inspect the actual commit patches and historical fil
 
 ### 18.4 Current acceptance position
 The security review is narrower than the initial RLS advisory suggested: direct browser-role SELECT/INSERT access to the checked private tables was not observed, and Central owner_portal functions are not browser-executable. The public EFT view remains a privacy review item; Hub has 21 anon-executable and 41 authenticated-executable SECURITY DEFINER functions requiring classification; Central and Hub still need complete grants, view and function-body review. M1 remains NOT accepted.
+
+
+## 19. Historical migration rename evidence recovered from Git commit diffs
+
+The migration-history search was followed by direct inspection of six historical commit diffs in Luxolog/Ekhaya-ecommerce-. This confirms that at least two migration files were deliberately removed under their original timestamp and re-added under corrected timestamps, with the SQL body preserved in the commit diffs:
+
+| Original removed path | Corrected added path | Evidence |
+|---|---|---|
+| supabase/migrations/20261126180000_harden_store_creation_and_billing.sql | supabase/migrations/20261126192444_harden_store_creation_and_billing.sql | Removal commit 2490c75a209050ca7ea821fffe8a44b2425ab76a; corrected add commit 894a106b42e5bf1d7f75aee9a542153031ad73bf |
+| supabase/migrations/20261126183000_store_asset_storage_bucket.sql | supabase/migrations/20261126192655_store_asset_storage_bucket.sql | Removal commit 0cd981de4f776f96d4717daa6437b5579eefdf99; corrected add commit 6b6d4ecd05323a3a9ad8c911e7f316266a9f8411 |
+
+A third migration was similarly removed and re-added under a corrected timestamp:
+
+| Original removed path | Corrected added path | Evidence |
+|---|---|---|
+| supabase/migrations/20261126190000_harden_private_security_functions.sql | supabase/migrations/20261126192742_harden_private_security_functions.sql | Removal commit 05692e64a3c65d4433fc8a1fa99c410d122ea03a; corrected add commit 93213c8d3b429817ff64a37fbbad932e0c04f1f7 |
+
+The inspected diffs show that the SQL bodies were carried forward under corrected filenames. This demonstrates why historical Git evidence must be considered when reconstructing provenance and why timestamps alone are not reliable identifiers. These three corrected migration files are present in the repository history and must not be counted as three independently applied schema changes merely because the earlier paths were deleted and corrected paths added. The live ledger's version/name mapping still needs direct matching for each row; this evidence does not resolve the remaining unmatched migration names.
+
+The security migration's SQL moves membership/auth helper functions into private, restricts schema/function privileges, and revises store-creation policy/function permissions. The storage migration creates the store-assets bucket and its public-read plus manager-write/update/delete policies. The hardened store creation migration changes store visibility and creation enforcement, and revokes direct authenticated writes to subscription/payment transaction tables. These are historical source contents, not a recommendation to replay them against the live database.
+
+No SQL was applied, no migration ledger row was repaired, and no repository branch was rewritten.
