@@ -307,3 +307,22 @@ For the three RLS-disabled Central/Price Checker tables (private.payment_webhook
 The third pass narrows the RLS concern: the inspected private tables do not have direct browser-role SELECT/INSERT grants, while both projects grant API-role USAGE on the private schema. The remaining review must include complete ACLs and function/view-mediated access; do not state that these tables are publicly readable based solely on RLS being disabled.
 
 M1 remains NOT accepted. No live policy, grant, function, view, trigger or table was changed.
+
+
+## 18. Fourth-pass ACL and migration-history discovery
+
+### 18.1 Schema and relation ACL interpretation
+A follow-up check confirmed that Hub grants schema USAGE on public and private to both anon and authenticated, while neither role has schema CREATE. For the five inspected private relations, the explicit relation ACL query returned no entries for anon, authenticated or PUBLIC. Combined with the earlier has_table_privilege checks, the three RLS-disabled demo tables do not currently have direct browser-role SELECT/INSERT access. The full review remains open because other privileges, default privileges, API schema exposure, SECURITY DEFINER functions and indirect access paths still need to be examined.
+
+The explicit ACL query reads stored relation ACL entries; an empty ACL is not proof that the object has no effective privileges in every context. Effective privilege checks are the stronger evidence for the roles tested. Do not infer service-role or owner access from these browser-role checks.
+
+### 18.2 Central SECURITY DEFINER review
+The four SECURITY DEFINER functions in owner_portal all have an explicit pinned search_path. None is directly executable by anon or authenticated according to has_function_privilege. This is consistent with a server-mediated control-plane mutation boundary. The function bodies still need to be reviewed for actor derivation, request idempotency, workspace membership checks, and privilege scope; their non-exposure to browser roles is not a substitute for those checks.
+
+### 18.3 Migration-source history search
+A GitHub commit-history search in Luxolog/Ekhaya-ecommerce- found migration-related commits, including explicit commits adding, renaming or removing initial migration files. This is useful provenance evidence: at least some apparent gaps may be explained by migration filename alignment, deletion/replacement or historical repository states. The search returned only a small subset of relevant history and does not recover the 92 unmatched SQL sources. No commit was cherry-picked, no branch was changed, and no migration was replayed.
+
+The next recovery pass must inspect the actual commit patches and historical file paths for migration add/rename/delete commits, then map each recovered SQL file to the live ledger by migration name and content hash. A commit message alone is not sufficient evidence of SQL content or applied effect.
+
+### 18.4 Current acceptance position
+The security review is narrower than the initial RLS advisory suggested: direct browser-role SELECT/INSERT access to the checked private tables was not observed, and Central owner_portal functions are not browser-executable. The public EFT view remains a privacy review item; Hub has 21 anon-executable and 41 authenticated-executable SECURITY DEFINER functions requiring classification; Central and Hub still need complete grants, view and function-body review. M1 remains NOT accepted.
