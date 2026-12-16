@@ -27,13 +27,13 @@
 |---|---|---|
 | `business_id` | `owner_portal.businesses.id` | Stable cross-application business identity. |
 | `workspace_id` | `owner_portal.business_workspaces.id` | Stable workspace identity and tenant boundary. |
-| `user_id` | Verified central identity subject | Stable person/account subject. Must be linked explicitly to each app's native identity. |
+| `user_id` | Supabase Auth `auth.users.id` referenced by `owner_portal.portal_profiles`, `businesses.created_by`, `workspace_members.user_id` and `portal_account_links.portal_user_id` | Current central identity subject. It is not a separately provisioned identity table. Each app-local identity must be linked explicitly to this verified Auth UUID. |
 | `membership_id` | `owner_portal.workspace_members.id` | User's membership in a workspace. |
-| `application_key` | `owner_portal.business_products.product_key` | One of `hub`, `pos`, `elevate`, `price_checker`. |
+| `application_key` | `owner_portal.business_products.product_key` | Existing canonical catalogue values are `ekhaya_hub`, `ekhaya_pos`, `ekhaya_elevate`, `price_checker`. `ekhaya_businesses` is the control-plane product, not one of the four operational apps. |
 | `application_mapping_id` | `owner_portal.application_mappings.id` | Mapping to an application-native business/workspace/store/account. |
-| `entitlement_id` | Control-plane entitlement record (existing table/field must be confirmed) | Grant of a product/plan/module capability to a workspace. |
+| `entitlement_id` | **Not present as a dedicated record in the inspected owner_portal schema** | Proposed future stable identifier for a workspace/application plan grant. Existing `workspace_modules` is module enablement, not a full subscription entitlement ledger. |
 
-**Important:** The current inspected catalogue uses product keys that need confirmation against the four required canonical keys. Do not assume the existing primary keys already equal these strings. Record the exact mapping in a migration spec before changing constraints or data.
+**Current schema facts:** `business_products` already contains `ekhaya_hub`, `ekhaya_pos`, `ekhaya_elevate`, `price_checker` and `ekhaya_businesses`. However, `portal_integrations.product_key` and `portal_account_links.product_key` currently allow only `ekhaya_hub` and `price_checker`. The exact compatibility change is therefore to expand those two CHECK constraints to allow `ekhaya_pos` and `ekhaya_elevate` while preserving existing values. No data migration is needed merely to add the permitted values, but any existing rows must be preflight-checked and the rollback must retain the old allowed values only after any POS/Elevate links are removed or retired. Do not change `business_products.product_key` primary keys.
 
 ### 2.2 Relationship cardinality
 
@@ -79,7 +79,7 @@ States: `invited`, `active`, `suspended`, `revoked`.
 
 ## 3. Application mapping contract
 
-Every mapping records:
+Every mapping records (the first seven fields are present in the inspected schema; verification metadata and audit linkage below are proposed additions or associated audit records, not current columns):
 - `application_mapping_id`
 - `business_id`
 - `workspace_id`
