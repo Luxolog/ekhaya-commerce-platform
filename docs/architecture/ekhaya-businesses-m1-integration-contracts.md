@@ -366,3 +366,18 @@ A subsequent verbose read-only inventory of the existing `owner_portal` tables c
 - `user_id` in current Owner Portal relationships references Supabase Auth `auth.users.id`. Account linking to app-local user identities remains explicit and must not be based on email matching.
 
 The M1 detailed contract and evidence register have been updated to reflect these actual schema facts. No database change has been applied.
+
+
+## 15. Current M1 package contents and acceptance state
+
+The current branch contains:
+- `docs/architecture/ekhaya-businesses-m0-evidence-and-m1-acceptance.md`
+- `docs/architecture/ekhaya-businesses-m1-detailed-contracts.md`
+
+The detailed contract now includes the exact existing Owner Portal product keys, the two current CHECK constraint names and a proposed forward/rollback specification to extend account links/integrations for POS and Elevate. It also records that a dedicated central entitlement table and invitation-token table were not present in the inspected schema and defines target logical specifications for review.
+
+**Outstanding M1 blockers remain:** central/Price Checker logical isolation and Data API exposure evidence; backup/PITR and restore evidence; final verification of repository API/auth implementations and the Hub database reference/access; Elevate identity transition design against full code/migration history; Price Checker native-user-to-workspace entitlement bridge; and non-production tenant, idempotency, invitation, entitlement and event contract tests. These are not represented as passed.
+
+A documentation commit's security-scanning workflow was observed in progress at the time of inspection. It is not counted as passed until a completed workflow result is retrieved.
+
+**Status remains M0 In progress / M1 In progress / M2 implementation not started.**
