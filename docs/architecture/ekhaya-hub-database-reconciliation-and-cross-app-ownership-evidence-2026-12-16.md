@@ -348,3 +348,40 @@ The inspected diffs show that the SQL bodies were carried forward under correcte
 The security migration's SQL moves membership/auth helper functions into private, restricts schema/function privileges, and revises store-creation policy/function permissions. The storage migration creates the store-assets bucket and its public-read plus manager-write/update/delete policies. The hardened store creation migration changes store visibility and creation enforcement, and revokes direct authenticated writes to subscription/payment transaction tables. These are historical source contents, not a recommendation to replay them against the live database.
 
 No SQL was applied, no migration ledger row was repaired, and no repository branch was rewritten.
+
+
+
+## 20. Fifth-pass migration history: version collisions, removed duplicate and theme alignment
+
+Further direct inspection of migration-related commit diffs in `Luxolog/Ekhaya-ecommerce-` recovered additional historical path changes:
+
+### 20.1 Demo username/preview migration version collision
+- Original path removed: `supabase/migrations/20261213100000_demo_username_claim_preview.sql`
+- Corrected path added: `supabase/migrations/20261213103000_demo_username_claim_preview.sql`
+- Removal commit: `8824e70e9fcaa8d0539c36069c493a3fd944970d`
+- Corrected add commit: `3a708d4d2631a61ef49ccf06ea71179288370222`
+- The removal patch contains the 199-line migration body; the corrected add patch reintroduces that body under the new version. It creates private demo username-account and preview-token records and the associated username resolution/claim and preview functionality. This is a filename/version collision correction, not evidence of two distinct applied schema changes.
+- The live Hub ledger records `20261213120901_demo_username_claim_preview`. The corrected repository filename timestamp (20261213103000) does not equal the live ledger version. The name suffix matches; the precise reason for the later live version still requires migration provenance inspection.
+
+### 20.2 Removed duplicate free-merchant onboarding migration
+- Removed path: `supabase/migrations/20261130170000_free_merchant_onboarding.sql`
+- Removal commit: `9b6405860534dfc8cc624c5e519c8d1e149c06a2`
+- The removal patch contains SQL that seeded/updated the Free plan and created/updated `handle_new_user()` and free subscription onboarding behavior.
+- The commit title states that the duplicate onboarding migration was removed while preserving live plan configuration. The live ledger contains later onboarding-related entries including `free_first_verified_store_onboarding` (20261209180447) and `add_free_plan_tier` (20261211094305), but this evidence alone does not prove which later migration fully superseded each statement in the removed file. Compare the complete SQL bodies and live definitions before classifying the removed file as redundant.
+
+### 20.3 Storefront theme entitlement filename alignment
+- Removed path: `supabase/migrations/20261126200000_add_storefront_theme_entitlements.sql`
+- Removal commit: `d21b56a26d822a95f7ac9ef0c41a97f1b51cdd41`
+- The removal patch contains the theme entitlement SQL (adding `theme_access` and `advanced_theme_customization` to plans and updating plan values).
+- The live ledger records `20261126194134_add_storefront_theme_entitlements`. The repository main branch's migration inventory also includes the theme entitlement migration under a different timestamp. This is a clear example where matching the migration name suffix, rather than timestamp alone, is necessary.
+
+### 20.4 Other source-history observations
+- Commit `e744b22c065a037589210a83762962a1258b5d6d` updates `20261213110000_harden_demo_manager_permissions.sql` to drop an existing policy name before recreating it, making that policy change replay-safe.
+- Commit `385804034c014be01a328c4bb46f053c3aab44ad` updates `20261213080000_demo_store_management.sql` to drop an existing policy before creating it, also making the policy change replay-safe.
+- Commit `e09b9139aa64bfb058f2b85fca15506f2882ea0a` adds a payment-credentials vault migration file. The commit patch shown in this fetch is only a one-line comment, so it is not sufficient evidence of the complete vault implementation or its live effect.
+- The initial schema migration is present in commit `215a2e757c828e8042f5c044420a450beb561d84` at `supabase/migrations/20261126192423_initial_ecommerce_platform_schema.sql`; the live ledger has the same version and name.
+
+### 20.5 Impact on the unmatched-ledger count
+These findings improve the history/provenance record but do not yet close the 92-name unmatched set from Section 15. Some commits explain timestamp changes or removed/replaced files; others confirm source files whose names already match. No complete enumeration of every historical path, SQL blob SHA, and live ledger row has yet been produced. Do not reduce the unmatched count until each row is mapped with exact evidence.
+
+No database SQL was applied, no migration was repaired or replayed, and no branch was merged or rewritten. M1 remains NOT accepted.
