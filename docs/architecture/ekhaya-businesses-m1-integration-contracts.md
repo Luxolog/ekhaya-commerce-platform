@@ -281,3 +281,53 @@ This means Elevate's authentication and business identity are not yet a single r
 - No migration, merge, database write, DNS/configuration change, preview deployment or production deployment was performed during this supplementary audit.
 
 **M0 remains in progress. M1 remains in progress. M2 must not start until the above gaps and remaining M1 decisions are resolved and explicitly accepted.**
+
+
+## 12. Accepted M1 architecture decisions — 16 December 2026
+
+The user explicitly accepted the following architecture recommendation. These decisions are authoritative for completing M1 and preparing M2. They do not approve implementation writes, migrations, merges, deployments or configuration changes.
+
+### 12.1 Central control-plane placement
+
+**Accepted:** Retain the existing `owner_portal` schema in the existing Price Checker Supabase project `itxxnhcjjiynrmivexcb` as the logical central Ekhaya control plane. Do not create a new Supabase project or a competing central application by default.
+
+This is a deliberate physical co-location of two logical domains in one existing Supabase project:
+- `owner_portal`: central business identity, workspaces, memberships, app registrations/entitlements, mappings, audit and control-plane operations.
+- Price Checker operational schema (currently `public`): Price Checker searches, comparisons, usage and marketplace intelligence.
+
+These domains must remain logically separated through schema ownership, least-privilege grants, RLS/server-mediated access, API boundaries, migration ownership and audit. Price Checker application code must not gain implicit authority over central registry data. Before M2, document and verify project backup/recovery, Data API exposure, service-role custody, grants and operational blast-radius implications. If any of these checks fails, stop and present the specific risk; do not create or move databases unilaterally.
+
+### 12.2 Operational databases retained
+
+**Accepted:** Retain all four existing application operational databases:
+- Hub: Supabase `rlylfwvxxdzmicxjbiy`.
+- POS: Neon project `patient-fire-76916232`.
+- Elevate: Neon project `polished-sky-43270479`.
+- Price Checker: existing operational schema in Supabase `itxxnhcjjiynrmivexcb`, separate from `owner_portal`.
+
+No operational database consolidation, provider replacement or data migration is authorised by this decision.
+
+### 12.3 Canonical central identity
+
+**Accepted:** Central `business_id` and `workspace_id` are the canonical cross-application identifiers. Central user-to-workspace membership and application role/entitlement checks govern access. Existing native user, business, store, branch and transaction IDs remain intact and are linked through explicit application mappings; do not replace native primary keys or infer identity from matching email addresses.
+
+Each app integration must support the same four application keys: `hub`, `pos`, `elevate`, `price_checker`. Existing database check constraints that currently exclude POS or Elevate must be addressed in the M1 contract and migration specification before M2; do not apply changes during M1.
+
+### 12.4 Duplicate Hub-like project
+
+**Accepted:** Preserve Supabase project `bbhuplohlpxhyqvoiwel` unchanged and treat its purpose as unresolved. It is not the configured Hub database and must not be used as the source of truth, merged, reset, deleted, paused or migrated without a separate evidence-based decision and explicit approval.
+
+### 12.5 M1 completion gate
+
+Before M1 can be marked Completed, the implementation team must:
+1. Reconcile and document the complete M0 inventory and remaining evidence gaps.
+2. Complete the central identity, membership, role, entitlement, app-mapping and cross-app API/event contracts for all four applications.
+3. Complete the tenant isolation, trusted server authentication, audit, idempotency, retries, revocation and error-handling specifications.
+4. Complete ownership and integration contracts for Hub/POS product and inventory handoff, Elevate read-only reporting, Price Checker entitlement/usage and shared navigation.
+5. Complete customer identity, loyalty ledger, discount rules, receipt and email/WhatsApp adapter contracts required by Master v1.2.
+6. Provide migration specifications, backup/rollback plans and a no-write impact assessment for each proposed database change.
+7. Provide an M1 acceptance matrix with evidence, unresolved risks, and explicit deferrals. No schema or data mutation is needed to complete these design deliverables.
+
+M2 may be prepared after M1 acceptance but must not begin with database writes or implementation until the M1 acceptance evidence is reviewed and separately authorised where required. The accepted architecture does not override the user's approval gates.
+
+**Decision status: Accepted by user. M1 execution remains In progress until all completion gates above have evidence.**
