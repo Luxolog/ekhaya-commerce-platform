@@ -12,7 +12,7 @@
 | Product / layer | Repository | Operational database | Verified position |
 |---|---|---|---|
 | Central control plane | `Luxolog/ekhaya-commerce-platform` (current Owner Portal / Price Checker codebase) | Supabase `itxxnhcjjiynrmivexcb` | Existing `owner_portal` schema contains registry, workspace, membership, module and application-mapping tables. The same project also contains Price Checker operational tables in `public`. |
-| Hub | `Luxolog/Ekhaya-ecommerce-` | Supabase `rlylfwvxxdxzmicxjbiy` | This is the project reference in Hub's checked-in `.env.example`. It contains existing stores, products, subscriptions, order, notification, analytics and booking data. |
+| Hub | `Luxolog/Ekhaya-ecommerce-` | Supabase `rlylfwvxxdxzmicxjbiy` | This is the project reference in Hub's checked-in `.env.example` and is the configured source of truth. It contains stores, products, subscriptions, orders, notifications, invoices, analytics and a booking/availability foundation. The configured database does not yet contain the separate reusable service catalogue and staff-availability tables found in the duplicate project. |
 | POS | `Luxolog/Ekhaya-POS` | Neon `patient-fire-76916232` | The working application is on `development`; the `main` README is an older product-scope snapshot. |
 | POS isolated acceptance | Same POS repository | Neon `bold-violet-98046572` | Isolated preview project used by open draft PR #23 for migrations 0014–0017. It contains staff, shift, customer-loyalty and barcode structures. |
 | Elevate | `Luxolog/ekhaya-elevate` | Neon `polished-sky-43270479` | Separate app repository and Neon project exist. Its schema has its own user and business records; its business profile includes a Hub store reference. |
@@ -164,7 +164,7 @@ Requirements:
 | Hub database authority | Hub configuration points to `rlylfwvxxdxzmicxjbiy`; `bbhuplohlpxhyqvoiwel` has a divergent Hub-like schema. | Treat configured project as authoritative; keep the other project untouched until its purpose is established. |
 | Elevate canonical code owner | Standalone Elevate repository and legacy Elevate implementation in Price Checker/Owner Portal repo both exist. | **ACCEPTED:** `Luxolog/ekhaya-elevate` is the canonical Elevate application repository. The Elevate components in `Luxolog/ekhaya-commerce-platform` are limited to the existing Owner Portal integration, oversight/reporting, and compatibility responsibilities. They must not become a second standalone Elevate product implementation. |
 | POS role and loyalty model | Main POS schema is single-owner; draft PR #23 has staff/cashier and customer loyalty structures on isolated preview. | Review PR #23 and its tests as the candidate implementation; exclude unapproved staff-reward scope. |
-| Hub booking model | Configured Hub database uses `service_bookings`, `service_booking_hours` and `service_booking_blackouts`; the duplicate project has a different service/staff catalogue model. | Define the reusable Hub service catalogue and staff-availability contract against the authoritative Hub database. |
+| Hub booking model | Configured Hub database uses `service_bookings`, `service_booking_hours` and `service_booking_blackouts`, with travel distance/drive/buffer fields and public booking-slot RPCs. The duplicate project separately has `store_services`, `store_service_staff`, `store_service_hours` and `store_service_staff_hours`. | Define the reusable service catalogue, duration, staff assignment/availability and public booking contract against the authoritative Hub database; do not copy the duplicate schema wholesale. |
 
 ## 9. Explicit non-actions
 
@@ -199,4 +199,73 @@ On 16 December 2026, the owner confirmed:
 - Cross-repository integration must use the central business/workspace mapping and explicit server-side contracts; do not duplicate Elevate business logic or operational records.
 - This decision does not authorise merges, database migrations, secrets/configuration changes or deployments.
 
-**M1 status: Elevate ownership decision accepted; remaining M1 architecture decisions and M0 reconciliation evidence are still outstanding. M2 implementation remains gated on those decisions and the required migration approvals.**
+**M1 status: Elevate ownership decision accepted; additional M0 evidence and material architecture/security gaps are now recorded below. Remaining M1 architecture decisions and M0 reconciliation evidence are still outstanding. M2 implementation remains gated on those decisions and the required migration approvals.**
+
+
+## 11. M0 supplementary evidence — 16 December 2026
+
+This section records additional read-only inspection after the initial draft. It supersedes any broader interpretation of the earlier booking and schema summaries.
+
+### 11.1 Control-plane registry and access boundaries
+
+The existing `owner_portal` schema is inside Price Checker Supabase project `itxxnhcjjiynrmivexcb`; it is not a separate physical database. The schema currently has 12 tables. All 12 have RLS enabled. The schema grants `USAGE` to `authenticated` and `service_role`, but not `anon`.
+
+Observed registry state:
+- `business_products`: 5 catalogue rows — Ekhaya Businesses, Hub, POS, Elevate and Price Checker.
+- `module_catalog`: 9 module rows.
+- `industry_templates`: 5 active templates.
+- `portal_integrations`: 2 rows, limited by its current product-key check constraint to Hub and Price Checker.
+- `portal_account_links`: 0 rows, also limited by its current product-key check constraint to Hub and Price Checker.
+- `businesses`, `business_workspaces`, `workspace_members`, `workspace_modules` and `application_mappings`: 0 rows.
+
+Important contract gaps:
+- The current `portal_integrations` and `portal_account_links` constraints do not permit POS or Elevate, despite both being present in `business_products`. These constraints must be addressed in the M1 design before M2; no change has been applied.
+- The five active industry templates are Cleaning services, Driving school, Online store, Restaurant and Retail business. Driving school is outside this four-app scope, and the catalogue does not yet evidence the six industry experiences required by the governing master scope. The missing industry/template definitions must be reconciled before template provisioning is treated as complete.
+- All core registry tables have RLS enabled but currently have no row policies. Only `portal_profiles` has an owner-profile read policy; account links, audit and integrations have explicit deny-browser policies. Authenticated has table SELECT grants; RLS currently prevents direct row access on the core registry tables. This is consistent with a server-mediated model only if the API uses trusted service-role access and independently verifies the caller and workspace membership on every operation.
+- Four `SECURITY DEFINER` registry functions are executable by `service_role` only, use an empty search path, and check for an active portal owner profile. They accept `p_actor_user_id` as an argument; the server must derive that value from a verified session and must never accept it from untrusted request-body input.
+- The Price Checker project is shared physically with this control-plane schema. Before M2, confirm Data API exposure, service-role use, grants, function boundaries and operational backup/recovery implications. Do not create another project by default.
+
+### 11.2 Hub — configured project versus duplicate project
+
+The configured Hub project is `rlylfwvxxdxzmicxjbiy` (project name `ekhaya-ecommerce`). The other project `bbhuplohlpxhyqvoiwel` is a distinct, recently created `ekhaya-commerce-platform` project and remains preserved pending its purpose being confirmed.
+
+The configured Hub database has:
+- `service_bookings` with `product_id`, service name/brand snapshot, customer details, start/end times, status, customer address and travel origin/distance/drive/buffer fields;
+- `service_booking_hours` with weekday opening/closing times and slot intervals;
+- `service_booking_blackouts` with date/time ranges;
+- public booking-slot/origin and booking-creation RPCs, with the extended public booking-creation overload accepting address and travel values;
+- store-level RLS policies for member/manager access, with public booking creation mediated through a `SECURITY DEFINER` RPC.
+
+It does **not** currently have the duplicate project's separate `store_services`, `store_service_staff`, `store_service_hours` or `store_service_staff_hours` tables. Therefore the configured Hub foundation is useful but incomplete for reusable service-led industries: service catalogue/duration, staff assignment and per-staff availability still need an agreed design. Do not silently treat the duplicate database's schema as deployed Hub functionality.
+
+Hub also has orders, invoices with transaction snapshots, notification queue, store SMTP settings and order email events. The current schema inventory does not show a customer-loyalty ledger or a configurable discount-rule engine; `orders.discount_total` is a transaction amount field, not proof of a rules engine. Email queue/configuration foundations exist, but live email delivery remains a separate acceptance test. No shared WhatsApp adapter or verified WhatsApp delivery has been evidenced.
+
+### 11.3 POS — default database versus isolated PR #23 preview
+
+The POS production/default Neon project `patient-fire-76916232` main branch currently contains the core business, membership, product, inventory, sales, sale-item, subscription and webhook tables. Its membership role constraint is still owner-only.
+
+The separate isolated preview project `bold-violet-98046572`, branch `preview`, contains the additive PR #23 structures: `staff_profiles`, `cashier_shifts`, `loyalty_customers`, `loyalty_points_ledger`, `loyalty_settings` and `staff_points_ledger`, as well as the other candidate additions. These are not present in the default POS database. PR #23 remains an open draft and has not been merged.
+
+PR #23's integration test patch exercises staff role boundaries, product/barcode/image flows, sales, PDF receipt generation, customer loyalty earning and replay idempotency, and cashier shifts. The inspected patch does not evidence customer-point redemption, refund/void reversal, a complete configurable discount-rule engine, or email/WhatsApp delivery acceptance. The receipt endpoint is guarded by `POS_RECEIPTS_ENABLED=true`, so that setting and the end-to-end PDF flow must be verified in the isolated test environment.
+
+Migration `0015_staff_incentive_points.sql` creates a separate staff-points ledger. Staff incentives are not part of the approved customer-loyalty requirement in Master v1.2; do not accept or carry that feature into the shared scope without a separate decision. Customer loyalty remains transactional-app-owned.
+
+The PR #23 CI workflow run for head `372a962cea2bd7d82ecfa5f63cc54af0b2d0042d` completed successfully (run #486). CI success is not equivalent to full browser, payment, refund, receipt and tenant-isolation acceptance.
+
+### 11.4 Elevate and Price Checker ownership boundary
+
+The standalone Elevate Neon main branch currently contains both the original Elevate tables and a larger set of `elevate_*` operational tables for campaigns, contacts, content, analytics, AI usage, automation, tracking, integrations and audit. This is an existing operational data set and must be preserved.
+
+The Price Checker / Owner Portal PR #102 changes a broad set of `/elevate` pages and APIs in `Luxolog/ekhaya-commerce-platform`, in addition to Owner Portal integration panels and conversion/oversight endpoints. Following the accepted canonical-repository decision, that PR must not be merged wholesale as a second Elevate application. Retain only the clearly scoped Owner Portal integration, oversight/reporting and compatibility work; standalone Elevate product pages, business workflows and operational data remain in `Luxolog/ekhaya-elevate`. Any extraction or PR restructuring requires review and must not merge automatically.
+
+### 11.5 Evidence status and remaining gates
+
+- The Owner Portal registry is a real schema foundation, but not yet a provisioned central business/workspace system: the business/workspace/membership/mapping tables are empty.
+- POS staff/customer-loyalty work exists only in an isolated preview project and an open draft PR.
+- Hub booking is partly implemented in its configured database, but its reusable service/staff model is incomplete.
+- The control-plane product constraints currently exclude POS and Elevate account-link/integration records.
+- The industry template catalogue currently has five templates and does not satisfy the six-industry scope.
+- The loyalty/discount/receipt/notification requirements need feature-by-feature acceptance, not just table presence.
+- No migration, merge, database write, DNS/configuration change, preview deployment or production deployment was performed during this supplementary audit.
+
+**M0 remains in progress. M1 remains in progress. M2 must not start until the above gaps and remaining M1 decisions are resolved and explicitly accepted.**
