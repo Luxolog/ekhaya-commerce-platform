@@ -331,3 +331,23 @@ Before M1 can be marked Completed, the implementation team must:
 M2 may be prepared after M1 acceptance but must not begin with database writes or implementation until the M1 acceptance evidence is reviewed and separately authorised where required. The accepted architecture does not override the user's approval gates.
 
 **Decision status: Accepted by user. M1 execution remains In progress until all completion gates above have evidence.**
+
+
+## 13. M1 execution package — 16 December 2026
+
+The detailed M1 deliverables are maintained in two companion documents on this same branch:
+
+1. `docs/architecture/ekhaya-businesses-m0-evidence-and-m1-acceptance.md` — verified M0 inventory, evidence classifications, deliverable matrix, blockers and M2 gate checklist.
+2. `docs/architecture/ekhaya-businesses-m1-detailed-contracts.md` — central identity lifecycle, account linking, application mappings, authorisation, control-plane isolation, API/event envelopes, Hub/POS stock contract, Elevate reporting, Price Checker usage bridge, service bookings, loyalty, discounts, receipts, notifications and migration specifications.
+
+Additional Price Checker inventory confirmed existing user-level `profiles`, `subscriptions`, `billing_plans`, daily/monthly usage, free-search usage, plan allowances, search-credit events/allocations, API usage ledger and rate-limit tables. These are to be preserved as Price Checker-owned operational records; the central workspace entitlement design must bridge to them rather than replace them.
+
+### Execution status
+
+- Accepted architecture decisions: recorded.
+- M0 evidence register: created and materially expanded; still has unresolved repository/API/auth, backup/recovery and integration acceptance evidence.
+- M1 detailed contracts: drafted in companion specification.
+- M1 acceptance matrix and blocker register: created; multiple mandatory gates remain open.
+- M2: planning only; implementation and database changes remain gated.
+
+**M0 status: In progress. M1 status: In progress.** The design package is substantially drafted but cannot truthfully be marked Completed while central project isolation/backup evidence, full identity reconciliation, exact migration specifications, and required contract/tenant tests remain outstanding.
