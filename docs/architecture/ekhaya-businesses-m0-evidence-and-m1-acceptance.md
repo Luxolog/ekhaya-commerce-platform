@@ -25,21 +25,22 @@ Repository default branch names and complete commit inventories for all reposito
 - `owner_portal` exists as a schema inside Price Checker Supabase project `itxxnhcjjiynrmivexcb`; it is not a separate physical database.
 - 12 tables were inventoried in `owner_portal`; all inspected tables have RLS enabled.
 - Schema USAGE was observed for `authenticated` and `service_role`; not for `anon`.
-- Core business/workspace/membership/mapping tables were empty at inspection time.
-- Existing business product catalogue contained five entries; module catalogue nine entries; active industry templates five entries.
-- Account-link and portal-integration product-key constraints did not permit POS and Elevate values at inspection time.
+- Core `businesses`, `business_workspaces`, `workspace_members`, `workspace_modules` and `application_mappings` tables were empty at inspection time. `portal_profiles` and `portal_audit_events` each had one row; `portal_integrations` had two rows; `portal_account_links` had zero rows.
+- Existing business product catalogue contained five entries: `ekhaya_businesses`, `ekhaya_elevate`, `ekhaya_hub`, `ekhaya_pos`, `price_checker`. The four operational app keys therefore already exist in `business_products`; `ekhaya_businesses` is the control-plane product. Module catalogue has nine entries; active industry templates five entries.
+- Account-link and portal-integration product-key constraints currently allow only `ekhaya_hub` and `price_checker`, despite `business_products` already containing `ekhaya_pos` and `ekhaya_elevate`.
 - Core registry tables had no direct row policies. The intended access pattern must therefore be server-mediated and must be proven.
+- `workspace_members` already has role checks for owner/admin/manager/staff/cashier/viewer and status invited/active/disabled. `businesses` has onboarding/active/suspended/closed; `business_workspaces` has provisioning/active/suspended/archived. Invitation token/expiry fields were not present in the inspected membership table. `application_mappings` is workspace-keyed and stores native tenant/workspace refs, not a direct business_id. `workspace_modules` is module enablement, not a full app subscription entitlement model. No dedicated central entitlements/subscriptions table was found in the inspected schema.
 - Four SECURITY DEFINER registry functions were observed as service_role-only, with active owner-profile checks and actor ID arguments. Caller identity must be derived from trusted session context, not caller-controlled input.
 - Price Checker operational data remains in `public`, logically separate from `owner_portal`. Further table inventory identified `profiles`, `subscriptions`, `billing_plans`, `user_daily_usage`, `user_monthly_search_usage`, `user_free_search_usage`, `plan_search_allowances`, `search_credit_events`, `search_credit_allocations`, `api_usage_ledger`, `price_search_rate_limits`, marketplace cache/history and provider refresh queue tables. These are existing Price Checker operational/usage foundations; the central entitlement contract must bridge to them rather than replace them.
 
 ### Status
 - Registry schema foundation: **Partial**.
-- Central identity provisioning: **Absent / not yet evidenced**.
-- Four-app account-link support: **Partial**.
+- Central identity provisioning: **Partial schema foundation; no business/workspace/member rows or provisioning acceptance evidenced**.
+- Four-app account-link support: **Partial** — product catalogue includes all four app keys, but the two account-link/integration CHECK constraints exclude POS and Elevate.
 - Tenant-isolation acceptance: **Unverified**.
 - Project Data API exposure and schema exposure configuration: **Unverified**.
 - Backup/PITR/restore evidence: **Unverified**.
-- Price Checker has existing user-level subscription, plan, daily/monthly usage and search-credit ledger structures: **Working as schema inventory only**. Cross-workspace entitlement mapping and server-side quota enforcement against central identity: **Unverified**.
+- Price Checker has existing user-level subscription, plan, daily/monthly usage and search-credit ledger structures: **Working as schema inventory only**. Cross-workspace entitlement mapping and server-side quota enforcement against central identity: **Unverified**. No dedicated central app entitlement table was found in owner_portal.
 
 ## 3. Hub
 
