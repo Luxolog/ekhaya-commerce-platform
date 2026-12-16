@@ -203,3 +203,39 @@ M2 may be prepared but not implemented until all mandatory gates below are satis
 - No branch was merged.
 - No DNS, secrets or production configuration was changed.
 - No preview or production deployment was performed.
+
+
+## 13. M0 supplementary security/access verification — 16 December 2026
+
+A further read-only pass resolved the previously reported Hub project-reference access issue and inspected actual grants and selected privileged SQL definitions.
+
+### Project access
+- Supabase project listing returned configured Hub project reference `rlylfwvxxdxzmicxjbiy` exactly; both Hub and central projects are `ACTIVE_HEALTHY`.
+- The connected account can inspect the central project and configured Hub project. Earlier access failure was caused by a mistyped project reference, not a missing project or missing account permission.
+- Neon inventory reconfirmed POS `patient-fire-76916232`, POS preview `bold-violet-98046572`, and Elevate `polished-sky-43270479`.
+
+### Central Owner Portal grants
+- Read-only privilege queries confirmed anon has no table privileges on the 12 `owner_portal` registry tables.
+- Authenticated has no general registry table privileges; `portal_profiles` SELECT is the only explicit authenticated SELECT observed.
+- service_role has registry table privileges. Combined with RLS enabled/no-policy on registry tables, this supports a server-mediated, default-deny boundary.
+- Four inspected registry SECURITY DEFINER functions are executable by service_role/postgres only and use an empty search_path with schema-qualified references.
+- Those functions accept actor user IDs as parameters. Server code must derive actor identity from a verified session; a request-body actor ID is not trusted.
+
+### Hub security review
+- Supabase security advisor reports `public.storefront_eft_settings` as a SECURITY DEFINER view. Its definition exposes enabled EFT account fields for published stores. This is a high-priority review item because it bypasses the caller's ordinary underlying-table RLS context; determine whether full account details are intentionally public and replace with a narrowly scoped public read interface or security-invoker design after consumer and policy review.
+- Selected Hub SECURITY DEFINER RPCs include intentionally public booking and storefront operations as well as authenticated merchant operations. Do not bulk revoke. Review caller purpose, role grants, search_path, tenant scoping, input validation and returned fields function by function.
+- Selected secret retrieval functions check store-manager authority and return encrypted payment/SMTP credential fields; verify no browser/client can obtain plaintext secrets and test cross-tenant denial.
+- Hub RLS-enabled/no-policy notices include internal/private tables. No-policy is default-deny for direct RLS-governed access, but privileged functions/views still require review.
+
+### Backup and recovery
+- Backup/PITR retention and successful restore rehearsal remain unverified for both Supabase projects. The read-only inspection did not establish that backup protection is absent.
+- No restore, migration, grant, policy, view or function change was executed.
+
+### Updated blocker disposition
+- Project access/reference issue: **Resolved for read-only inspection**.
+- Central schema direct-client isolation: **Positive grant evidence; API exposure and application-server enforcement still require verification**.
+- Hub security-definer view and RPC review: **High-priority remediation design documented; no live change applied**.
+- Backup/PITR and restore: **Unverified; provider settings/recovery evidence still required**.
+- Full M0/M1: **In progress; M2 remains gated**.
+
+See `docs/architecture/ekhaya-businesses-m1-remediation-plan.md` for the detailed remediation sequence and acceptance test matrix.
