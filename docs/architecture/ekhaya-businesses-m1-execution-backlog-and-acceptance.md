@@ -273,3 +273,15 @@ M1 can be presented for acceptance only when:
 - [ ] No unapproved production change occurred.
 
 **Current disposition:** M1 remains in progress. The above is a build-and-test plan, not a pilot-readiness declaration or approval to start M2.
+
+## 9. Existing CI evidence checked during this execution pass
+
+GitHub Actions was queried for the known inspected PR head commits:
+
+| Workstream | PR head inspected | CI result returned | Interpretation |
+|---|---|---|---|
+| POS PR #23 | 372a962cea2bd7d82ecfa5f63cc54af0b2d0042d | CI completed successfully | CI is green for this head; does not replace missing workflow acceptance for redemption, refunds/voids, discounts or full browser journeys. |
+| Hub PR #38 | 74375f137ca4d85fd9a70fce8d0f21e9a5deee20 | Ekhaya Ecommerce CI completed successfully | CI is green for this head; does not prove live database matches draft migration or that PayFast/email/browser journeys pass. |
+| Elevate PR #7 | Previously recorded short SHA 6d1566f did not resolve to a workflow run in this query | Not reconfirmed in this pass | Re-query using the exact current PR head SHA before M1 acceptance. |
+
+CI success is source-commit evidence only. No CI workflows were rerun and no deployment was triggered.
