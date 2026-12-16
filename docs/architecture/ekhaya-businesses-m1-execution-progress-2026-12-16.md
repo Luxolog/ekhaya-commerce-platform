@@ -46,3 +46,25 @@ Run: https://github.com/Luxolog/ekhaya-elevate/actions/runs/49146883628
 7. Request M1 acceptance only when evidence is complete.
 
 M2 implementation remains blocked until M1 acceptance. No action in this update changes that gate.
+
+
+## Additional execution update
+
+### New isolated test and integration contracts
+- Central control-plane isolated test plan added:
+  `docs/architecture/ekhaya-businesses-central-control-plane-isolated-test-plan-2026-12-16.md`
+  Commit: `28a26e527336f291630b8d576650770f3622acd1`
+- Price Checker entitlement bridge contract added:
+  `docs/architecture/ekhaya-price-checker-entitlement-bridge-contract-2026-12-16.md`
+  Commit: `e9e43e12a6a3f8ada7428fc789506f11d4df4820`
+
+### Live PR state rechecked
+- Hub PR #38 remains open, draft, unmerged; head `74375f137ca4d85fd9a70fce8d0f21e9a5deee20`, base `main`.
+- POS PR #23 remains open, draft, unmerged; head `372a962cea2bd7d82ecfa5f63cc54af0b2d0042d`, base `development`.
+- No merge or deployment performed.
+
+### Immediate technical stop conditions
+- Central: no entitlement enforcement until isolated tenant, actor, account-link and lifecycle tests pass.
+- Hub: do not treat PR #38 CI as proof that the anonymous EFT account-number exposure is fixed in live DB; no production confirmation without read-only verification of the actual deployed view.
+- POS: do not treat preview-only staff/loyalty tables as production capability; PR #23 remains draft.
+- Price Checker: do not add central checks after native credit reservation; entitlement must be checked before any provider request or reservation.
