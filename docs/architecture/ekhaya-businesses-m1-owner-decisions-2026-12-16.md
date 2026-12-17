@@ -81,3 +81,35 @@ The current `development` README in `Luxolog/Ekhaya-POS` describes POS as a stan
 - GitHub code search returned no indexed results for the queried Elevate/POS terms; no source paths or guards are inferred from empty search results.
 - Hub PR #38 exact changed-file list and selected patches are now confirmed; PR remains unmerged.
 - Elevate identity migration preflight remains blocked on exact source migration and auth-flow comparison, account-claim design, native-ID mapping, session handling, collision plan, backfill preview and rollback evidence.
+
+
+## 6. Execution checkpoint — 17 December 2026 (master-plan reconciliation)
+
+The user reaffirmed the uploaded Ekhaya Businesses Milestone Execution Master Plan v1.1 as governing delivery sequence and requested continuation of outstanding work only, without duplicate work or new features. The plan defines M0–M7 and says milestones require observable acceptance evidence; it prohibits unapproved writes, merges, preview/production deployments and database consolidation. This checkpoint follows existing M0/M1 work; it does not restart either milestone.
+
+### New evidence recorded
+- Latest accessible Hub main commit returned by GitHub: `e71b4654e42dffc165cbb53bbf8b6f57399cff49` (removes a preview checkout client accidentally committed to default branch). Its GitHub Actions run #1471 completed successfully. CI success does not establish live checkout/privacy acceptance.
+- Latest accessible POS commit in the repository's recent commit listing: `98f88c85548ba6edac291e198f6494f37ff1123b` (Owner Analytics reporting contract, 11 Dec). No workflow runs were returned for this SHA. The POS README and product specification remain contradictory to the accepted ecosystem scope: both describe POS as standalone and explicitly exclude Hub integrations as a dependency. Keep Neon and its operational ownership; reconcile scope text and signed read-only central API contract, not by creating duplicate POS features.
+- Latest accessible Elevate commit in the recent commit listing: `5dbe8d93103ca1835ddb11b9048a16e93634fab5` (consent-based analytics, 13 Dec). No workflow runs were returned for this SHA. The canonical main README still labels the app foundation scaffold in progress/no production deployment, while milestone-1-foundation README documents a separate newer registration/auth/membership flow. Production-vs-isolated schema mismatch remains a migration blocker; exact source code search returned no indexed matches, so no auth guard/migration equivalence is claimed.
+- Central repository commit `a83fb71a62dedf365c1019062a88a1dd20a35661` (13 Dec, Elevate registration/access/navigation fixes) has a successful security scan run #2435; latest M1 documentation commit `94bb028944be3a1077c7394563c0f23c7a36dde1` has security scan #2494 success. These are repo-specific scans, not full platform acceptance.
+- Central Supabase project `itxxnhcjjiynrmivexcb` read-only queries were retried against the connected Ekhaya Central Platform account and still failed with permission denied. Schema/registry counts and integration key constraints are therefore not freshly revalidated in this checkpoint.
+- Hub PR #38 exact patch review remains the current source-level evidence: online payment route gates PayFast order/payment state and verified/sandbox provider; ITN validates amount/currency/order before confirmation. No sandbox round trip, real proxy/header trust check, SMTP delivery or browser journey was executed.
+- Hub EFT view still exposes merchant account details to anonymous SELECT in the proposed migration; unresolved release blocker. Public booking-origin disclosure and travel-slot-vs-submission parity still need source acceptance. No exact newer source path was found via repository search; do not guess.
+- GitHub code search returned no indexed matches for the queried Elevate identity/membership, POS owner/session guard, Hub booking travel-window or not_tested provider terms. This is an access/indexing limitation, not proof those files or features do not exist.
+
+### Work status against v1.1 milestone sequence
+- M0: Evidence register is ready for acceptance but not marked Completed; exact latest head/CI matrix and complete env/deployment inventory remain incomplete.
+- M1: Owner defaults and wire/event/acceptance contract docs exist; technical acceptance is blocked by Central access, Hub privacy/readiness gaps, POS app-layer guard evidence, Elevate production identity mismatch, and missing system-level test evidence. Do not reopen canonical project choices.
+- M2–M7: Not started for integrated implementation / acceptance; dependent on M1 acceptance. No central identity mapping has been created and no cross-database integration code has been added.
+
+### No duplicate/new feature work
+This session only audited existing files, branch/commit/CI records and source patches, and updated this existing M1 decision record. No new product feature, duplicate registry, app rebuild, production database write, migration, data backfill, merge, deployment, DNS, environment or secret change occurred.
+
+### Next outstanding execution queue (same plan, no scope expansion)
+1. Complete Hub source-level privacy/readiness corrections in an isolated, reviewable PR: remove anonymous EFT bank-detail access; make booking-origin calculation server-side; align slot availability with submission travel-window validation; reject not_tested online provider connections. No production migration or merge.
+2. Complete Hub PR #38 staging acceptance plan/evidence in a non-production test environment already available; verify customer-to-merchant journey, PayFast sandbox callback/proxy trust, email status, collection/delivery and reservation lifecycle. No deployment without approval.
+3. Complete POS source-level tenant guard review and CI/browser acceptance against existing development/isolated DB; keep owner-only first pilot and Neon. Reconcile README/Product Spec contradictions to the approved central-platform integration contract; do not add staff/multibranch features.
+4. Complete Elevate exact migration/auth source comparison and safe identity-claim/backfill/rollback design using isolated branches only; no production migration or email-based account linking.
+5. Restore authorised Central Supabase read-only connector access; then verify existing schema, constraints, RLS/grants and registry state before any M2 proposal.
+6. Close M0 exact branch-head/CI/environment evidence matrix and propose M0 acceptance only when those gaps are explicitly recorded.
+7. After M1 technical acceptance and separate explicit implementation approval, proceed M2, then M3–M7 in the master plan order. Do not claim pilot-ready until acceptance tests pass.
