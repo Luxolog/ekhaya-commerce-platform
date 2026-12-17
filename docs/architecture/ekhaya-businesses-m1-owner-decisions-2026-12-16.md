@@ -145,3 +145,13 @@ The `milestone-1-foundation` branch tree exposes `src/lib/auth.ts` and `drizzle/
 - POS development head `c0c67c68c5f009ede497c01dd44c761491ea3972`: GitHub Actions push CI run #425 completed successfully (run ID 49144685489). This is build/CI evidence, not cross-tenant, authenticated browser, concurrency, or live acceptance evidence.
 - Elevate canonical main head `5dbe8d93103ca1835ddb11b9048a16e93634fab5`: no push or pull-request workflow run was returned for that exact SHA in the connector query. Do not infer CI pass or failure from the empty result.
 - No staging or production environment was accessed or changed.
+
+
+## 8. Next outstanding Hub privacy task opened — 17 December 2026
+
+Continued on the first queued Hub checkout/privacy blocker, without starting a new feature.
+- Re-read PR #38 exact patch for `20261215140000_harden_public_eft_view_and_indexes.sql` and checkout/payment page patches. Confirmed the public EFT view remains unsafe: `anon` is explicitly granted underlying bank-detail columns and the policy exposes them for enabled EFT on published stores; `security_invoker=true` does not remedy explicit underlying grants/policy.
+- A `REQUEST_CHANGES` review submission was attempted but GitHub rejected it because the connected user authored the PR. No review was posted.
+- Created existing-repo issue #40, **Blocker: prevent anonymous EFT bank-detail disclosure in checkout**, with evidence, scoped correction, order-bound server-side disclosure conditions, and acceptance tests. Link: https://github.com/Luxolog/Ekhaya-ecommerce-/issues/40
+- Issue scopes only the existing checkout security fix: public checkout gets non-sensitive EFT availability; bank details are shown only after order creation on a matching pending unpaid EFT order. No new feature, production migration, merge or deployment.
+- Application code has not yet been changed. Next action is implement this issue in an isolated reviewable branch/PR and run CI + SQL/API acceptance tests, then continue the remaining Hub booking-origin/travel-window/provider-readiness blockers in sequence.
