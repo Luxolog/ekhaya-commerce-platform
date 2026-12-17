@@ -113,3 +113,29 @@ This session only audited existing files, branch/commit/CI records and source pa
 5. Restore authorised Central Supabase read-only connector access; then verify existing schema, constraints, RLS/grants and registry state before any M2 proposal.
 6. Close M0 exact branch-head/CI/environment evidence matrix and propose M0 acceptance only when those gaps are explicitly recorded.
 7. After M1 technical acceptance and separate explicit implementation approval, proceed M2, then M3–M7 in the master plan order. Do not claim pilot-ready until acceptance tests pass.
+
+
+## 7. Continued source audit — POS and Elevate exact implementation paths
+
+### POS API authorization — development head `c0c67c68c5f009ede497c01dd44c761491ea3972`
+Read-only review of:
+- `src/app/api/business/route.ts`
+- `src/app/api/sales/route.ts`
+- `src/app/api/products/[id]/inventory/route.ts`
+- `src/lib/auth.ts`
+
+Findings:
+- All three business/sales/inventory routes call Better Auth `auth.api.getSession` and return 401 without a session.
+- They derive the business ID server-side from `businessMemberships.userId = session.user.id`; sales and inventory queries/updates are scoped to that derived business ID, including product IDs, and do not accept a client business ID as authority.
+- Business onboarding checks whether a membership already exists and handles the one-business-per-user unique constraint; production DB schema also enforces one business per user. The source helper takes the first membership row, so the owner-only/single-business invariant is a critical assumption. If multiple memberships ever become allowed, route selection must become explicit and authorized rather than silently taking the first.
+- Sale creation hashes normalized payload server-side, checks replay key/hash, locks business/subscription/product rows, validates stock and inserts stock movement within a transaction. Inventory adjustment similarly scopes by membership, locks product and uses idempotency key plus request hash. This is positive source evidence for same-business transaction/stock integrity.
+- Auth config enforces a strong secret and production SMTP requirement (with an explicit CI bypass), email verification when SMTP is configured, session expiry and auth rate limiting.
+- This is source review only. No authenticated browser/API negative tests, duplicate-event concurrency tests or full cross-tenant acceptance suite ran. No owner-only role check is independently visible in these routes; the DB's owner-only role constraint and single-business model are the current relied-upon controls. Need test and verify schema/role constraints before claiming authorization acceptance.
+
+### Elevate exact isolated identity implementation
+The `milestone-1-foundation` branch tree exposes `src/lib/auth.ts` and `drizzle/0002_identity_and_memberships.sql`; the canonical `main` tree does not contain these same paths at the audited commit. Isolated branch code uses `users` and `auth_sessions`, hashes opaque cookie tokens with SHA-256, validates session expiry/revocation and active user status, and migration 0002 adds normalized-email uniqueness, session/token tables and business memberships with owner/admin/merchant/viewer roles. This confirms the isolated implementation is a distinct identity subsystem—not a migration-ready extension of production's `elevate_users`/`elevate_auth_sessions` model. No source-level safe account-claim or mapping flow was found in these inspected files. Do not copy the isolated migration to production or link accounts by email.
+
+### Updated acceptance blockers
+- POS: source tenant scoping looks promising and sale/stock idempotency logic exists; still needs role/tenant negative tests, concurrency replay tests, CI evidence on exact head and README/Product Spec contract correction. Do not add staff/multi-business features.
+- Elevate: production/isolated identity reconciliation remains blocked; source comparison confirms different auth models and membership tables. Requires explicit existing-user account-claim and native ID mapping design, migration ledger/source hash comparison, collision and rollback tests before any production migration.
+- No source/app/database changes made in this pass; this is an audit-only continuation of the existing M0/M1 work.
