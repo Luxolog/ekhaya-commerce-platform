@@ -155,3 +155,11 @@ Continued on the first queued Hub checkout/privacy blocker, without starting a n
 - Created existing-repo issue #40, **Blocker: prevent anonymous EFT bank-detail disclosure in checkout**, with evidence, scoped correction, order-bound server-side disclosure conditions, and acceptance tests. Link: https://github.com/Luxolog/Ekhaya-ecommerce-/issues/40
 - Issue scopes only the existing checkout security fix: public checkout gets non-sensitive EFT availability; bank details are shown only after order creation on a matching pending unpaid EFT order. No new feature, production migration, merge or deployment.
 - Application code has not yet been changed. Next action is implement this issue in an isolated reviewable branch/PR and run CI + SQL/API acceptance tests, then continue the remaining Hub booking-origin/travel-window/provider-readiness blockers in sequence.
+
+
+## 9. Next Hub booking correctness/privacy blocker opened — 17 December 2026
+
+- Opened Hub issue #41 after continuing the queued readiness audit: https://github.com/Luxolog/Ekhaya-ecommerce-/issues/41
+- Scope is existing booking behavior only: availability must use the same service/travel windows and 15-minute traffic buffer as submission; public callers must not retrieve merchant service-origin address; travel estimate must be calculated server-side; preserve existing validation and advisory-lock race protection.
+- Acceptance tests cover slot conflict detection, consistency between advertised and submitted availability, server-side estimate/buffer, no public origin leakage, and regression for blackout/store/service validation and concurrent booking safety.
+- No application code, production migration, merge or deployment changed in this step. Implementation remains outstanding in an isolated reviewable patch with CI evidence.
