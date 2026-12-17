@@ -139,3 +139,9 @@ The `milestone-1-foundation` branch tree exposes `src/lib/auth.ts` and `drizzle/
 - POS: source tenant scoping looks promising and sale/stock idempotency logic exists; still needs role/tenant negative tests, concurrency replay tests, CI evidence on exact head and README/Product Spec contract correction. Do not add staff/multi-business features.
 - Elevate: production/isolated identity reconciliation remains blocked; source comparison confirms different auth models and membership tables. Requires explicit existing-user account-claim and native ID mapping design, migration ledger/source hash comparison, collision and rollback tests before any production migration.
 - No source/app/database changes made in this pass; this is an audit-only continuation of the existing M0/M1 work.
+
+
+### CI snapshot after source audit
+- POS development head `c0c67c68c5f009ede497c01dd44c761491ea3972`: GitHub Actions push CI run #425 completed successfully (run ID 49144685489). This is build/CI evidence, not cross-tenant, authenticated browser, concurrency, or live acceptance evidence.
+- Elevate canonical main head `5dbe8d93103ca1835ddb11b9048a16e93634fab5`: no push or pull-request workflow run was returned for that exact SHA in the connector query. Do not infer CI pass or failure from the empty result.
+- No staging or production environment was accessed or changed.
