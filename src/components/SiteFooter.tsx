@@ -2,9 +2,9 @@ import Link from "next/link";
 export default function SiteFooter() {
  return <footer className="site-footer site-footer-modern">
   <div className="site-footer-main">
-   <div className="site-footer-brand"><strong>Ekhaya Technologies</strong><p>Practical digital solutions for businesses ready to move forward.</p><span>South Africa · Built around your business.</span></div>
-   <div className="site-footer-column"><strong>PLATFORMS</strong><Link href="https://hub.ekhayatech.co.za/" target="_blank" rel="noopener noreferrer">Ekhaya Hub ↗</Link><Link href="/pos/" target="_blank" rel="noopener noreferrer">Ekhaya POS ↗</Link><Link href="/elevate/" target="_blank" rel="noopener noreferrer">Ekhaya Elevate ↗</Link><Link href="/price-checker/" target="_blank" rel="noopener noreferrer">Price Checker ↗</Link></div>
-   <div className="site-footer-column"><strong>COMPANY</strong><Link href="/solutions/">Our services</Link><Link href="/partners/">Become a partner</Link><Link href="/contact/">Contact us</Link><a href="mailto:hello@ekhayatech.co.za">Email our team</a></div>
+   <div className="site-footer-brand"><strong>Ekhaya Technologies</strong><p>Practical digital products for businesses ready to move forward.</p><span>South Africa · Built around your business.</span></div>
+   <div className="site-footer-column"><strong>OUR PRODUCTS</strong><Link href="https://digital.ekhayatech.co.za/" target="_blank" rel="noopener noreferrer">Ekhaya Digital ↗</Link><Link href="/pos/">Ekhaya POS</Link><Link href="/elevate/">Ekhaya Elevate</Link><Link href="/price-checker/">Price Checker</Link></div>
+   <div className="site-footer-column"><strong>COMPANY</strong><Link href="/partners/">Partners</Link><Link href="/contact/">Contact us</Link><a href="mailto:hello@ekhayatech.co.za">Email our team</a></div>
    <div className="site-footer-column"><strong>INFORMATION</strong><Link href="/terms-and-conditions/">Terms &amp; Conditions</Link><Link href="/refund-policy/">Refund Policy</Link><Link href="/shipping-and-delivery/">Digital Delivery</Link><Link href="/privacy/">Privacy Notice</Link></div>
   </div>
   <div className="site-footer-bottom"><small>© {new Date().getFullYear()} Ekhaya Technologies · South Africa</small><Link href="/owner/login/" className="site-footer-owner-link" aria-label="Owner dashboard login">Owner dashboard</Link></div>
