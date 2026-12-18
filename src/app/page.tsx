@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
 const platforms = [
-  { n:"01", name:"Ekhaya Hub", tag:"E-COMMERCE", text:"Build your online presence, showcase products and manage customer orders from one simple store workspace.", href:"https://hub.ekhayatech.co.za/", mark:"H", tone:"#DDF5FC" },
+  { n:"01", name:"Ekhaya Digital", tag:"CUSTOM WEBSITE MANAGEMENT", text:"Manage Inganathi Driving Academy’s custom-built website, domain connection and DNS setup from one dedicated workspace.", href:"https://digital.ekhayatech.co.za/", mark:"D", tone:"#DDF5FC" },
   { n:"02", name:"Ekhaya POS", tag:"RETAIL OPERATIONS", text:"Record in-person sales, control stock and understand business performance beyond bank statements.", href:"/pos/", mark:"P", tone:"#E8F0FF" },
   { n:"03", name:"Ekhaya Elevate", tag:"MARKETING & GROWTH", text:"Plan campaigns, create content and strengthen your brand with practical marketing intelligence.", href:"/elevate/", mark:"E", tone:"#E6F7F1" },
   { n:"04", name:"Ekhaya Price Checker", tag:"MARKETPLACE INTELLIGENCE", text:"Compare marketplace prices, estimate selling costs and make more informed product decisions.", href:"/price-checker/", mark:"PC", tone:"#F2ECFF" },
@@ -31,7 +31,7 @@ export default function HomePage() {
    <div className="home-float home-float-price"><b>PC</b><span><strong>Price Checker</strong><small>Market insights</small></span></div>
    <div className="home-visual-caption">A smarter way to run your business.</div>
   </div></section>
-  <section className="home-platforms" id="platforms"><div className="home-section-heading"><div><span className="home-eyebrow">THE EKHAYA ECOSYSTEM</span><h2>Everything you need.<br/><em>Connected in one place.</em></h2></div><p>Four focused platforms. Each built to solve a real business need — and designed to work as part of a bigger picture.</p></div>
+  <section className="home-platforms" id="platforms"><div className="home-section-heading"><div><span className="home-eyebrow">THE EKHAYA ECOSYSTEM</span><h2>Everything you need.<br/><em>Connected in one place.</em></h2></div><p>Focused digital tools and tailored solutions, each built to solve a real business need.</p></div>
    <div className="home-platform-grid">{platforms.map(p=><article className="home-platform-card" key={p.n}><div className="home-card-top"><span>{p.n} / PLATFORM</span><small>{p.tag}</small></div><div className="home-platform-name"><b style={{background:p.tone}}>{p.mark}</b><h3>{p.name}</h3></div><p>{p.text}</p><Link href={p.href} target="_blank" rel="noopener noreferrer">Explore {p.name}<span>↗</span></Link></article>)}</div>
   </section>
   <section className="home-capabilities"><div className="home-capabilities-intro"><span className="home-eyebrow">BEYOND THE PLATFORMS</span><h2>Technology shaped<br/>around <em>your business.</em></h2><p>Need something more specific? We work with businesses to turn operational challenges into useful digital solutions.</p><Link href="/solutions/">Discover our services →</Link></div><div className="home-capability-list">{capabilities.map(c=><article key={c[0]}><span>{c[0]}</span><div><h3>{c[1]}</h3><p>{c[2]}</p></div><b>↗</b></article>)}</div></section>
